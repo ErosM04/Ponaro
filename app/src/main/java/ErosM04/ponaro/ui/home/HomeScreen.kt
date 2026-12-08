@@ -1,0 +1,523 @@
+package ErosM04.ponaro.ui.home
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import coil3.compose.AsyncImage
+import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.ui.components.AgeBadge
+import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.EggBadge
+import ErosM04.ponaro.ui.components.SexBadge
+import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.util.formatDate
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    repository: ErosM04.ponaro.data.PonaroRepository,
+    onAdd: () -> Unit,
+    onEdit: (Long) -> Unit,
+) {
+    val viewModel: HomeViewModel = viewModel(factory = viewModelFactory {
+        initializer { HomeViewModel(repository) }
+    })
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(state.ascending) {
+        listState.scrollToItem(0)
+        gridState.scrollToItem(0)
+    }
+
+    Scaffold(
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                title = {
+                    Column {
+                        Text("Ponaro", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} nel pollaio",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                actions = {
+                    SortMenu(state.sortBy, onSort = viewModel::setSort)
+                    IconButton(onClick = viewModel::toggleOrder) {
+                        Icon(
+                            if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                            contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
+                        )
+                    }
+                    IconButton(onClick = viewModel::toggleGrid) {
+                        Icon(
+                            if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                            contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
+                        )
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            if (state.chickens.isNotEmpty()) {
+                ExtendedFloatingActionButton(
+                    onClick = onAdd,
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = PonaroShape,
+                    elevation = FloatingActionButtonDefaults.elevation(6.dp),
+                    icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                    text = { Text("Aggiungi") },
+                )
+            }
+        },
+    ) { padding ->
+        if (state.chickens.isEmpty()) {
+            EmptyHome(onAdd, Modifier.padding(padding))
+        } else if (state.grid) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                state = gridState,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(state.chickens, key = { it.id }) { chicken ->
+                    ChickenGridCard(
+                        chicken = chicken,
+                        breed = state.breeds[chicken.breedId],
+                        zone = state.zones[chicken.zoneId],
+                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                        expanded = chicken.id in state.expanded,
+                        onToggle = { viewModel.toggleExpanded(chicken.id) },
+                        onEdit = { onEdit(chicken.id) },
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(state.chickens, key = { it.id }) { chicken ->
+                    ChickenListCard(
+                        chicken = chicken,
+                        breed = state.breeds[chicken.breedId],
+                        zone = state.zones[chicken.zoneId],
+                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                        expanded = chicken.id in state.expanded,
+                        onToggle = { viewModel.toggleExpanded(chicken.id) },
+                        onEdit = { onEdit(chicken.id) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortMenu(selected: SortBy, onSort: (SortBy) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Ordina")
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            SortBy.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
+                    leadingIcon = {
+                        if (option == selected) Icon(Icons.Rounded.Check, contentDescription = null)
+                    },
+                    onClick = {
+                        onSort(option)
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChickenListCard(
+    chicken: Chicken,
+    breed: Breed?,
+    zone: Zone?,
+    clutchCount: Int,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        onClick = onToggle,
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ChickenPhoto(chicken, Modifier.size(68.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            chicken.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
+                            Icon(
+                                Icons.Rounded.Settings,
+                                contentDescription = "Modifica",
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        SexBadge(chicken.sex)
+                        EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                        AgeBadge(chicken.birthDate)
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            breed?.name ?: "Razza ?",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        ZoneBadge(zone)
+                    }
+                }
+                Icon(
+                    Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Riduci" else "Espandi",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.rotate(arrow),
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    ExpandedDetails(chicken, clutchCount, compact = false)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ChickenGridCard(
+    chicken: Chicken,
+    breed: Breed?,
+    zone: Zone?,
+    clutchCount: Int,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        onClick = onToggle,
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(),
+    ) {
+        Column {
+            Box {
+                ChickenPhoto(
+                    chicken,
+                    Modifier
+                        .fillMaxWidth()
+                        .height(132.dp),
+                    rounded = false,
+                )
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f), CircleShape),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Rounded.Settings,
+                        contentDescription = "Modifica",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onEdit)
+                            .padding(7.dp),
+                    )
+                    Icon(
+                        Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = if (expanded) "Riduci" else "Espandi",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .size(30.dp)
+                            .rotate(arrow)
+                            .padding(7.dp),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.padding(10.dp),
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    chicken.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                FlowRow(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    SexBadge(chicken.sex)
+                    EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                    AgeBadge(chicken.birthDate)
+                }
+                Text(
+                    breed?.name ?: "Razza ?",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                ZoneBadge(zone)
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    ExpandedDetails(chicken, clutchCount, compact = true)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandedDetails(
+    chicken: Chicken,
+    clutchCount: Int,
+    compact: Boolean,
+) {
+    Column(
+        modifier = Modifier.padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(0.9f))
+            Detail(
+                "Aggiunta",
+                formatDate(Instant.ofEpochMilli(chicken.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()),
+                Modifier.weight(1.4f),
+            )
+            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.9f))
+        }
+        CharacteristicChips(
+            ovaiola = chicken.ovaiola,
+            carne = chicken.carne,
+            ornamentale = chicken.ornamentale,
+            nana = chicken.nana,
+            particolarita = chicken.particolarita,
+            onlyActive = true,
+        )
+        val extraPhotos = chicken.photos.drop(1)
+        if (extraPhotos.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                extraPhotos.forEach { path ->
+                    AsyncImage(
+                        model = File(path),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(if (compact) 62.dp else 82.dp)
+                            .clip(PonaroShape),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Detail(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ChickenPhoto(chicken: Chicken, modifier: Modifier, rounded: Boolean = true) {
+    val shape = if (rounded) PonaroShape else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("🐔", fontSize = if (rounded) 30.sp else 44.sp)
+        chicken.photos.firstOrNull()?.let { path ->
+            AsyncImage(
+                model = File(path),
+                contentDescription = chicken.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(120.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("🐔", fontSize = 60.sp)
+        }
+        Spacer(Modifier.height(20.dp))
+        Text("Il pollaio è vuoto", style = MaterialTheme.typography.headlineSmall, color = Color.Black)
+        Text(
+            "Aggiungi la tua prima gallina per iniziare a tenerne traccia.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.Black,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        Spacer(Modifier.height(18.dp))
+        ExtendedFloatingActionButton(
+            onClick = onAdd,
+            shape = PonaroShape,
+            icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+            text = { Text("Aggiungi gallina") },
+        )
+    }
+}

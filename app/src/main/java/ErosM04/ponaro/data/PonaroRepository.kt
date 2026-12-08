@@ -1,0 +1,80 @@
+package ErosM04.ponaro.data
+
+import androidx.room.withTransaction
+import ErosM04.ponaro.util.generateChickenName
+
+class PonaroRepository(private val db: PonaroDatabase) {
+    private val dao = db.dao()
+
+    fun chickens() = dao.chickens()
+    fun breeds() = dao.breeds()
+    fun zones() = dao.zones()
+    fun clutches() = dao.clutches()
+    fun chicken(id: Long) = dao.chicken(id)
+    fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
+    suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
+    suspend fun clutchesOfOnce(henId: Long) = dao.clutchesOfOnce(henId)
+
+    suspend fun saveChicken(chicken: Chicken): Long {
+        var value = chicken
+        if (value.name.isBlank()) {
+            value = value.copy(name = generateChickenName(value.sex, dao.allNames()))
+        }
+        if (value.sex == Sex.MALE) {
+            value = value.copy(laysEggs = false)
+        }
+        if (value.zoneId == null) {
+            value = value.copy(zoneId = dao.mainZoneId() ?: dao.firstZoneId())
+        }
+        return dao.upsertChicken(value)
+    }
+
+    /** Returns the photo paths of the deleted chicken so the caller can clean up files. */
+    suspend fun deleteChicken(id: Long): List<String> = db.withTransaction {
+        val chicken = dao.chickenOnce(id) ?: return@withTransaction emptyList()
+        dao.clutchesOfOnce(id).forEach { dao.clearOriginClutch(it.id) }
+        dao.deleteClutchesOf(id)
+        dao.clearBroodyHen(id)
+        dao.deleteChicken(id)
+        chicken.photos
+    }
+
+    suspend fun saveClutch(clutch: Clutch): Long {
+        val fixed = if (clutch.endDay != null && clutch.endDay < clutch.startDay) {
+            clutch.copy(endDay = clutch.startDay)
+        } else {
+            clutch
+        }
+        return dao.upsertClutch(fixed)
+    }
+
+    suspend fun deleteClutch(clutch: Clutch) = db.withTransaction {
+        dao.clearOriginClutch(clutch.id)
+        dao.deleteClutch(clutch)
+    }
+
+    suspend fun saveBreed(breed: Breed): Long =
+        dao.upsertBreed(if (breed.isHybrid) breed.copy(
+            ovaiola = null, carne = null, ornamentale = null, nana = null, particolarita = null,
+        ) else breed)
+
+    suspend fun deleteBreed(breed: Breed) = db.withTransaction {
+        dao.clearBreed(breed.id)
+        dao.clearAncestry1(breed.id)
+        dao.clearAncestry2(breed.id)
+        dao.deleteBreed(breed)
+    }
+
+    suspend fun saveZone(zone: Zone): Long = dao.upsertZone(zone)
+
+    /** The main zone can't be deleted. Chickens of a removed zone move to the main zone. */
+    suspend fun deleteZone(zone: Zone): Boolean {
+        if (zone.name.equals("Zona principale", ignoreCase = true)) return false
+        db.withTransaction {
+            val target = dao.mainZoneId()?.takeIf { it != zone.id } ?: dao.firstOtherZone(zone.id)
+            if (target != null) dao.reassignZone(zone.id, target)
+            dao.deleteZone(zone)
+        }
+        return true
+    }
+}

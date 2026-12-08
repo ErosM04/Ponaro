@@ -1,0 +1,48 @@
+package ErosM04.ponaro
+
+import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.util.clutchEnd
+import ErosM04.ponaro.util.clutchName
+import ErosM04.ponaro.util.generateChickenName
+import ErosM04.ponaro.util.shortAgeLabel
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class PonaroLogicTest {
+
+    @Test
+    fun clutchNameUsesTheMonthWithMostDays() {
+        val start = LocalDate.of(2026, 1, 20).toEpochDay()
+        val end = LocalDate.of(2026, 2, 9).toEpochDay()
+        assertEquals("Covata di Nina · Gennaio", clutchName("Nina", start, end))
+    }
+
+    @Test
+    fun clutchNameTieGoesToTheSecondMonth() {
+        val start = LocalDate.of(2026, 1, 25).toEpochDay()
+        val end = LocalDate.of(2026, 2, 7).toEpochDay() // 7 days in each month
+        assertEquals("Covata di Nina · Febbraio", clutchName("Nina", start, end))
+    }
+
+    @Test
+    fun clutchEndDefaultsTo21Days() {
+        assertEquals(100L + 20, clutchEnd(100L, null))
+        assertEquals(120L, clutchEnd(100L, 120L))
+    }
+
+    @Test
+    fun automaticNamesUseTheFirstFreeNumber() {
+        assertEquals("Gallo_2", generateChickenName(Sex.MALE, listOf("Gallo_1", "Gallo_3", "Gallina_1")))
+        assertEquals("Gallina_2", generateChickenName(Sex.FEMALE, listOf("Gallina_1", "Gallo_2")))
+        assertEquals("Gallx_1", generateChickenName(null, emptyList()))
+    }
+
+    @Test
+    fun shortAgeRoundsMonthsAfterMidMonth() {
+        val birth = LocalDate.of(2024, 1, 1).toEpochDay()
+        assertEquals("2A 4M", shortAgeLabel(birth, LocalDate.of(2026, 5, 10)))
+        assertEquals("2A 5M", shortAgeLabel(birth, LocalDate.of(2026, 5, 20)))
+        assertEquals("?", shortAgeLabel(null))
+    }
+}

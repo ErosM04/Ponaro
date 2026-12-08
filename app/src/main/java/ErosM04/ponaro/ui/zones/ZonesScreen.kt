@@ -1,0 +1,262 @@
+package ErosM04.ponaro.ui.zones
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ZoneColors
+import ErosM04.ponaro.ui.theme.zoneColor
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ZonesScreen(repository: PonaroRepository) {
+    val viewModel: ZonesViewModel = viewModel(factory = viewModelFactory {
+        initializer { ZonesViewModel(repository) }
+    })
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    var editor by remember { mutableStateOf<Zone?>(null) }
+    var toDelete by remember { mutableStateOf<Zone?>(null) }
+
+    Scaffold(
+        containerColor = Color.Transparent,
+        topBar = {
+            TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                title = {
+                    Column {
+                        Text("Zone", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = { editor = Zone(name = "") },
+                shape = PonaroShape,
+                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                text = { Text("Nuova zona") },
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(state.zones, key = { it.id }) { zone ->
+                val isMain = zone.name.equals("Zona principale", ignoreCase = true)
+                Surface(
+                    shape = PonaroShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(zoneColor(zone.colorIndex), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val count = state.counts[zone.id] ?: 0
+                            Text(
+                                count.toString(),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                zone.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                "${state.counts[zone.id] ?: 0} galline" + if (isMain) " · zona predefinita" else "",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = { editor = zone }) {
+                            Icon(
+                                Icons.Rounded.Settings,
+                                contentDescription = "Modifica zona",
+                                modifier = Modifier.size(19.dp),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        if (!isMain) {
+                            IconButton(onClick = { toDelete = zone }) {
+                                Icon(
+                                    Icons.Rounded.Delete,
+                                    contentDescription = "Elimina zona",
+                                    modifier = Modifier.size(19.dp),
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            item {
+                Surface(
+                    shape = PonaroShape,
+                    color = Color(0xFFFFF1E2),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        "Le galline di una zona eliminata vengono spostate nella Zona principale.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Black,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    editor?.let { zone ->
+        ZoneEditorDialog(
+            zone = zone,
+            onDismiss = { editor = null },
+            onSave = { saved ->
+                viewModel.save(saved) { editor = null }
+            },
+        )
+    }
+
+    toDelete?.let { zone ->
+        ConfirmDialog(
+            title = "Eliminare ${zone.name}?",
+            text = "Le galline di questa zona passeranno alla Zona principale.",
+            onConfirm = { viewModel.delete(zone) },
+            onDismiss = { toDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun ZoneEditorDialog(
+    zone: Zone,
+    onDismiss: () -> Unit,
+    onSave: (Zone) -> Unit,
+) {
+    var name by remember(zone.id) { mutableStateOf(zone.name) }
+    var colorIndex by remember(zone.id) { mutableStateOf(zone.colorIndex) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = PonaroShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(if (zone.id == 0L) "Nuova zona" else "Modifica zona") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Nome") },
+                    singleLine = true,
+                    shape = PonaroShape,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Colore", style = MaterialTheme.typography.labelLarge)
+                    ZoneColors.chunked(4).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            row.forEach { color ->
+                                val globalIndex = ZoneColors.indexOf(color)
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .background(color, CircleShape)
+                                        .then(
+                                            if (colorIndex == globalIndex) {
+                                                Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
+                                            } else {
+                                                Modifier
+                                            },
+                                        )
+                                        .clickable { colorIndex = globalIndex },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (colorIndex == globalIndex) {
+                                        Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = {
+                    onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex))
+                    onDismiss()
+                },
+            ) { Text("Salva") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+    )
+}

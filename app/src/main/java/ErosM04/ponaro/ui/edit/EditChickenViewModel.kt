@@ -1,0 +1,281 @@
+package ErosM04.ponaro.ui.edit
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.Zone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+data class EditState(
+    val loading: Boolean = true,
+    val id: Long = 0,
+    val addedAt: Long = System.currentTimeMillis(),
+    val name: String = "",
+    val sex: Sex? = null,
+    val birthDate: Long? = null,
+    val laysEggs: Boolean = false,
+    val breedId: Long? = null,
+    val zoneId: Long? = null,
+    val photos: List<String> = emptyList(),
+    val ovaiola: Boolean? = null,
+    val carne: Boolean? = null,
+    val ornamentale: Boolean? = null,
+    val nana: Boolean? = null,
+    val particolarita: String = "",
+    val broodyHenId: Long? = null,
+    val originClutchId: Long? = null,
+    val ancestry1Id: Long? = null,
+    val ancestry2Id: Long? = null,
+    val breeds: List<Breed> = emptyList(),
+    val zones: List<Zone> = emptyList(),
+    val chickens: List<Chicken> = emptyList(),
+    val ownClutches: List<Clutch> = emptyList(),
+    val allClutches: List<Clutch> = emptyList(),
+    val saving: Boolean = false,
+    val error: String? = null,
+) {
+    val isNew: Boolean get() = id == 0L
+}
+
+class EditChickenViewModel(
+    private val repository: PonaroRepository,
+    application: Application,
+    private val chickenId: Long,
+) : AndroidViewModel(application) {
+
+    private val _state = MutableStateFlow(EditState(loading = chickenId != 0L))
+    val state = _state.asStateFlow()
+    private var originalPhotos: List<String> = emptyList()
+    private var breedTouched = false
+    private var photoCommitted = false
+
+    init {
+        viewModelScope.launch {
+            launch {
+                repository.breeds().collect { list ->
+                    _state.update { s ->
+                        if (chickenId == 0L && !breedTouched && s.breedId == null) {
+                            val hybrid = list.find { it.isHybrid }
+                            s.copy(
+                                breeds = list,
+                                breedId = hybrid?.id,
+                                ovaiola = hybrid?.ovaiola,
+                                carne = hybrid?.carne,
+                                ornamentale = hybrid?.ornamentale,
+                                nana = hybrid?.nana,
+                                particolarita = hybrid?.particolarita.orEmpty(),
+                            )
+                        } else {
+                            s.copy(breeds = list)
+                        }
+                    }
+                }
+            }
+            launch {
+                repository.zones().collect { list ->
+                    _state.update { s ->
+                        s.copy(
+                            zones = list,
+                            zoneId = s.zoneId ?: list.firstOrNull { it.name == "Zona principale" }?.id
+                                ?: list.firstOrNull()?.id,
+                        )
+                    }
+                }
+            }
+            launch {
+                repository.chickens().collect { list -> _state.update { it.copy(chickens = list) } }
+            }
+            launch {
+                repository.clutches().collect { list -> _state.update { it.copy(allClutches = list) } }
+            }
+            if (chickenId != 0L) {
+                repository.chickenOnce(chickenId)?.let { chicken ->
+                    originalPhotos = chicken.photos
+                    _state.update {
+                        it.copy(
+                            loading = false,
+                            id = chicken.id,
+                            addedAt = chicken.addedAt,
+                            name = chicken.name,
+                            sex = chicken.sex,
+                            birthDate = chicken.birthDate,
+                            laysEggs = chicken.laysEggs,
+                            breedId = chicken.breedId,
+                            zoneId = chicken.zoneId,
+                            photos = chicken.photos,
+                            ovaiola = chicken.ovaiola,
+                            carne = chicken.carne,
+                            ornamentale = chicken.ornamentale,
+                            nana = chicken.nana,
+                            particolarita = chicken.particolarita.orEmpty(),
+                            broodyHenId = chicken.broodyHenId,
+                            originClutchId = chicken.originClutchId,
+                            ancestry1Id = chicken.ancestry1Id,
+                            ancestry2Id = chicken.ancestry2Id,
+                        )
+                    }
+                }
+                launch {
+                    repository.clutchesOf(chickenId).collect { list ->
+                        _state.update { it.copy(ownClutches = list) }
+                    }
+                }
+            }
+            _state.update { it.copy(loading = false) }
+        }
+    }
+
+    fun setName(value: String) = _state.update { it.copy(name = value) }
+
+    fun setSex(value: Sex?) = _state.update {
+        it.copy(sex = value, laysEggs = if (value == Sex.MALE) false else it.laysEggs)
+    }
+
+    fun setBirthDate(value: Long?) = _state.update { it.copy(birthDate = value) }
+
+    fun setLaysEggs(value: Boolean) = _state.update {
+        if (it.sex == Sex.MALE) it else it.copy(laysEggs = value)
+    }
+
+    fun setZone(id: Long?) = _state.update { it.copy(zoneId = id) }
+
+    fun setBreed(id: Long?) {
+        breedTouched = true
+        val breed = _state.value.breeds.find { it.id == id }
+        _state.update {
+            it.copy(
+                breedId = id,
+                ovaiola = breed?.ovaiola,
+                carne = breed?.carne,
+                ornamentale = breed?.ornamentale,
+                nana = breed?.nana,
+                particolarita = breed?.particolarita.orEmpty(),
+                ancestry1Id = when {
+                    breed == null -> null
+                    !breed.isHybrid -> breed.id
+                    else -> it.ancestry1Id
+                },
+                ancestry2Id = when {
+                    breed == null -> null
+                    !breed.isHybrid -> null
+                    else -> it.ancestry2Id
+                },
+            )
+        }
+    }
+
+    fun setAncestry1(id: Long?) = _state.update { it.copy(ancestry1Id = id) }
+    fun setAncestry2(id: Long?) = _state.update { it.copy(ancestry2Id = id) }
+
+    fun setOvaiola(value: Boolean?) = _state.update { it.copy(ovaiola = value) }
+    fun setCarne(value: Boolean?) = _state.update { it.copy(carne = value) }
+    fun setOrnamentale(value: Boolean?) = _state.update { it.copy(ornamentale = value) }
+    fun setNana(value: Boolean?) = _state.update { it.copy(nana = value) }
+    fun setParticolarita(value: String) = _state.update { it.copy(particolarita = value) }
+
+    fun setBroodyHen(id: Long?) = _state.update { s ->
+        val stillValid = s.originClutchId != null && s.allClutches.any { it.id == s.originClutchId && (id == null || it.henId == id) }
+        s.copy(broodyHenId = id, originClutchId = if (stillValid) s.originClutchId else null)
+    }
+
+    fun setOriginClutch(id: Long?) = _state.update { it.copy(originClutchId = id) }
+
+    fun addPhoto(bitmap: Bitmap) {
+        // shortcut: photos added to a new chicken stay on disk if the form is abandoned.
+        viewModelScope.launch(Dispatchers.IO) {
+            val path = PhotoStore.saveBitmap(getApplication(), bitmap)
+            if (path != null) {
+                _state.update { it.copy(photos = (it.photos + path).take(3)) }
+            }
+        }
+    }
+
+    fun removePhoto(path: String) {
+        _state.update { it.copy(photos = it.photos - path) }
+        if (path !in originalPhotos) PhotoStore.delete(path)
+    }
+
+    fun addClutch(start: Long, end: Long?, eggs: Int?, chicks: Int?) {
+        val id = _state.value.id
+        if (id == 0L) return
+        viewModelScope.launch {
+            repository.saveClutch(
+                Clutch(henId = id, startDay = start, endDay = end, eggs = eggs, chicks = chicks),
+            )
+        }
+    }
+
+    fun deleteClutch(clutch: Clutch) {
+        viewModelScope.launch { repository.deleteClutch(clutch) }
+    }
+
+    fun save(onSaved: () -> Unit) {
+        val s = _state.value
+        if (s.saving) return
+        _state.update { it.copy(saving = true, error = null) }
+        val breed = s.breeds.find { it.id == s.breedId }
+        val ancestry1 = if (breed != null && !breed.isHybrid) breed.id else s.ancestry1Id
+        val ancestry2 = if (breed != null && !breed.isHybrid) null else s.ancestry2Id
+        viewModelScope.launch {
+            try {
+                repository.saveChicken(
+                    Chicken(
+                        id = s.id,
+                        name = s.name.trim(),
+                        sex = s.sex,
+                        birthDate = s.birthDate,
+                        addedAt = s.addedAt,
+                        laysEggs = if (s.sex == Sex.MALE) false else s.laysEggs,
+                        breedId = s.breedId,
+                        zoneId = s.zoneId,
+                        photos = s.photos,
+                        ovaiola = s.ovaiola,
+                        carne = s.carne,
+                        ornamentale = s.ornamentale,
+                        nana = s.nana,
+                        particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
+                        broodyHenId = s.broodyHenId,
+                        originClutchId = s.originClutchId,
+                        ancestry1Id = ancestry1,
+                        ancestry2Id = ancestry2,
+                    ),
+                )
+                photoCommitted = true
+                (originalPhotos - s.photos.toSet()).forEach(PhotoStore::delete)
+                withContext(Dispatchers.Main) { onSaved() }
+            } catch (e: Exception) {
+                _state.update { it.copy(saving = false, error = e.message ?: "Salvataggio non riuscito") }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        // Photos are written to disk before saving, so drop the staged ones if the form is abandoned.
+        if (!photoCommitted) {
+            (_state.value.photos - originalPhotos.toSet()).forEach(PhotoStore::delete)
+        }
+        super.onCleared()
+    }
+
+    fun delete(onDeleted: () -> Unit) {
+        val s = _state.value
+        if (s.id == 0L) return
+        viewModelScope.launch {
+            val paths = repository.deleteChicken(s.id)
+            paths.forEach(PhotoStore::delete)
+            withContext(Dispatchers.Main) { onDeleted() }
+        }
+    }
+}

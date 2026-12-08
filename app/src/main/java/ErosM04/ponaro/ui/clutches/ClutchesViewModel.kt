@@ -1,0 +1,46 @@
+package ErosM04.ponaro.ui.clutches
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.Sex
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ClutchGroup(val hen: Chicken, val clutches: List<Clutch>)
+
+data class ClutchesState(
+    val groups: List<ClutchGroup> = emptyList(),
+    val hens: List<Chicken> = emptyList(),
+    val chickens: Map<Long, Chicken> = emptyMap(),
+)
+
+class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() {
+    val state = combine(repository.clutches(), repository.chickens()) { clutches, chickens ->
+        val byId = chickens.associateBy { it.id }
+        val groups = clutches
+            .groupBy { it.henId }
+            .mapNotNull { (henId, list) ->
+                byId[henId]?.let { ClutchGroup(it, list.sortedByDescending { clutch -> clutch.startDay }) }
+            }
+            .sortedBy { it.hen.name.lowercase() }
+        ClutchesState(
+            groups = groups,
+            hens = chickens.filter { it.sex == Sex.FEMALE }
+                .sortedBy { it.name.lowercase() },
+            chickens = byId,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClutchesState())
+
+    fun save(clutch: Clutch) {
+        viewModelScope.launch { repository.saveClutch(clutch) }
+    }
+
+    fun delete(clutch: Clutch) {
+        viewModelScope.launch { repository.deleteClutch(clutch) }
+    }
+}
