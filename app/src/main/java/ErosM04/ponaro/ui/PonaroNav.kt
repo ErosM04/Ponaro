@@ -47,8 +47,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -88,6 +91,11 @@ private fun NavLabel(text: String, color: Color) {
     Text(
         shown,
         color = color,
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontFamily = FontFamily.Serif,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+        ),
         maxLines = 1,
         softWrap = false,
         overflow = TextOverflow.Clip,
@@ -126,7 +134,7 @@ private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClic
                 destination.icon,
                 contentDescription = destination.description,
                 tint = contentColor,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier.size(24.dp),
             )
         }
         Spacer(Modifier.height(4.dp))
