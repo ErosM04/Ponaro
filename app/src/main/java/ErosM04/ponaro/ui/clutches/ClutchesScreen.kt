@@ -57,6 +57,7 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.addClutchToCalendar
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
@@ -76,6 +77,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Clutch?>(null) }
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }
+    val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -97,6 +99,8 @@ fun ClutchesScreen(repository: PonaroRepository) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showAdd = true },
+                containerColor = fabContainer,
+                contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text("Nuova covata") },

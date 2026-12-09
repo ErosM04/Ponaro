@@ -6,6 +6,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -104,6 +106,16 @@ private val PonaroTypography = Typography().let { base ->
     )
 }
 
+private val LocalPonaroDark = staticCompositionLocalOf { false }
+
+/** FAB colours shared by every screen: solid primary in light, primaryContainer in dark. */
+@Composable
+fun ponaroFabColors(): Pair<Color, Color> = if (LocalPonaroDark.current) {
+    MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+} else {
+    MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
+}
+
 @Composable
 fun PonaroTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
     val dark = when (themeMode) {
@@ -114,6 +126,7 @@ fun PonaroTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable ()
     MaterialTheme(
         colorScheme = if (dark) DarkColors else LightColors,
         typography = PonaroTypography,
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalPonaroDark provides dark, content = content)
+    }
 }

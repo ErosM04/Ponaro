@@ -81,6 +81,7 @@ import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.TriStateField
 import ErosM04.ponaro.ui.components.rememberBreedPhotos
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.breedAssetFolder
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,6 +97,7 @@ fun BreedsScreen(repository: PonaroRepository) {
     })
     val breeds by viewModel.breeds.collectAsStateWithLifecycle()
     val visibleBreeds = breeds.filter { !it.isHybrid }
+    val (fabContainer, fabContent) = ponaroFabColors()
     var editor by remember { mutableStateOf<Breed?>(null) }
     var expanded by remember { mutableStateOf(setOf<Long>()) }
     var viewer by remember { mutableStateOf<PhotoSource?>(null) }
@@ -120,6 +122,8 @@ fun BreedsScreen(repository: PonaroRepository) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editor = Breed(name = "") },
+                containerColor = fabContainer,
+                contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text("Nuova razza") },

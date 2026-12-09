@@ -54,6 +54,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ZoneColors
+import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.ui.theme.zoneColor
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +66,7 @@ fun ZonesScreen(repository: PonaroRepository) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var editor by remember { mutableStateOf<Zone?>(null) }
     var toDelete by remember { mutableStateOf<Zone?>(null) }
+    val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -86,6 +88,8 @@ fun ZonesScreen(repository: PonaroRepository) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editor = Zone(name = "") },
+                containerColor = fabContainer,
+                contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text("Nuova zona") },
