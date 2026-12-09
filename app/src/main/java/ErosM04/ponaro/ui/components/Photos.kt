@@ -1,5 +1,7 @@
 package ErosM04.ponaro.ui.components
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -64,11 +66,7 @@ fun PhotoImage(
             val context = LocalContext.current
             val bitmap by produceState<ImageBitmap?>(initialValue = null, source.path) {
                 value = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.assets.open(source.path).use {
-                            BitmapFactory.decodeStream(it)?.asImageBitmap()
-                        }
-                    }.getOrNull()
+                    runCatching { decodeAsset(context, source.path)?.asImageBitmap() }.getOrNull()
                 }
             }
             bitmap?.let {
@@ -81,6 +79,16 @@ fun PhotoImage(
             }
         }
     }
+}
+
+private fun decodeAsset(context: Context, path: String, maxSide: Int = 1024): Bitmap? {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    context.assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    return context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
 }
 
 @Composable

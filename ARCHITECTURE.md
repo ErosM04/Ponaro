@@ -11,11 +11,14 @@ Caratteristiche principali:
 - Sesso maschio / femmina / sconosciuto, con uova e numero covate non modificabili per i maschi.
 - Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
-- Razze predefinite con immagine da `assets/breeds` (non modificabile) e razze utente con foto propria.
+- Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
+- Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
+- Note libere per ogni gallina.
 - Zone con 8 colori fissi e "Zona principale" predefinita.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne).
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro).
+- App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
 
@@ -40,6 +43,7 @@ app/src/main/
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
+│   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
 │   │   ├── home/                    HomeScreen + HomeViewModel
 │   │   ├── edit/                    EditChickenScreen + EditChickenViewModel
@@ -51,7 +55,7 @@ app/src/main/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
 │       ├── Names.kt                 Generazione nomi automatici
 │       └── Assets.kt                Nome file immagine delle razze predefinite
-├── assets/breeds/                   PNG delle razze predefinite (es. Padovana.png)
+├── assets/breeds/                   Cartelle delle razze predefinite (es. Serama/1_Serama.jpg)
 ├── res/
 │   ├── drawable/                    Icona adattiva (gallina stilizzata)
 │   ├── values/ e values-night/      Tema XML di base (solo window/status bar)
@@ -107,7 +111,7 @@ Route in `ui/PonaroNav.kt`:
 
 Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha il proprio `Scaffold`/`TopAppBar`.
 
-Nella bottom bar le etichette restano su una riga: `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). L'indicatore colorato dell'icona selezionata non usa quello predefinito di `NavigationBarItem` (troppo largo): è disegnato nello slot dell'icona come box da 56×30 dp, mentre l'indicatore M3 è trasparente.
+Nella bottom bar le etichette restano su una riga: `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). Le voci sono componenti custom (`NavItem`) invece di `NavigationBarItem`: il box selezionato è 52×30 dp e il ripple del click è limitato a quel box.
 
 ---
 
@@ -129,12 +133,13 @@ Tutte le entity sono in `data/Models.kt`; i riferimenti tra tabelle sono **logic
 | `ovaiola`, `carne`, `ornamentale`, `nana`, `particolarita` | copiati dalla razza al momento della selezione, poi indipendenti |
 | `broodyHenId`, `originClutchId` | genitrice e covata di origine opzionali |
 | `ancestry1Id`, `ancestry2Id` | ascendenze della gallina; per una razza normale coincidono con la razza, per l'ibrido sono scelte liberamente |
+| `notes` | note libere, vuote di default |
 
 Il numero di covate non è un campo: è calcolato contando le righe di `clutches` con `henId` uguale all'id della gallina.
 
 ### `Breed` — tabella `breeds`
 
-Campi anagrafici (`name`, `photo`) più le quattro caratteristiche nullable e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano l'immagine da `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
+Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonna legacy per compatibilità dello schema ed è valorizzata con la prima foto. Più le quattro caratteristiche nullable e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano le immagini dalle cartelle in `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
 
 ### `Zone` — tabella `zones`
 
@@ -151,7 +156,13 @@ Campi anagrafici (`name`, `photo`) più le quattro caratteristiche nullable e `p
 - Zona `Zona principale` (colore 0).
 - Razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido.
 
-La migrazione 1→2 aggiunge `breeds.isDefault`, `chickens.ancestry1Id`, `chickens.ancestry2Id` e inserisce le razze predefinite mancanti. Il database è alla versione 2.
+Le migrazioni sono cumulative:
+
+- 1→2: aggiunge `breeds.isDefault`, `chickens.ancestry1Id`, `chickens.ancestry2Id` e inserisce le razze predefinite mancanti.
+- 2→3: aggiunge `chickens.notes`.
+- 3→4: aggiunge `breeds.photos` e copia la vecchia `photo` nella nuova lista.
+
+Il database è alla versione 4.
 
 ---
 
@@ -171,7 +182,9 @@ La migrazione 1→2 aggiunge `breeds.isDefault`, `chickens.ancestry1Id`, `chicke
 
 ### Razze predefinite e asset
 
-Le razze con `isDefault = true` caricano `assets/breeds/<Nome_con_underscore>.png` tramite `DefaultBreedAsset` in `ui/components/BreedAvatar.kt`; se il file manca si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura e l'immagine viene gestita dal codice. Le razze create dall'utente usano la foto in `filesDir/photos` con crop. Lo stesso componente `BreedAvatar` mostra la miniatura nei menu a tendina.
+Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png` e la cartella `1_Nome`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura. Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
+
+`ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
 ### Cancellazioni e integrità
 
@@ -226,7 +239,7 @@ Punti importanti per il build:
 ### Aggiungere un campo a una entity
 
 1. Aggiungere il campo in `data/Models.kt`.
-2. Incrementare `version` in `PonaroDatabase` e aggiungere una `Migration` (attualmente non ce ne sono; vedi problemi noti).
+2. Incrementare `version` in `PonaroDatabase` e aggiungere una `Migration`, aggiungendola ad `addMigrations` (vedi problemi noti).
 3. Aggiornare DAO se serve una query.
 4. Aggiornare repository, ViewModel, schermata di modifica e le tile/dettagli.
 5. Aggiungere o aggiornare i test in `app/src/test`.
@@ -258,7 +271,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ### Dati e persistenza
 
-- **Migrazione unica 1→2, senza test**: `exportSchema = false` e nessun test di migrazione. La 1→2 esiste, ma ogni futura modifica deve aggiungere una `Migration` e verificarla su un DB reale.
+- **Migrazioni senza test**: `exportSchema = false` e nessun test di migrazione. Le catene 1→2, 2→3 e 3→4 esistono, ma ogni futura modifica deve aggiungere una `Migration` e verificarla su un DB reale.
 - **Nessuna foreign key**: l'integrità è mantenuta a mano nel repository. Query o codice futuro che bypassano il repository possono lasciare riferimenti orfani.
 - **Foto orfane nell'editor razza**: le foto importate e poi abbandonate nell'editor razza restano su disco. Il form gallina invece le cancella in `onCleared`; non esiste comunque una pulizia periodica.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
@@ -276,7 +289,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 - **Nessuna ricerca/filtro**: la Home ordina soltanto; con molti animali non c'è ricerca per nome, razza o zona.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un albero genealogico.
 - **Solo 8 colori zona**: voluto dalle specifiche; non c'è personalizzazione.
-- **Foto**: c'è il ritaglio 4:3, ma niente viewer a schermo intero, riordino o rotazione manuale; non ci sono thumbnail separate, quindi Coil decodifica immagini fino a 1200 px anche nelle liste.
+- **Foto**: c'è il ritaglio 4:3 e il viewer a schermo intero (senza zoom), ma niente riordino o rotazione manuale; non ci sono thumbnail separate, quindi Coil decodifica immagini fino a 1200 px anche nelle liste.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.
 - **Ritaglio**: il crop è sempre 4:3 (non scelto dall'utente) e se l'immagine non decodifica resta solo lo spinner, senza messaggio d'errore.
 
