@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -37,6 +38,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.DropdownMenu
@@ -64,6 +66,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +89,8 @@ import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroFabColors
+import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import java.io.File
 import java.time.Instant
@@ -105,6 +110,8 @@ fun HomeScreen(
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     var viewer by remember { mutableStateOf<String?>(null) }
+    var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
+    val (fabContainer, fabContent) = ponaroFabColors()
 
     LaunchedEffect(state.ascending) {
         listState.scrollToItem(0)
@@ -147,8 +154,8 @@ fun HomeScreen(
             if (state.chickens.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onAdd,
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    containerColor = fabContainer,
+                    contentColor = fabContent,
                     shape = PonaroShape,
                     elevation = FloatingActionButtonDefaults.elevation(6.dp),
                     icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
@@ -168,17 +175,48 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.chickens, key = { it.id }) { chicken ->
-                    ChickenGridCard(
-                        chicken = chicken,
-                        breed = state.breeds[chicken.breedId],
-                        zone = state.zones[chicken.zoneId],
-                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
-                        expanded = chicken.id in state.expanded,
-                        onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onEdit = { onEdit(chicken.id) },
-                        onOpenPhoto = { viewer = it },
-                    )
+                if (state.zoneGroups.isNotEmpty()) {
+                    state.zoneGroups.forEach { group ->
+                        val zoneKey = group.zone?.id ?: -1L
+                        item(key = "zone_$zoneKey", span = { GridItemSpan(maxLineSpan) }) {
+                            ZoneHeaderTile(
+                                zone = group.zone,
+                                count = group.chickens.size,
+                                hidden = zoneKey in hiddenZones,
+                                onToggle = {
+                                    hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
+                                    else hiddenZones + zoneKey
+                                },
+                            )
+                        }
+                        if (zoneKey !in hiddenZones) {
+                            items(group.chickens, key = { it.id }) { chicken ->
+                                ChickenGridCard(
+                                    chicken = chicken,
+                                    breed = state.breeds[chicken.breedId],
+                                    zone = state.zones[chicken.zoneId],
+                                    clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                                    expanded = chicken.id in state.expanded,
+                                    onToggle = { viewModel.toggleExpanded(chicken.id) },
+                                    onEdit = { onEdit(chicken.id) },
+                                    onOpenPhoto = { viewer = it },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(state.chickens, key = { it.id }) { chicken ->
+                        ChickenGridCard(
+                            chicken = chicken,
+                            breed = state.breeds[chicken.breedId],
+                            zone = state.zones[chicken.zoneId],
+                            clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                            expanded = chicken.id in state.expanded,
+                            onToggle = { viewModel.toggleExpanded(chicken.id) },
+                            onEdit = { onEdit(chicken.id) },
+                            onOpenPhoto = { viewer = it },
+                        )
+                    }
                 }
             }
         } else {
@@ -188,17 +226,48 @@ fun HomeScreen(
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.chickens, key = { it.id }) { chicken ->
-                    ChickenListCard(
-                        chicken = chicken,
-                        breed = state.breeds[chicken.breedId],
-                        zone = state.zones[chicken.zoneId],
-                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
-                        expanded = chicken.id in state.expanded,
-                        onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onEdit = { onEdit(chicken.id) },
-                        onOpenPhoto = { viewer = it },
-                    )
+                if (state.zoneGroups.isNotEmpty()) {
+                    state.zoneGroups.forEach { group ->
+                        val zoneKey = group.zone?.id ?: -1L
+                        item(key = "zone_$zoneKey") {
+                            ZoneHeaderTile(
+                                zone = group.zone,
+                                count = group.chickens.size,
+                                hidden = zoneKey in hiddenZones,
+                                onToggle = {
+                                    hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
+                                    else hiddenZones + zoneKey
+                                },
+                            )
+                        }
+                        if (zoneKey !in hiddenZones) {
+                            items(group.chickens, key = { it.id }) { chicken ->
+                                ChickenListCard(
+                                    chicken = chicken,
+                                    breed = state.breeds[chicken.breedId],
+                                    zone = state.zones[chicken.zoneId],
+                                    clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                                    expanded = chicken.id in state.expanded,
+                                    onToggle = { viewModel.toggleExpanded(chicken.id) },
+                                    onEdit = { onEdit(chicken.id) },
+                                    onOpenPhoto = { viewer = it },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(state.chickens, key = { it.id }) { chicken ->
+                        ChickenListCard(
+                            chicken = chicken,
+                            breed = state.breeds[chicken.breedId],
+                            zone = state.zones[chicken.zoneId],
+                            clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                            expanded = chicken.id in state.expanded,
+                            onToggle = { viewModel.toggleExpanded(chicken.id) },
+                            onEdit = { onEdit(chicken.id) },
+                            onOpenPhoto = { viewer = it },
+                        )
+                    }
                 }
             }
         }
@@ -229,6 +298,55 @@ private fun SortMenu(selected: SortBy, onSort: (SortBy) -> Unit) {
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ZoneHeaderTile(
+    zone: Zone?,
+    count: Int,
+    hidden: Boolean,
+    onToggle: () -> Unit,
+) {
+    val container = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.surfaceVariant
+    val content = when {
+        zone == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        container.luminance() > 0.3f -> Color(0xFF2A1B12)
+        else -> Color.White
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = container,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clickable(onClick = onToggle),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                zone?.name ?: "Senza zona",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "$count ${if (count == 1) "gallina" else "galline"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = content,
+            )
+            Icon(
+                if (hidden) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
+                contentDescription = if (hidden) "Mostra galline della zona" else "Nascondi galline della zona",
+                tint = content,
+            )
         }
     }
 }
@@ -525,6 +643,7 @@ private fun ChickenPhoto(
 
 @Composable
 private fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+    val (fabContainer, fabContent) = ponaroFabColors()
     Column(
         modifier = modifier.fillMaxSize().padding(32.dp),
         verticalArrangement = Arrangement.Center,
@@ -549,6 +668,8 @@ private fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(18.dp))
         ExtendedFloatingActionButton(
             onClick = onAdd,
+            containerColor = fabContainer,
+            contentColor = fabContent,
             shape = PonaroShape,
             icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
             text = { Text("Aggiungi gallina") },

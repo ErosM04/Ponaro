@@ -19,11 +19,14 @@ enum class SortBy(val label: String) {
     ZONE("Zona"),
 }
 
+data class ZoneGroup(val zone: Zone?, val chickens: List<Chicken>)
+
 data class HomeState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
+    val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.NAME,
     val grid: Boolean = false,
     val expanded: Set<Long> = emptySet(),
@@ -70,11 +73,17 @@ class HomeViewModel(repository: PonaroRepository) : ViewModel() {
                     .thenBy { it.name.lowercase() },
             )
         }
+        val ordered = if (isAscending) sorted else sorted.reversed()
         HomeState(
-            chickens = if (isAscending) sorted else sorted.reversed(),
+            chickens = ordered,
             breeds = d.breeds,
             zones = d.zones,
             clutchCounts = d.clutchCounts,
+            zoneGroups = if (sort == SortBy.ZONE) {
+                ordered.groupBy { it.zoneId }.map { (zoneId, list) -> ZoneGroup(d.zones[zoneId], list) }
+            } else {
+                emptyList()
+            },
             sortBy = sort,
             grid = isGrid,
             expanded = expandedIds,

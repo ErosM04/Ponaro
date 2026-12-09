@@ -16,8 +16,8 @@ Caratteristiche principali:
 - Note libere per ogni gallina.
 - Zone con 8 colori fissi e "Zona principale" predefinita.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
-- Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne).
-- Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro).
+- Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
+- Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -111,7 +111,9 @@ Route in `ui/PonaroNav.kt`:
 
 Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha il proprio `Scaffold`/`TopAppBar`.
 
-Nella bottom bar le etichette restano su una riga: `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). Le voci sono componenti custom (`NavItem`) invece di `NavigationBarItem`: il box selezionato è 52×30 dp e il ripple del click è limitato a quel box.
+Nella bottom bar le etichette restano su una riga con font serif bold da 11 sp (lo stesso carattere dei titoli): `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). Le voci sono componenti custom (`NavItem`) invece di `NavigationBarItem`: icone da 24 dp, box selezionato 52×30 dp e ripple del click limitato a quel box.
+
+I FAB di Home, Razze, Zone e Covate condividono `ponaroFabColors()` (`ui/theme/Theme.kt`): in tema chiaro `primary`/`onPrimary`, in tema scuro `primaryContainer`/`onPrimaryContainer`. Il tema scuro è esposto alle schermate con il `CompositionLocal` privato `LocalPonaroDark`.
 
 ---
 
@@ -185,6 +187,10 @@ Il database è alla versione 4.
 Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura. Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
 
 `ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
+
+### Home e raggruppamento per zona
+
+Con `SortBy.ZONE` il ViewModel costruisce `zoneGroups` (zona + galline) dalla lista già ordinata; la Home rende una `ZoneHeaderTile` colorata col colore della zona, con nome, conteggio e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`). In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
 
 ### Cancellazioni e integrità
 
@@ -317,7 +323,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 3. **Foreign key e indici** su `chickens.breedId`, `chickens.zoneId`, `clutches.henId`, `breeds.ancestry*Id`, con `onDelete` coerente; in alternativa, mantenere il repository come unico punto di scrittura e aggiungere test che verifichino l'integrità.
 4. **Modifica delle covate** riusando `ClutchDialog(existing = ...)`, con ID già supportato dal modello.
 5. **Flag `isMain` per la zona** e chiave asset separata (o nome bloccato) per le razze predefinite.
-6. **Ricerca e filtri** in Home (nome, razza, zona, solo ovaiole, solo maschi) e raggruppamento per zona.
+6. **Ricerca e filtri** in Home (nome, razza, zona, solo ovaiole, solo maschi).
 7. **Feedback calendario** con ActivityResult e messaggio se non esiste un'app compatibile.
 8. **Thumbnail delle foto** (es. 256 px) per ridurre memoria e lavoro di Coil nelle liste.
 9. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
