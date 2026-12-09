@@ -113,7 +113,7 @@ fun HomeScreen(
     var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
     val (fabContainer, fabContent) = ponaroFabColors()
 
-    LaunchedEffect(state.ascending) {
+    LaunchedEffect(state.ascending, state.sortBy) {
         listState.scrollToItem(0)
         gridState.scrollToItem(0)
     }
