@@ -1,0 +1,106 @@
+package ErosM04.ponaro.ui.components
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import coil3.compose.AsyncImage
+import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.util.defaultBreedAssetPaths
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** A photo stored in app files or shipped inside assets/breeds. */
+sealed interface PhotoSource {
+    data class Stored(val path: String) : PhotoSource
+    data class Asset(val path: String) : PhotoSource
+}
+
+/** Resolves a breed's photos: default assets for shipped breeds, stored files for user breeds. */
+@Composable
+fun rememberBreedPhotos(breed: Breed, photos: List<String> = breed.photos): List<PhotoSource> {
+    val context = LocalContext.current
+    val assets by produceState(emptyList<PhotoSource>(), breed.name, breed.isDefault) {
+        value = if (breed.isDefault) {
+            defaultBreedAssetPaths(context, breed.name).map { PhotoSource.Asset(it) }
+        } else {
+            emptyList()
+        }
+    }
+    return if (breed.isDefault) assets else photos.map { PhotoSource.Stored(it) }
+}
+
+@Composable
+fun PhotoImage(
+    source: PhotoSource,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
+    when (source) {
+        is PhotoSource.Stored -> AsyncImage(
+            model = File(source.path),
+            contentDescription = contentDescription,
+            contentScale = contentScale,
+            modifier = modifier,
+        )
+
+        is PhotoSource.Asset -> {
+            val context = LocalContext.current
+            val bitmap by produceState<ImageBitmap?>(initialValue = null, source.path) {
+                value = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.assets.open(source.path).use {
+                            BitmapFactory.decodeStream(it)?.asImageBitmap()
+                        }
+                    }.getOrNull()
+                }
+            }
+            bitmap?.let {
+                Image(
+                    bitmap = it,
+                    contentDescription = contentDescription,
+                    contentScale = contentScale,
+                    modifier = modifier,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun PhotoViewerDialog(source: PhotoSource, onDismiss: () -> Unit) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = Color.Black) {
+            Box(
+                modifier = Modifier.fillMaxSize().clickable(onClick = onDismiss),
+                contentAlignment = Alignment.Center,
+            ) {
+                PhotoImage(
+                    source = source,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Fit,
+                )
+            }
+        }
+    }
+}

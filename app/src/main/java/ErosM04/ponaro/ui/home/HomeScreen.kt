@@ -81,6 +81,8 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.EggBadge
+import ErosM04.ponaro.ui.components.PhotoSource
+import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -102,6 +104,7 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
+    var viewer by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(state.ascending) {
         listState.scrollToItem(0)
@@ -174,6 +177,7 @@ fun HomeScreen(
                         expanded = chicken.id in state.expanded,
                         onToggle = { viewModel.toggleExpanded(chicken.id) },
                         onEdit = { onEdit(chicken.id) },
+                        onOpenPhoto = { viewer = it },
                     )
                 }
             }
@@ -193,10 +197,15 @@ fun HomeScreen(
                         expanded = chicken.id in state.expanded,
                         onToggle = { viewModel.toggleExpanded(chicken.id) },
                         onEdit = { onEdit(chicken.id) },
+                        onOpenPhoto = { viewer = it },
                     )
                 }
             }
         }
+    }
+
+    viewer?.let { path ->
+        PhotoViewerDialog(source = PhotoSource.Stored(path), onDismiss = { viewer = null })
     }
 }
 
@@ -233,6 +242,7 @@ private fun ChickenListCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
+    onOpenPhoto: (String) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(
@@ -249,7 +259,11 @@ private fun ChickenListCard(
                 modifier = Modifier.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ChickenPhoto(chicken, Modifier.size(68.dp))
+                ChickenPhoto(
+                    chicken,
+                    Modifier.size(68.dp),
+                    onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -302,7 +316,7 @@ private fun ChickenListCard(
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    ExpandedDetails(chicken, clutchCount, compact = false)
+                    ExpandedDetails(chicken, clutchCount, compact = false, onOpenPhoto = onOpenPhoto)
                 }
             }
         }
@@ -319,6 +333,7 @@ private fun ChickenGridCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
+    onOpenPhoto: (String) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(
@@ -338,6 +353,7 @@ private fun ChickenGridCard(
                         .fillMaxWidth()
                         .height(132.dp),
                     rounded = false,
+                    onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
                 )
                 Row(
                     modifier = Modifier
@@ -397,18 +413,20 @@ private fun ChickenGridCard(
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    ExpandedDetails(chicken, clutchCount, compact = true)
+                    ExpandedDetails(chicken, clutchCount, compact = true, onOpenPhoto = onOpenPhoto)
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExpandedDetails(
     chicken: Chicken,
     clutchCount: Int,
     compact: Boolean,
+    onOpenPhoto: (String) -> Unit,
 ) {
     Column(
         modifier = Modifier.padding(14.dp),
@@ -438,17 +456,20 @@ private fun ExpandedDetails(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val extraPhotos = chicken.photos.drop(1)
-        if (extraPhotos.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                extraPhotos.forEach { path ->
+        if (chicken.photos.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                chicken.photos.forEach { path ->
                     AsyncImage(
                         model = File(path),
-                        contentDescription = null,
+                        contentDescription = chicken.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(if (compact) 62.dp else 82.dp)
-                            .clip(PonaroShape),
+                            .clip(PonaroShape)
+                            .clickable { onOpenPhoto(path) },
                     )
                 }
             }
@@ -476,12 +497,18 @@ private fun Detail(label: String, value: String, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun ChickenPhoto(chicken: Chicken, modifier: Modifier, rounded: Boolean = true) {
+private fun ChickenPhoto(
+    chicken: Chicken,
+    modifier: Modifier,
+    rounded: Boolean = true,
+    onClick: (() -> Unit)? = null,
+) {
     val shape = if (rounded) PonaroShape else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
     Box(
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         Text("🐔", fontSize = if (rounded) 30.sp else 44.sp)

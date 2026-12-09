@@ -3,10 +3,16 @@ package ErosM04.ponaro.ui.breeds
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,18 +26,22 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -49,6 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,9 +75,13 @@ import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.ImageCropperDialog
+import ErosM04.ponaro.ui.components.PhotoImage
+import ErosM04.ponaro.ui.components.PhotoSource
+import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.TriStateField
+import ErosM04.ponaro.ui.components.rememberBreedPhotos
 import ErosM04.ponaro.ui.theme.PonaroShape
-import ErosM04.ponaro.util.breedAssetFile
+import ErosM04.ponaro.util.breedAssetFolder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,6 +97,8 @@ fun BreedsScreen(repository: PonaroRepository) {
     val breeds by viewModel.breeds.collectAsStateWithLifecycle()
     val visibleBreeds = breeds.filter { !it.isHybrid }
     var editor by remember { mutableStateOf<Breed?>(null) }
+    var expanded by remember { mutableStateOf(setOf<Long>()) }
+    var viewer by remember { mutableStateOf<PhotoSource?>(null) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -119,7 +137,15 @@ fun BreedsScreen(repository: PonaroRepository) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(visibleBreeds, key = { it.id }) { breed ->
-                    BreedCard(breed = breed, onClick = { if (!breed.isDefault) editor = breed })
+                    BreedCard(
+                        breed = breed,
+                        expanded = breed.id in expanded,
+                        onToggle = {
+                            expanded = if (breed.id in expanded) expanded - breed.id else expanded + breed.id
+                        },
+                        onEdit = { editor = breed },
+                        onOpenPhoto = { viewer = it },
+                    )
                 }
             }
         }
@@ -135,55 +161,106 @@ fun BreedsScreen(repository: PonaroRepository) {
             onDeletePhoto = viewModel::deletePhoto,
         )
     }
+
+    viewer?.let { source ->
+        PhotoViewerDialog(source = source, onDismiss = { viewer = null })
+    }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BreedCard(breed: Breed, onClick: () -> Unit) {
+private fun BreedCard(
+    breed: Breed,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+    onOpenPhoto: (PhotoSource) -> Unit,
+) {
+    val photos = rememberBreedPhotos(breed)
+    val expandable = photos.isNotEmpty()
     Surface(
         shape = PonaroShape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-        onClick = onClick,
-        enabled = !breed.isDefault,
-        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            if (expandable) onToggle() else if (!breed.isDefault) onEdit()
+        },
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            BreedAvatar(breed, Modifier.size(58.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(
-                    breed.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (breed.isDefault) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                CharacteristicChips(
-                    ovaiola = breed.ovaiola,
-                    carne = breed.carne,
-                    ornamentale = breed.ornamentale,
-                    nana = breed.nana,
-                    particolarita = breed.particolarita,
-                    onlyActive = true,
-                )
+        Column {
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BreedAvatar(breed, Modifier.size(58.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(
+                        breed.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (breed.isDefault) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    CharacteristicChips(
+                        ovaiola = breed.ovaiola,
+                        carne = breed.carne,
+                        ornamentale = breed.ornamentale,
+                        nana = breed.nana,
+                        particolarita = breed.particolarita,
+                        onlyActive = true,
+                    )
+                }
+                if (!breed.isDefault) {
+                    IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = "Modifica",
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+                if (expandable) {
+                    Icon(
+                        Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = if (expanded) "Riduci" else "Espandi",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.rotate(if (expanded) 180f else 0f),
+                    )
+                }
             }
-            if (!breed.isDefault) {
-                Icon(
-                    Icons.Rounded.Settings,
-                    contentDescription = "Modifica",
-                    modifier = Modifier.size(18.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+            AnimatedVisibility(visible = expanded && expandable) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    FlowRow(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        photos.forEach { source ->
+                            Box(
+                                modifier = Modifier
+                                    .size(76.dp)
+                                    .clip(PonaroShape)
+                                    .clickable { onOpenPhoto(source) },
+                            ) {
+                                PhotoImage(
+                                    source = source,
+                                    contentDescription = breed.name,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun BreedEditorSheet(
     breed: Breed,
@@ -194,17 +271,20 @@ private fun BreedEditorSheet(
     onDeletePhoto: (String?) -> Unit,
 ) {
     var name by remember(breed.id) { mutableStateOf(breed.name) }
-    var photo by remember(breed.id) { mutableStateOf(breed.photo) }
+    var photos by remember(breed.id) { mutableStateOf(breed.photos) }
     var ovaiola by remember(breed.id) { mutableStateOf(breed.ovaiola) }
     var carne by remember(breed.id) { mutableStateOf(breed.carne) }
     var ornamentale by remember(breed.id) { mutableStateOf(breed.ornamentale) }
     var nana by remember(breed.id) { mutableStateOf(breed.nana) }
     var particolarita by remember(breed.id) { mutableStateOf(breed.particolarita.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var cropUri by remember { mutableStateOf<Uri?>(null) }
+    var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
 
-    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) cropUri = uri
+    val photoLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        val free = (3 - photos.size).coerceAtLeast(0)
+        cropQueue = cropQueue + uris.take(free)
     }
 
     ModalBottomSheet(
@@ -227,36 +307,65 @@ private fun BreedEditorSheet(
                 style = MaterialTheme.typography.headlineSmall,
             )
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BreedAvatar(
-                    breed = breed,
-                    modifier = Modifier.size(76.dp),
-                    emojiSize = 34.sp,
-                    photo = photo,
-                )
-                if (breed.isDefault) {
+            if (breed.isDefault) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BreedAvatar(breed = breed, modifier = Modifier.size(76.dp), emojiSize = 34.sp)
                     Text(
-                        "Immagine predefinita (assets/breeds/${breedAssetFile(breed.name)})",
+                        "Immagini predefinite (assets/breeds/${breedAssetFolder(breed.name)}/)",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                }
+            } else {
+                if (photos.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        photos.forEach { path ->
+                            Box {
+                                PhotoImage(
+                                    source = PhotoSource.Stored(path),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(92.dp).clip(PonaroShape),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(4.dp)
+                                        .size(24.dp)
+                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                                        .clickable {
+                                            photos = photos - path
+                                            if (path !in breed.photos) onDeletePhoto(path)
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (photos.size < 3) {
                         OutlinedButton(
                             shape = PonaroShape,
                             onClick = { photoLauncher.launch(arrayOf("image/*")) },
                         ) {
                             Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (photo == null) "Aggiungi foto" else "Cambia foto")
+                            Text(if (photos.isEmpty()) "Aggiungi foto" else "Aggiungi foto (${photos.size}/3)")
                         }
-                        if (photo != null) {
-                            OutlinedButton(shape = PonaroShape, onClick = { photo = null }) {
-                                Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Rimuovi")
-                            }
-                        }
+                    } else {
+                        Text(
+                            "Hai raggiunto il massimo di 3 foto.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -290,7 +399,8 @@ private fun BreedEditorSheet(
                         Breed(
                             id = breed.id,
                             name = name.trim(),
-                            photo = if (breed.isDefault) null else photo,
+                            photo = photos.firstOrNull(),
+                            photos = photos,
                             ovaiola = ovaiola,
                             carne = carne,
                             ornamentale = ornamentale,
@@ -302,7 +412,7 @@ private fun BreedEditorSheet(
                             isDefault = breed.isDefault,
                         ),
                     )
-                    if (!breed.isDefault && breed.photo != photo) onDeletePhoto(breed.photo)
+                    (breed.photos - photos.toSet()).forEach(onDeletePhoto)
                 },
                 enabled = name.isNotBlank(),
                 shape = PonaroShape,
@@ -325,13 +435,15 @@ private fun BreedEditorSheet(
         }
     }
 
-    cropUri?.let { uri ->
+    cropQueue.firstOrNull()?.let { uri ->
         ImageCropperDialog(
             uri = uri,
-            onDismiss = { cropUri = null },
+            onDismiss = { cropQueue = cropQueue.drop(1) },
             onCropped = { bitmap ->
-                onSaveCroppedPhoto(bitmap) { path -> if (path != null) photo = path }
-                cropUri = null
+                onSaveCroppedPhoto(bitmap) { path ->
+                    if (path != null) photos = (photos + path).take(3)
+                }
+                cropQueue = cropQueue.drop(1)
             },
         )
     }

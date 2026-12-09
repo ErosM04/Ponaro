@@ -18,7 +18,10 @@ data class Zone(
 data class Breed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
+    /** Legacy single photo, kept for schema compatibility. Use [photos]. */
     val photo: String? = null,
+    @ColumnInfo(defaultValue = "")
+    val photos: List<String> = emptyList(),
     val ovaiola: Boolean? = null,
     val carne: Boolean? = null,
     val ornamentale: Boolean? = null,
