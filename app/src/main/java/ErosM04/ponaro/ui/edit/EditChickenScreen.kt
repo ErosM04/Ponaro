@@ -73,6 +73,7 @@ import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.ui.clutches.ClutchDialog
 import ErosM04.ponaro.ui.components.BreedAvatarSmall
+import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.FormSection
@@ -330,11 +331,11 @@ fun EditChickenScreen(
                     },
                     optionLeading = { index ->
                         state.breeds.getOrNull(index - 1)?.let { breedOption ->
-                            BreedAvatarSmall(breedOption, Modifier.size(24.dp))
+                            BreedAvatarSmall(breedOption)
                         }
                     },
                     selectedLeading = state.breeds.getOrNull(breedIndex)?.let { selectedBreed ->
-                        { BreedAvatarSmall(selectedBreed, Modifier.size(24.dp)) }
+                        { BreedAvatarSmall(selectedBreed) }
                     },
                 )
                 TriStateField("Ovaiola", state.ovaiola, viewModel::setOvaiola)
@@ -367,6 +368,12 @@ fun EditChickenScreen(
                     options = listOf("Nessuna") + hens.map { it.name },
                     onSelect = { index ->
                         viewModel.setBroodyHen(if (index == 0) null else hens[index - 1].id)
+                    },
+                    optionLeading = { index ->
+                        hens.getOrNull(index - 1)?.let { ChickenAvatarSmall(it) }
+                    },
+                    selectedLeading = hens.getOrNull(henIndex)?.let { selectedHen ->
+                        { ChickenAvatarSmall(selectedHen) }
                     },
                 )
                 val clutchOptions = state.allClutches.filter {
@@ -409,10 +416,10 @@ fun EditChickenScreen(
                     },
                     enabled = ancestryEditable,
                     optionLeading = { index ->
-                        state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it, Modifier.size(24.dp)) }
+                        state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
                     },
                     selectedLeading = state.breeds.getOrNull(ancestry1Index)?.let { selected ->
-                        { BreedAvatarSmall(selected, Modifier.size(24.dp)) }
+                        { BreedAvatarSmall(selected) }
                     },
                 )
                 val ancestry2Index = state.breeds.indexOfFirst { it.id == state.ancestry2Id }
@@ -425,10 +432,10 @@ fun EditChickenScreen(
                     },
                     enabled = ancestryEditable,
                     optionLeading = { index ->
-                        state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it, Modifier.size(24.dp)) }
+                        state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
                     },
                     selectedLeading = state.breeds.getOrNull(ancestry2Index)?.let { selected ->
-                        { BreedAvatarSmall(selected, Modifier.size(24.dp)) }
+                        { BreedAvatarSmall(selected) }
                     },
                 )
             }

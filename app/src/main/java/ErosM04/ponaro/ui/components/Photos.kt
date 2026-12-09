@@ -5,23 +5,32 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.util.defaultBreedAssetPaths
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -89,6 +98,27 @@ private fun decodeAsset(context: Context, path: String, maxSide: Int = 1024): Bi
     while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
     val options = BitmapFactory.Options().apply { inSampleSize = sample }
     return context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
+}
+
+/** Chicken thumbnail for dropdowns: first stored photo or an emoji fallback. */
+@Composable
+fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier.size(34.dp)) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(7.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("🐔", fontSize = 18.sp)
+        chicken.photos.firstOrNull()?.let { path ->
+            AsyncImage(
+                model = File(path),
+                contentDescription = chicken.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
 }
 
 @Composable

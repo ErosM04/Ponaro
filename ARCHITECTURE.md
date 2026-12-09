@@ -188,9 +188,15 @@ Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_
 
 `ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
+### Picker con immagine
+
+`PickerField` accetta `optionLeading` / `selectedLeading`: i menu a tendina di razza, ascendenza, zona e gallina covatrice mostrano l'immagine principale accanto al nome. Gli avatar piccoli (`BreedAvatarSmall`, `ChickenAvatarSmall`) sono 34 dp e le voci del menu usano 18 sp.
+
 ### Home e raggruppamento per zona
 
 Con `SortBy.ZONE` il ViewModel costruisce `zoneGroups` (zona + galline) dalla lista già ordinata; la Home rende una `ZoneHeaderTile` colorata col colore della zona, con nome, conteggio e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`). In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
+
+La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ordinamento (`LaunchedEffect(state.ascending, state.sortBy)`).
 
 ### Cancellazioni e integrità
 

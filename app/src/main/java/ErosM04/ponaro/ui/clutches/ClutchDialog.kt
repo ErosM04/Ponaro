@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.CounterField
 import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.PickerField
@@ -71,6 +72,12 @@ fun ClutchDialog(
                         selected = hen?.name ?: "Scegli",
                         options = hens.map { it.name },
                         onSelect = { henId = hens[it].id },
+                        optionLeading = { index ->
+                            hens.getOrNull(index)?.let { ChickenAvatarSmall(it) }
+                        },
+                        selectedLeading = hen?.let { selectedHen ->
+                            { ChickenAvatarSmall(selectedHen) }
+                        },
                     )
                 } else {
                     Row(

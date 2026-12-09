@@ -312,7 +312,7 @@ fun PickerField(
         ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEachIndexed { index, option ->
                 DropdownMenuItem(
-                    text = { Text(option, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
+                    text = { Text(option, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp)) },
                     leadingIcon = optionLeading?.let { leading -> { leading(index) } },
                     onClick = {
                         onSelect(index)

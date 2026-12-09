@@ -3,6 +3,7 @@ package ErosM04.ponaro.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -58,6 +59,6 @@ fun BreedAvatar(
 }
 
 @Composable
-fun BreedAvatarSmall(breed: Breed, modifier: Modifier = Modifier) {
-    BreedAvatar(breed, modifier, shape = RoundedCornerShape(7.dp), emojiSize = 14.sp)
+fun BreedAvatarSmall(breed: Breed, modifier: Modifier = Modifier.size(34.dp)) {
+    BreedAvatar(breed, modifier, shape = RoundedCornerShape(7.dp), emojiSize = 18.sp)
 }
