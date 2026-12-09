@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -20,7 +20,7 @@ abstract class PonaroDatabase : RoomDatabase() {
     companion object {
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, "ponaro.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(Seed)
                 .build()
 
@@ -82,6 +82,12 @@ abstract class PonaroDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE chickens ADD COLUMN ancestry1Id INTEGER")
                 db.execSQL("ALTER TABLE chickens ADD COLUMN ancestry2Id INTEGER")
                 insertDefaultBreeds(db)
+            }
+        }
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE chickens ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
             }
         }
     }

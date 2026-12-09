@@ -53,6 +53,8 @@ data class Chicken(
     val originClutchId: Long? = null,
     val ancestry1Id: Long? = null,
     val ancestry2Id: Long? = null,
+    @ColumnInfo(defaultValue = "")
+    val notes: String = "",
 )
 
 @Entity(tableName = "clutches")

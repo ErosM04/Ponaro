@@ -431,6 +431,13 @@ private fun ExpandedDetails(
             particolarita = chicken.particolarita,
             onlyActive = true,
         )
+        if (chicken.notes.isNotBlank()) {
+            Text(
+                "Note: ${chicken.notes}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         val extraPhotos = chicken.photos.drop(1)
         if (extraPhotos.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

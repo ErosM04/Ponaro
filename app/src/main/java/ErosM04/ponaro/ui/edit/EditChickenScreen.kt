@@ -306,6 +306,15 @@ fun EditChickenScreen(
                         { ZoneSwatch(zone.colorIndex) }
                     },
                 )
+                OutlinedTextField(
+                    value = state.notes,
+                    onValueChange = viewModel::setNotes,
+                    label = { Text("Note") },
+                    placeholder = { Text("Note sulla gallina") },
+                    minLines = 3,
+                    shape = PonaroShape,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
 
             // Breed characteristics

@@ -34,6 +34,7 @@ data class EditState(
     val ornamentale: Boolean? = null,
     val nana: Boolean? = null,
     val particolarita: String = "",
+    val notes: String = "",
     val broodyHenId: Long? = null,
     val originClutchId: Long? = null,
     val ancestry1Id: Long? = null,
@@ -120,6 +121,7 @@ class EditChickenViewModel(
                             ornamentale = chicken.ornamentale,
                             nana = chicken.nana,
                             particolarita = chicken.particolarita.orEmpty(),
+                            notes = chicken.notes,
                             broodyHenId = chicken.broodyHenId,
                             originClutchId = chicken.originClutchId,
                             ancestry1Id = chicken.ancestry1Id,
@@ -184,6 +186,7 @@ class EditChickenViewModel(
     fun setOrnamentale(value: Boolean?) = _state.update { it.copy(ornamentale = value) }
     fun setNana(value: Boolean?) = _state.update { it.copy(nana = value) }
     fun setParticolarita(value: String) = _state.update { it.copy(particolarita = value) }
+    fun setNotes(value: String) = _state.update { it.copy(notes = value) }
 
     fun setBroodyHen(id: Long?) = _state.update { s ->
         val stillValid = s.originClutchId != null && s.allClutches.any { it.id == s.originClutchId && (id == null || it.henId == id) }
@@ -250,6 +253,7 @@ class EditChickenViewModel(
                         originClutchId = s.originClutchId,
                         ancestry1Id = ancestry1,
                         ancestry2Id = ancestry2,
+                        notes = s.notes.trim(),
                     ),
                 )
                 photoCommitted = true
