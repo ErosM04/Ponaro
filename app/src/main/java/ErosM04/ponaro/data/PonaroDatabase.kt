@@ -18,8 +18,10 @@ abstract class PonaroDatabase : RoomDatabase() {
     abstract fun dao(): PonaroDao
 
     companion object {
+        const val NAME = "ponaro.db"
+
         fun build(context: Context): PonaroDatabase =
-            Room.databaseBuilder(context, PonaroDatabase::class.java, "ponaro.db")
+            Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
                 .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(Seed)
                 .build()

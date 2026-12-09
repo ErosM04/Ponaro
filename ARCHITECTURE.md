@@ -18,6 +18,7 @@ Caratteristiche principali:
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
+- Esportazione e importazione del database dalle Impostazioni (solo dati, le foto non sono incluse).
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -37,7 +38,8 @@ app/src/main/
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed iniziale, migrazione 1→2
 │   │   ├── PonaroRepository.kt      Logica di dominio: nomi automatici, cancellazioni a cascata, zone
-│   │   └── PhotoStore.kt            Import/compressione/crop/cancellazione foto
+│   │   ├── PhotoStore.kt            Import/compressione/crop/cancellazione foto
+│   │   └── Backup.kt                Esporta/importa il file del database e riavvia l'app
 │   ├── ui/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
@@ -50,7 +52,7 @@ app/src/main/
 │   │   ├── breeds/                  BreedsScreen + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
-│   │   └── settings/                SettingsScreen (scelta tema)
+│   │   └── settings/                SettingsScreen (tema, esporta/importa database)
 │   └── util/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
 │       ├── Names.kt                 Generazione nomi automatici
@@ -198,6 +200,14 @@ Con `SortBy.ZONE` il ViewModel costruisce `zoneGroups` (zona + galline) dalla li
 
 La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ordinamento (`LaunchedEffect(state.ascending, state.sortBy)`).
 
+### Backup e ripristino
+
+`data/Backup.kt` esporta e importa il solo database (`ponaro.db`), non le foto.
+
+- Export: `PRAGMA wal_checkpoint(FULL)` per svuotare il WAL, poi copia del file DB sull'URI scelto con `CreateDocument` (nome `ponaro-backup-<data>.db`).
+- Import: il file scelto viene copiato in cache e validato con `SQLiteDatabase` (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`). Solo dopo la validazione il database Room viene chiuso, il file sostituito, eliminati `-wal`/`-shm`/`-journal` e l'app riavviata con un intent di launcher + `exitProcess(0)`.
+- `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
+
 ### Cancellazioni e integrità
 
 - Gallina: elimina le sue covate, azzera i riferimenti delle altre galline a lei (`broodyHenId`) e quelli alle sue covate; restituisce i path delle foto da cancellare.
@@ -291,7 +301,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 - **Zona principale identificata per nome**: se l'utente la rinomina può poi cancellarla; il fallback usa la prima altra zona. Meglio un flag `isMain` esplicito.
 - **Cambio sesso non pulisce le covate**: una femmina con covate convertita in maschio le mantiene nel DB (nascoste), e la schermata Covate può ancora raggrupparle.
 - **Seed non idempotente per le zone**: le razze mancanti vengono reintegrate dalla migrazione, ma cancellare la Zona principale non la ricrea.
-- **Nessun export/import o backup applicativo**: ci si affida al backup di Android.
+- **Backup solo dati**: l'export contiene il database ma non le foto; un import sostituisce tutte le tabelle e non fa merge, quindi le foto restano quelle del dispositivo.
 - **Razze predefinite bloccate**: non sono modificabili, quindi non si può cambiarne nome o caratteristiche né aggiungerne di nuove al catalogo predefinito. Per farlo servirebbe un campo `assetKey` separato dal nome.
 
 ### Funzionalità
@@ -335,7 +345,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 9. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
 10. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
 11. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-12. **Backup/export** dei dati e delle foto (JSON + ZIP) e import con validazione.
+12. **Backup completo con foto** (ZIP con database e `filesDir/photos`) e import con validazione, riusando `data/Backup.kt`.
 13. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
 14. **Albero genealogico** delle ascendenze, utile per la selezione.
 15. **Propagazione opzionale** delle modifiche razza alle galline, con dialogo "aggiornare anche le galline esistenti?".
