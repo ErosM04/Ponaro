@@ -72,13 +72,6 @@ fun ClutchDialog(
                         options = hens.map { it.name },
                         onSelect = { henId = hens[it].id },
                     )
-                    hen?.let {
-                        Text(
-                            it.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
                 } else {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
