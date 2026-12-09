@@ -6,17 +6,14 @@ import android.content.Context
 fun breedAssetFolder(name: String): String = name.trim().replace(" ", "_")
 
 /**
- * Image paths of a default breed, sorted by the numeric prefix. Supports both
- * `assets/breeds/Serama/1_Serama.jpg` and the legacy single-file `assets/breeds/Serama.png`.
+ * Image paths of a default breed from `assets/breeds/<Nome>/`, sorted by the numeric prefix
+ * (`1_Nome.jpg`, `2_Nome.jpg`, ...). Falls back to the legacy single file `<Nome>.png`.
  */
 fun defaultBreedAssetPaths(context: Context, name: String): List<String> {
     val folder = breedAssetFolder(name)
-    val candidates = listOf("breeds/$folder", "breeds/1_$folder")
-    val dir = candidates.firstOrNull { candidate ->
-        runCatching { context.assets.list(candidate)?.isNotEmpty() == true }.getOrDefault(false)
-    }
-    if (dir != null) {
-        val files = runCatching { context.assets.list(dir)?.toList().orEmpty() }.getOrDefault(emptyList())
+    val dir = "breeds/$folder"
+    val files = runCatching { context.assets.list(dir)?.toList().orEmpty() }.getOrDefault(emptyList())
+    if (files.isNotEmpty()) {
         return files
             .filter { it.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp") }
             .sorted()
