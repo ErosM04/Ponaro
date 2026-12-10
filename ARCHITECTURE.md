@@ -61,7 +61,7 @@ app/src/main/
 │       └── Assets.kt                Nome file immagine delle razze predefinite
 ├── assets/breeds/                   Cartelle delle razze predefinite (es. Serama/1_Serama.jpg)
 ├── res/
-│   ├── drawable/ e drawable-nodpi/ Icona adattiva: gradiente di sfondo + pollaio foreground/monochrome
+│   ├── drawable/ e drawable-nodpi/ Icona adattiva: sfondo azzurro (2/3) e verde (1/3) + pollaio foreground/monochrome
 │   ├── values/ e values-night/      Tema XML di base (solo window/status bar)
 │   └── xml/file_paths.xml           Path cache per le foto della fotocamera
 └── test/java/ErosM04/ponaro/
