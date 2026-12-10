@@ -95,11 +95,13 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 title = {
                     Column {
                         Text("Covate", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "$totalClutches " + if (totalClutches == 1) "covata registrata" else "covate registrate",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (totalClutches > 0) {
+                            Text(
+                                "Totale: $totalClutches",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 actions = {

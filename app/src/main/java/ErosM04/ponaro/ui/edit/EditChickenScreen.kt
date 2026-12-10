@@ -273,18 +273,6 @@ fun EditChickenScreen(
                         enabled = state.sex != Sex.MALE,
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Covate: ${state.ownClutches.size}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        if (state.sex == Sex.MALE) "0 per i maschi" else "conta automatica",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 val zoneIndex = state.zones.indexOfFirst { it.id == state.zoneId }
                 PickerField(
                     label = "Zona",
