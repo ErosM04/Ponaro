@@ -301,9 +301,11 @@ fun HomeScreen(
     }
 
     pendingOven?.let { chicken ->
+        val male = chicken.sex == Sex.MALE
         ConfirmDialog(
             title = "Mettere ${chicken.name} in forno?",
-            text = "La gallina sarà spostata nella schermata Forno e non potrà più essere modificata. " +
+            text = "${if (male) "Il gallo" else "La gallina"} sarà ${if (male) "spostato" else "spostata"} " +
+                "nella schermata Forno e non potrà più essere ${if (male) "modificato" else "modificata"}. " +
                 "Verranno eliminate tutte le foto tranne la principale.",
             confirmLabel = "In forno",
             onConfirm = {

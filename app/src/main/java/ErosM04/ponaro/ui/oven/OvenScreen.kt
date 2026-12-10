@@ -207,9 +207,11 @@ fun OvenScreen(
     }
 
     pendingResurrect?.let { chicken ->
+        val male = chicken.sex == Sex.MALE
         ConfirmDialog(
             title = "Riportare ${chicken.name} in vita?",
-            text = "La gallina tornerà tra quelle vive in Home e potrà di nuovo essere modificata.",
+            text = "${if (male) "Il gallo" else "La gallina"} tornerà tra quelle vive in Home e potrà di nuovo " +
+                "essere ${if (male) "modificato" else "modificata"}.",
             confirmLabel = "Riporta in vita",
             onConfirm = { scope.launch { repository.resurrect(chicken) } },
             onDismiss = { pendingResurrect = null },
