@@ -54,6 +54,7 @@ data class Chicken(
     val carne: Boolean? = null,
     val ornamentale: Boolean? = null,
     val nana: Boolean? = null,
+    val gigante: Boolean? = null,
     val particolarita: String? = null,
     val broodyHenId: Long? = null,
     val originClutchId: Long? = null,

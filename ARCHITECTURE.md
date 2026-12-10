@@ -137,7 +137,7 @@ Tutte le entity sono in `data/Models.kt`; i riferimenti tra tabelle sono **logic
 | `laysEggs` | forzato `false` per i maschi |
 | `breedId`, `zoneId` | opzionali; zona default "Zona principale" |
 | `photos` | lista di nomi file separati da newline, convertita da `Converters`; i file stanno in `filesDir/photos` |
-| `ovaiola`, `carne`, `ornamentale`, `nana`, `particolarita` | copiati dalla razza al momento della selezione, poi indipendenti |
+| `ovaiola`, `carne`, `ornamentale`, `nana`, `gigante`, `particolarita` | copiati dalla razza al momento della selezione, poi indipendenti |
 | `broodyHenId`, `originClutchId` | genitrice e covata di origine opzionali |
 | `ancestry1Id`, `ancestry2Id` | ascendenze della gallina; per una razza normale coincidono con la razza, per l'ibrido sono scelte liberamente |
 | `notes` | note libere, vuote di default |
@@ -161,7 +161,7 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 7. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
+In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 8. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
 Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazioni reali, altrimenti ogni aggiornamento cancellerà i dati.
 

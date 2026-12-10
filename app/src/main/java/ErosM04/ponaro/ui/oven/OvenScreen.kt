@@ -498,6 +498,7 @@ private fun OvenDetails(
             nana = chicken.nana,
             particolarita = chicken.particolarita,
             onlyActive = true,
+            gigante = chicken.gigante,
         )
         if (chicken.notes.isNotBlank()) {
             Text(

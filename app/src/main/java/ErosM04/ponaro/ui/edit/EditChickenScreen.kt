@@ -325,6 +325,7 @@ fun EditChickenScreen(
                 TriStateField("Da carne", state.carne, viewModel::setCarne)
                 TriStateField("Ornamentale", state.ornamentale, viewModel::setOrnamentale)
                 TriStateField("Nana", state.nana, viewModel::setNana)
+                TriStateField("Gigante", state.gigante, viewModel::setGigante)
                 Spacer(Modifier.height(2.dp))
                 OutlinedTextField(
                     value = state.particolarita,

@@ -33,6 +33,7 @@ data class EditState(
     val carne: Boolean? = null,
     val ornamentale: Boolean? = null,
     val nana: Boolean? = null,
+    val gigante: Boolean? = null,
     val particolarita: String = "",
     val notes: String = "",
     val broodyHenId: Long? = null,
@@ -76,6 +77,7 @@ class EditChickenViewModel(
                                 carne = hybrid?.carne,
                                 ornamentale = hybrid?.ornamentale,
                                 nana = hybrid?.nana,
+                                gigante = hybrid?.gigante,
                                 particolarita = hybrid?.particolarita.orEmpty(),
                             )
                         } else {
@@ -120,6 +122,7 @@ class EditChickenViewModel(
                             carne = chicken.carne,
                             ornamentale = chicken.ornamentale,
                             nana = chicken.nana,
+                            gigante = chicken.gigante,
                             particolarita = chicken.particolarita.orEmpty(),
                             notes = chicken.notes,
                             broodyHenId = chicken.broodyHenId,
@@ -163,6 +166,7 @@ class EditChickenViewModel(
                 carne = breed?.carne,
                 ornamentale = breed?.ornamentale,
                 nana = breed?.nana,
+                gigante = breed?.gigante,
                 particolarita = breed?.particolarita.orEmpty(),
                 ancestry1Id = when {
                     breed == null -> null
@@ -185,6 +189,7 @@ class EditChickenViewModel(
     fun setCarne(value: Boolean?) = _state.update { it.copy(carne = value) }
     fun setOrnamentale(value: Boolean?) = _state.update { it.copy(ornamentale = value) }
     fun setNana(value: Boolean?) = _state.update { it.copy(nana = value) }
+    fun setGigante(value: Boolean?) = _state.update { it.copy(gigante = value) }
     fun setParticolarita(value: String) = _state.update { it.copy(particolarita = value) }
     fun setNotes(value: String) = _state.update { it.copy(notes = value) }
 
@@ -248,6 +253,7 @@ class EditChickenViewModel(
                         carne = s.carne,
                         ornamentale = s.ornamentale,
                         nana = s.nana,
+                        gigante = s.gigante,
                         particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
                         broodyHenId = s.broodyHenId,
                         originClutchId = s.originClutchId,
