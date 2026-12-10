@@ -23,6 +23,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Egg
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
@@ -49,11 +51,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -184,6 +188,56 @@ fun ZoneBadge(zone: Zone?, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelMedium,
                 color = color,
                 maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Coloured zone header used by Home and Forno when sorting by zone. */
+@Composable
+fun ZoneHeaderTile(
+    zone: Zone?,
+    count: Int,
+    hidden: Boolean,
+    onToggle: () -> Unit,
+) {
+    val container = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.surfaceVariant
+    val content = when {
+        zone == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        container.luminance() > 0.3f -> Color(0xFF2A1B12)
+        else -> Color.White
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = container,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clickable(onClick = onToggle),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                zone?.name ?: "Senza zona",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "$count ${if (count == 1) "gallina" else "galline"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = content,
+            )
+            Icon(
+                if (hidden) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
+                contentDescription = if (hidden) "Mostra galline della zona" else "Nascondi galline della zona",
+                tint = content,
             )
         }
     }

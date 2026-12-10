@@ -68,7 +68,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -96,9 +95,9 @@ import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.components.ZoneHeaderTile
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
-import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import java.time.Instant
 import java.time.LocalDate
@@ -339,55 +338,6 @@ private fun SortMenu(selected: SortBy, options: List<SortBy>, onSort: (SortBy) -
                     },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun ZoneHeaderTile(
-    zone: Zone?,
-    count: Int,
-    hidden: Boolean,
-    onToggle: () -> Unit,
-) {
-    val container = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.surfaceVariant
-    val content = when {
-        zone == null -> MaterialTheme.colorScheme.onSurfaceVariant
-        container.luminance() > 0.3f -> Color(0xFF2A1B12)
-        else -> Color.White
-    }
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = container,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 6.dp)
-            .clickable(onClick = onToggle),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                zone?.name ?: "Senza zona",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                "$count ${if (count == 1) "gallina" else "galline"}",
-                style = MaterialTheme.typography.labelSmall,
-                color = content,
-            )
-            Icon(
-                if (hidden) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                contentDescription = if (hidden) "Mostra galline della zona" else "Nascondi galline della zona",
-                tint = content,
-            )
         }
     }
 }

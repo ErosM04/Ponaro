@@ -16,11 +16,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class OvenZoneGroup(val zone: Zone?, val chickens: List<Chicken>)
+
 data class OvenState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
+    val zoneGroups: List<OvenZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.DEPARTURE,
     val grid: Boolean = false,
     val expanded: Set<Long> = emptySet(),
@@ -87,6 +90,11 @@ class OvenViewModel(
             breeds = d.breeds,
             zones = d.zones,
             clutchCounts = d.clutchCounts,
+            zoneGroups = if (sort == SortBy.ZONE) {
+                ordered.groupBy { it.zoneId }.map { (zoneId, list) -> OvenZoneGroup(d.zones[zoneId], list) }
+            } else {
+                emptyList()
+            },
             sortBy = sort,
             grid = isGrid,
             expanded = expandedIds,

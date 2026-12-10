@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -89,6 +90,7 @@ import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.components.ZoneHeaderTile
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
@@ -113,6 +115,7 @@ fun OvenScreen(
     val gridState = rememberLazyGridState()
     var viewer by remember { mutableStateOf<String?>(null) }
     var pendingResurrect by remember { mutableStateOf<Chicken?>(null) }
+    var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
 
     LaunchedEffect(state.ascending, state.sortBy) {
         listState.scrollToItem(0)
@@ -164,18 +167,50 @@ fun OvenScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.chickens, key = { it.id }) { chicken ->
-                    OvenCard(
-                        chicken = chicken,
-                        breed = state.breeds[chicken.breedId],
-                        zone = state.zones[chicken.zoneId],
-                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
-                        grid = true,
-                        expanded = chicken.id in state.expanded,
-                        onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onResurrect = { pendingResurrect = chicken },
-                        onOpenPhoto = { viewer = it },
-                    )
+                if (state.zoneGroups.isNotEmpty()) {
+                    state.zoneGroups.forEach { group ->
+                        val zoneKey = group.zone?.id ?: -1L
+                        item(key = "zone_$zoneKey", span = { GridItemSpan(maxLineSpan) }) {
+                            ZoneHeaderTile(
+                                zone = group.zone,
+                                count = group.chickens.size,
+                                hidden = zoneKey in hiddenZones,
+                                onToggle = {
+                                    hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
+                                    else hiddenZones + zoneKey
+                                },
+                            )
+                        }
+                        if (zoneKey !in hiddenZones) {
+                            items(group.chickens, key = { it.id }) { chicken ->
+                                OvenCard(
+                                    chicken = chicken,
+                                    breed = state.breeds[chicken.breedId],
+                                    zone = state.zones[chicken.zoneId],
+                                    clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                                    grid = true,
+                                    expanded = chicken.id in state.expanded,
+                                    onToggle = { viewModel.toggleExpanded(chicken.id) },
+                                    onResurrect = { pendingResurrect = chicken },
+                                    onOpenPhoto = { viewer = it },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(state.chickens, key = { it.id }) { chicken ->
+                        OvenCard(
+                            chicken = chicken,
+                            breed = state.breeds[chicken.breedId],
+                            zone = state.zones[chicken.zoneId],
+                            clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                            grid = true,
+                            expanded = chicken.id in state.expanded,
+                            onToggle = { viewModel.toggleExpanded(chicken.id) },
+                            onResurrect = { pendingResurrect = chicken },
+                            onOpenPhoto = { viewer = it },
+                        )
+                    }
                 }
             }
         } else {
@@ -185,18 +220,50 @@ fun OvenScreen(
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(state.chickens, key = { it.id }) { chicken ->
-                    OvenCard(
-                        chicken = chicken,
-                        breed = state.breeds[chicken.breedId],
-                        zone = state.zones[chicken.zoneId],
-                        clutchCount = state.clutchCounts[chicken.id] ?: 0,
-                        grid = false,
-                        expanded = chicken.id in state.expanded,
-                        onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onResurrect = { pendingResurrect = chicken },
-                        onOpenPhoto = { viewer = it },
-                    )
+                if (state.zoneGroups.isNotEmpty()) {
+                    state.zoneGroups.forEach { group ->
+                        val zoneKey = group.zone?.id ?: -1L
+                        item(key = "zone_$zoneKey") {
+                            ZoneHeaderTile(
+                                zone = group.zone,
+                                count = group.chickens.size,
+                                hidden = zoneKey in hiddenZones,
+                                onToggle = {
+                                    hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
+                                    else hiddenZones + zoneKey
+                                },
+                            )
+                        }
+                        if (zoneKey !in hiddenZones) {
+                            items(group.chickens, key = { it.id }) { chicken ->
+                                OvenCard(
+                                    chicken = chicken,
+                                    breed = state.breeds[chicken.breedId],
+                                    zone = state.zones[chicken.zoneId],
+                                    clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                                    grid = false,
+                                    expanded = chicken.id in state.expanded,
+                                    onToggle = { viewModel.toggleExpanded(chicken.id) },
+                                    onResurrect = { pendingResurrect = chicken },
+                                    onOpenPhoto = { viewer = it },
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    items(state.chickens, key = { it.id }) { chicken ->
+                        OvenCard(
+                            chicken = chicken,
+                            breed = state.breeds[chicken.breedId],
+                            zone = state.zones[chicken.zoneId],
+                            clutchCount = state.clutchCounts[chicken.id] ?: 0,
+                            grid = false,
+                            expanded = chicken.id in state.expanded,
+                            onToggle = { viewModel.toggleExpanded(chicken.id) },
+                            onResurrect = { pendingResurrect = chicken },
+                            onOpenPhoto = { viewer = it },
+                        )
+                    }
                 }
             }
         }
