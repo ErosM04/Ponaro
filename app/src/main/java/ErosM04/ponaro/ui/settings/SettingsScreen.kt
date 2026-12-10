@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Backup
+import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -51,10 +54,11 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen() {
+fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as PonaroApp
     val current by app.theme.collectAsState()
+    val defaults by app.defaults.collectAsState()
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf<Uri?>(null) }
 
@@ -79,6 +83,11 @@ fun SettingsScreen() {
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Indietro")
+                    }
+                },
                 title = {
                     Column {
                         Text("Impostazioni", style = MaterialTheme.typography.headlineMedium)
@@ -128,6 +137,41 @@ fun SettingsScreen() {
                     }
                 }
             }
+            FormSection("Ordinamento predefinito", spacing = 2.dp) {
+                SortBy.entries.filter { it != SortBy.DEPARTURE }.forEach { option ->
+                    SettingsRadio(
+                        selected = defaults.sortBy == option,
+                        title = option.label,
+                        onClick = { app.setDefaultSort(option) },
+                    )
+                }
+            }
+            FormSection("Ordine predefinito", spacing = 2.dp) {
+                SettingsRadio(
+                    selected = defaults.ascending,
+                    title = "Crescente",
+                    onClick = { app.setDefaultOrder(true) },
+                )
+                SettingsRadio(
+                    selected = !defaults.ascending,
+                    title = "Decrescente",
+                    onClick = { app.setDefaultOrder(false) },
+                )
+            }
+            FormSection("Disposizione predefinita", spacing = 2.dp) {
+                SettingsRadio(
+                    selected = !defaults.grid,
+                    title = "Elenco",
+                    subtitle = "Una gallina per riga",
+                    onClick = { app.setDefaultLayout(false) },
+                )
+                SettingsRadio(
+                    selected = defaults.grid,
+                    title = "Griglia",
+                    subtitle = "Due galline per riga",
+                    onClick = { app.setDefaultLayout(true) },
+                )
+            }
             FormSection("Backup", spacing = 2.dp) {
                 SettingsAction(
                     icon = Icons.Rounded.FileUpload,
@@ -160,6 +204,36 @@ fun SettingsScreen() {
             },
             onDismiss = { importing = null },
         )
+    }
+}
+
+@Composable
+private fun SettingsRadio(
+    selected: Boolean,
+    title: String,
+    subtitle: String? = null,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(PonaroShape)
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

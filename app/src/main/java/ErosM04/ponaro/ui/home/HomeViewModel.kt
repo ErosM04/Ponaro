@@ -2,22 +2,17 @@ package ErosM04.ponaro.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-
-enum class SortBy(val label: String) {
-    NAME("Nome"),
-    BIRTH("Data di nascita"),
-    ADDED("Data di aggiunta"),
-    ZONE("Zona"),
-}
 
 data class ZoneGroup(val zone: Zone?, val chickens: List<Chicken>)
 
@@ -33,11 +28,11 @@ data class HomeState(
     val ascending: Boolean = true,
 )
 
-class HomeViewModel(repository: PonaroRepository) : ViewModel() {
-    private val sortBy = MutableStateFlow(SortBy.NAME)
-    private val grid = MutableStateFlow(false)
+class HomeViewModel(repository: PonaroRepository, defaults: AppDefaults = AppDefaults()) : ViewModel() {
+    private val sortBy = MutableStateFlow(defaults.sortBy)
+    private val grid = MutableStateFlow(defaults.grid)
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
-    private val ascending = MutableStateFlow(true)
+    private val ascending = MutableStateFlow(defaults.ascending)
 
     private data class Data(
         val chickens: List<Chicken>,
@@ -53,7 +48,7 @@ class HomeViewModel(repository: PonaroRepository) : ViewModel() {
         repository.clutches(),
     ) { chickens, breeds, zones, clutches ->
         Data(
-            chickens = chickens,
+            chickens = chickens.filter { !it.inOven },
             breeds = breeds.associateBy { it.id },
             zones = zones.associateBy { it.id },
             clutchCounts = clutches.groupingBy { it.henId }.eachCount(),
@@ -72,6 +67,7 @@ class HomeViewModel(repository: PonaroRepository) : ViewModel() {
                 compareBy<Chicken> { d.zones[it.zoneId]?.name?.lowercase() ?: "\uFFFF" }
                     .thenBy { it.name.lowercase() },
             )
+            SortBy.DEPARTURE -> d.chickens // departure only makes sense in Forno
         }
         val ordered = if (isAscending) sorted else sorted.reversed()
         HomeState(

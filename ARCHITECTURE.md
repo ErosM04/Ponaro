@@ -52,7 +52,8 @@ app/src/main/
 │   │   ├── breeds/                  BreedsScreen + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
-│   │   └── settings/                SettingsScreen (tema, esporta/importa database)
+│   │   ├── oven/                    FornoScreen + OvenViewModel (galline mangiate/vendute)
+│   │   └── settings/                SettingsScreen (tema, ordinamento default, esporta/importa backup)
 │   └── util/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
 │       ├── Names.kt                 Generazione nomi automatici
@@ -92,7 +93,7 @@ PonaroRepository
 PonaroDao → Room (ponaro.db)      PhotoStore (filesDir/photos)
 ```
 
-- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema.
+- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `defaults` (`AppDefaults`: criterio, verso e disposizione di default), persistito e passato a Home e Forno alla creazione dei ViewModel.
 - I ViewModel sono creati con `viewModelFactory { initializer { ... } }`. `EditChickenViewModel` riceve l'id della gallina dalla route e usa `APPLICATION_KEY` per il contesto.
 - Le liste sono esposte come `Flow` Room; Home combina galline, razze, zone e covate; Zone e Covate combinano più sorgenti con `combine`.
 - Le modifiche sono sempre fatte tramite repository (`saveChicken`, `saveClutch`, `deleteZone`, ...), che centralizza regole e pulizia dei riferimenti.
@@ -108,7 +109,8 @@ Route in `ui/PonaroNav.kt`:
 | `breeds` | Razze | sì |
 | `zones` | Zone | sì |
 | `clutches` | Covate | sì |
-| `settings` | Impostazioni | sì |
+| `oven` | Forno | sì |
+| `settings` | Impostazioni (aperta dall'icona ingranaggio in ogni schermata) | no |
 | `edit?chickenId={id}` | Nuova/modifica gallina (`0` = nuova) | no |
 
 Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha il proprio `Scaffold`/`TopAppBar`.
@@ -138,6 +140,7 @@ Tutte le entity sono in `data/Models.kt`; i riferimenti tra tabelle sono **logic
 | `broodyHenId`, `originClutchId` | genitrice e covata di origine opzionali |
 | `ancestry1Id`, `ancestry2Id` | ascendenze della gallina; per una razza normale coincidono con la razza, per l'ibrido sono scelte liberamente |
 | `notes` | note libere, vuote di default |
+| `inOven`, `deathDate` | la gallina è stata mangiata/venduta: non compare più in Home, non è modificabile e resta nella schermata Forno; `deathDate` è l'epoch day di dipartita |
 
 Il numero di covate non è un campo: è calcolato contando le righe di `clutches` con `henId` uguale all'id della gallina.
 
@@ -157,7 +160,7 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido.
 
-In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 5. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
+In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 6. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
 Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazioni reali, altrimenti ogni aggiornamento cancellerà i dati.
 
@@ -172,6 +175,10 @@ Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazio
 ### Nome della covata
 
 `util/Dates.kt` gestisce date e età: `shortAgeLabel` produce il formato compatto `2A 4M` usato dal badge torta in Home e arrotonda il mese parziale solo se è trascorsa più della metà. `clutchName` conta i giorni di ogni mese tra inizio e fine inclusi. Vince il mese con più giorni; in caso di parità vince il mese cronologicamente successivo ("secondo mese"). La fine effettiva è `startDay + 20` se `endDay` è null.
+
+### Forno
+
+Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse e nessuna modifica: al posto dell'ingranaggio c'è il pulsante di resurrezione (`resurrect`, che azzera `inOven` e `deathDate`). L'ordinamento è lo stesso della Home più `DEPARTURE`. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati e un toggle in app bar le nasconde insieme alle loro covate.
 
 ### Foto e ritaglio
 

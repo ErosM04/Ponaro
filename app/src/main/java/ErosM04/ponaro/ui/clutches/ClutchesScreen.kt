@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -57,7 +59,9 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.addClutchToCalendar
 import ErosM04.ponaro.util.clutchEnd
@@ -67,16 +71,19 @@ import ErosM04.ponaro.util.shortAgeLabel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ClutchesScreen(repository: PonaroRepository) {
+fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val viewModel: ClutchesViewModel = viewModel(factory = viewModelFactory {
         initializer { ClutchesViewModel(repository) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val totalClutches = state.groups.sumOf { it.clutches.size }
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Clutch?>(null) }
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }
+    var hideOven by remember { mutableStateOf(false) }
+    val hasOven = state.groups.any { it.hen.inOven }
+    val groups = if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups
+    val totalClutches = groups.sumOf { it.clutches.size }
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -94,6 +101,21 @@ fun ClutchesScreen(repository: PonaroRepository) {
                         )
                     }
                 },
+                actions = {
+                    if (hasOven) {
+                        IconButton(onClick = { hideOven = !hideOven }) {
+                            Icon(
+                                if (hideOven) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
+                                contentDescription = if (hideOven) {
+                                    "Mostra galline in forno"
+                                } else {
+                                    "Nascondi galline in forno"
+                                },
+                            )
+                        }
+                    }
+                    SettingsIconButton(onOpenSettings)
+                },
             )
         },
         floatingActionButton = {
@@ -107,7 +129,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
             )
         },
     ) { padding ->
-        if (state.groups.isEmpty()) {
+        if (groups.isEmpty()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
@@ -138,11 +160,14 @@ fun ClutchesScreen(repository: PonaroRepository) {
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                state.groups.forEach { group ->
+                groups.forEach { group ->
                     item(key = "hen_${group.hen.id}") {
+                        val inOven = group.hen.inOven
+                        val headerColor = if (inOven) ovenTileColor() else Color(0xFFFFDCC7)
+                        val headerContent = if (inOven) MaterialTheme.colorScheme.onSurface else Color(0xFF3A1200)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = Color(0xFFFFDCC7),
+                            color = headerColor,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 6.dp)
@@ -164,7 +189,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
                                     Text(
                                         group.hen.name,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = Color(0xFF3A1200),
+                                        color = headerContent,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
@@ -172,7 +197,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
                                     Text(
                                         shortAgeLabel(group.hen.birthDate),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF3A1200),
+                                        color = headerContent,
                                     )
                                 }
                                 Icon(
@@ -183,7 +208,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
                                     } else {
                                         "Nascondi covate di ${group.hen.name}"
                                     },
-                                    tint = Color(0xFF3A1200),
+                                    tint = headerContent,
                                 )
                             }
                         }
@@ -193,6 +218,7 @@ fun ClutchesScreen(repository: PonaroRepository) {
                             ClutchCard(
                                 clutch = clutch,
                                 henName = group.hen.name,
+                                oven = group.hen.inOven,
                                 onCalendar = {
                                     addClutchToCalendar(
                                         context,
@@ -234,13 +260,14 @@ fun ClutchesScreen(repository: PonaroRepository) {
 private fun ClutchCard(
     clutch: Clutch,
     henName: String,
+    oven: Boolean,
     onCalendar: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val end = clutchEnd(clutch.startDay, clutch.endDay)
     Surface(
         shape = PonaroShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = if (oven) ovenTileColor() else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth(),
     ) {

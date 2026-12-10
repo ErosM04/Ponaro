@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,6 +61,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,16 +80,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
+import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -95,7 +101,9 @@ import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -103,14 +111,19 @@ fun HomeScreen(
     repository: ErosM04.ponaro.data.PonaroRepository,
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as PonaroApp
     val viewModel: HomeViewModel = viewModel(factory = viewModelFactory {
-        initializer { HomeViewModel(repository) }
+        initializer { HomeViewModel(repository, app.defaults.value) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     var viewer by remember { mutableStateOf<String?>(null) }
+    var pendingOven by remember { mutableStateOf<Chicken?>(null) }
     var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
     val (fabContainer, fabContent) = ponaroFabColors()
 
@@ -135,7 +148,11 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    SortMenu(state.sortBy, onSort = viewModel::setSort)
+                    SortMenu(
+                        state.sortBy,
+                        listOf(SortBy.NAME, SortBy.BIRTH, SortBy.ADDED, SortBy.ZONE),
+                        onSort = viewModel::setSort,
+                    )
                     IconButton(onClick = viewModel::toggleOrder) {
                         Icon(
                             if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
@@ -148,6 +165,7 @@ fun HomeScreen(
                             contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
                         )
                     }
+                    SettingsIconButton(onOpenSettings)
                 },
             )
         },
@@ -200,6 +218,7 @@ fun HomeScreen(
                                     expanded = chicken.id in state.expanded,
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onEdit = { onEdit(chicken.id) },
+                                    onOven = { pendingOven = chicken },
                                     onOpenPhoto = { viewer = it },
                                 )
                             }
@@ -215,6 +234,7 @@ fun HomeScreen(
                             expanded = chicken.id in state.expanded,
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onEdit = { onEdit(chicken.id) },
+                            onOven = { pendingOven = chicken },
                             onOpenPhoto = { viewer = it },
                         )
                     }
@@ -251,6 +271,7 @@ fun HomeScreen(
                                     expanded = chicken.id in state.expanded,
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onEdit = { onEdit(chicken.id) },
+                                    onOven = { pendingOven = chicken },
                                     onOpenPhoto = { viewer = it },
                                 )
                             }
@@ -266,6 +287,7 @@ fun HomeScreen(
                             expanded = chicken.id in state.expanded,
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onEdit = { onEdit(chicken.id) },
+                            onOven = { pendingOven = chicken },
                             onOpenPhoto = { viewer = it },
                         )
                     }
@@ -277,17 +299,33 @@ fun HomeScreen(
     viewer?.let { path ->
         PhotoViewerDialog(source = PhotoSource.Stored(path), onDismiss = { viewer = null })
     }
+
+    pendingOven?.let { chicken ->
+        ConfirmDialog(
+            title = "Mettere ${chicken.name} in forno?",
+            text = "La gallina sarà spostata nella schermata Forno e non potrà più essere modificata. " +
+                "Verranno eliminate tutte le foto tranne la principale.",
+            confirmLabel = "In forno",
+            onConfirm = {
+                scope.launch {
+                    val extra = repository.sendToOven(chicken, LocalDate.now().toEpochDay())
+                    extra.forEach { PhotoStore.delete(context, it) }
+                }
+            },
+            onDismiss = { pendingOven = null },
+        )
+    }
 }
 
 @Composable
-private fun SortMenu(selected: SortBy, onSort: (SortBy) -> Unit) {
+private fun SortMenu(selected: SortBy, options: List<SortBy>, onSort: (SortBy) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Ordina")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            SortBy.entries.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
                     leadingIcon = {
@@ -361,6 +399,7 @@ private fun ChickenListCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
+    onOven: () -> Unit,
     onOpenPhoto: (String) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
@@ -393,6 +432,14 @@ private fun ChickenListCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
+                        IconButton(onClick = onOven, modifier = Modifier.size(32.dp).clip(CircleShape)) {
+                            Icon(
+                                Icons.Rounded.Whatshot,
+                                contentDescription = "Metti in forno",
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
+                        }
                         IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                             Icon(
                                 Icons.Rounded.Settings,
@@ -452,6 +499,7 @@ private fun ChickenGridCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
+    onOven: () -> Unit,
     onOpenPhoto: (String) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
@@ -481,6 +529,16 @@ private fun ChickenGridCard(
                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.88f), CircleShape),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Icon(
+                        Icons.Rounded.Whatshot,
+                        contentDescription = "Metti in forno",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .clickable(onClick = onOven)
+                            .padding(7.dp),
+                    )
                     Icon(
                         Icons.Rounded.Settings,
                         contentDescription = "Modifica",

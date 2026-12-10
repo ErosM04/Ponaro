@@ -27,8 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.OutdoorGrill
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -64,6 +64,7 @@ import ErosM04.ponaro.ui.breeds.BreedsScreen
 import ErosM04.ponaro.ui.clutches.ClutchesScreen
 import ErosM04.ponaro.ui.edit.EditChickenScreen
 import ErosM04.ponaro.ui.home.HomeScreen
+import ErosM04.ponaro.ui.oven.OvenScreen
 import ErosM04.ponaro.ui.settings.SettingsScreen
 import ErosM04.ponaro.ui.zones.ZonesScreen
 
@@ -79,7 +80,7 @@ private val topLevel = listOf(
     Destination("breeds", "Razze", Icons.AutoMirrored.Rounded.MenuBook),
     Destination("zones", "Zone", Icons.Rounded.Place),
     Destination("clutches", "Covate", Icons.Rounded.Egg),
-    Destination("settings", "Impost.", Icons.Rounded.Settings, "Impostazioni"),
+    Destination("oven", "Forno", Icons.Rounded.OutdoorGrill),
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"
@@ -222,17 +223,20 @@ fun PonaroRoot() {
                 popEnterTransition = { fadeIn(tween(220)) + slideInHorizontally(tween(220)) { -it / 14 } },
                 popExitTransition = { fadeOut(tween(160)) + slideOutHorizontally(tween(160)) { it / 14 } },
             ) {
+                val openSettings = { navController.navigate("settings") }
                 composable("home") {
                     HomeScreen(
                         repository = repository,
                         onAdd = { navController.navigate("edit?chickenId=0") },
                         onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                        onOpenSettings = openSettings,
                     )
                 }
-                composable("breeds") { BreedsScreen(repository) }
-                composable("zones") { ZonesScreen(repository) }
-                composable("clutches") { ClutchesScreen(repository) }
-                composable("settings") { SettingsScreen() }
+                composable("breeds") { BreedsScreen(repository, onOpenSettings = openSettings) }
+                composable("zones") { ZonesScreen(repository, onOpenSettings = openSettings) }
+                composable("clutches") { ClutchesScreen(repository, onOpenSettings = openSettings) }
+                composable("oven") { OvenScreen(repository, onOpenSettings = openSettings) }
+                composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
                 composable(
                     route = EDIT_ROUTE,
                     arguments = listOf(

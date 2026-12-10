@@ -78,6 +78,7 @@ import ErosM04.ponaro.ui.components.ImageCropperDialog
 import ErosM04.ponaro.ui.components.PhotoImage
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.TriStateField
 import ErosM04.ponaro.ui.components.rememberBreedPhotos
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -86,7 +87,7 @@ import ErosM04.ponaro.util.breedAssetFolder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BreedsScreen(repository: PonaroRepository) {
+fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val viewModel: BreedsViewModel = viewModel(factory = viewModelFactory {
         initializer {
             BreedsViewModel(
@@ -117,6 +118,7 @@ fun BreedsScreen(repository: PonaroRepository) {
                         )
                     }
                 },
+                actions = { SettingsIconButton(onOpenSettings) },
             )
         },
         floatingActionButton = {

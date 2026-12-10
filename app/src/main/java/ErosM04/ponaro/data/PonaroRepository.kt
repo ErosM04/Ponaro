@@ -29,6 +29,19 @@ class PonaroRepository(private val db: PonaroDatabase) {
         return dao.upsertChicken(value)
     }
 
+    /**
+     * Marks a chicken as eaten/sold, keeping only its main photo.
+     * Returns the extra photo file names the caller must delete.
+     */
+    suspend fun sendToOven(chicken: Chicken, day: Long): List<String> {
+        val extra = chicken.photos.drop(1)
+        dao.upsertChicken(chicken.copy(inOven = true, deathDate = day, photos = chicken.photos.take(1)))
+        return extra
+    }
+
+    suspend fun resurrect(chicken: Chicken) =
+        dao.upsertChicken(chicken.copy(inOven = false, deathDate = null))
+
     /** Returns the photo file names of the deleted chicken so the caller can clean up files. */
     suspend fun deleteChicken(id: Long): List<String> = db.withTransaction {
         val chicken = dao.chickenOnce(id) ?: return@withTransaction emptyList()

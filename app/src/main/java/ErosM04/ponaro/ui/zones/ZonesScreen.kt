@@ -52,6 +52,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ZoneColors
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -59,7 +60,7 @@ import ErosM04.ponaro.ui.theme.zoneColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ZonesScreen(repository: PonaroRepository) {
+fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val viewModel: ZonesViewModel = viewModel(factory = viewModelFactory {
         initializer { ZonesViewModel(repository) }
     })
@@ -83,6 +84,7 @@ fun ZonesScreen(repository: PonaroRepository) {
                         )
                     }
                 },
+                actions = { SettingsIconButton(onOpenSettings) },
             )
         },
         floatingActionButton = {

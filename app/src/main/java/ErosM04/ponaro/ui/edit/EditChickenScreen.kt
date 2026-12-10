@@ -345,7 +345,8 @@ fun EditChickenScreen(
                 OutlinedTextField(
                     value = state.particolarita,
                     onValueChange = viewModel::setParticolarita,
-                    label = { Text("Particolarità") },
+                    label = { Text("Particolarità razza") },
+                    placeholder = { Text("es. Cresta a farfalla") },
                     singleLine = true,
                     shape = PonaroShape,
                     modifier = Modifier.fillMaxWidth(),
@@ -359,7 +360,7 @@ fun EditChickenScreen(
 
             // Lineage
             FormSection("Ascendenza", spacing = 16.dp) {
-                val hens = state.chickens.filter { it.id != state.id && it.sex == Sex.FEMALE }
+                val hens = state.chickens.filter { it.id != state.id && it.sex == Sex.FEMALE && !it.inOven }
                 val henIndex = hens.indexOfFirst { it.id == state.broodyHenId }
                 PickerField(
                     label = "Gallina covatrice",

@@ -60,6 +60,11 @@ data class Chicken(
     val ancestry2Id: Long? = null,
     @ColumnInfo(defaultValue = "")
     val notes: String = "",
+    /** True once the chicken has been eaten or sold: it moves to the Forno screen. */
+    @ColumnInfo(defaultValue = "0")
+    val inOven: Boolean = false,
+    /** Epoch day of departure, set together with [inOven]. */
+    val deathDate: Long? = null,
 )
 
 @Entity(tableName = "clutches")

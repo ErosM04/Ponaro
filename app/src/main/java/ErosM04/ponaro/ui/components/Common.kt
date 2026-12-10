@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -65,6 +66,14 @@ import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import ErosM04.ponaro.util.shortAgeLabel
 import java.time.LocalDate
+
+/** Settings entry point shown in every main screen's app bar. */
+@Composable
+fun SettingsIconButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(Icons.Rounded.Settings, contentDescription = "Impostazioni")
+    }
+}
 
 @Composable
 fun SexBadge(sex: Sex?, modifier: Modifier = Modifier) {

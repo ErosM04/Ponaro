@@ -1,0 +1,16 @@
+package ErosM04.ponaro.data
+
+enum class SortBy(val label: String) {
+    NAME("Nome"),
+    BIRTH("Data di nascita"),
+    ADDED("Data di aggiunta"),
+    ZONE("Zona"),
+    DEPARTURE("Data di dipartita"),
+}
+
+/** Defaults used when Home and Forno open; changed from Settings. */
+data class AppDefaults(
+    val sortBy: SortBy = SortBy.NAME,
+    val ascending: Boolean = true,
+    val grid: Boolean = false,
+)

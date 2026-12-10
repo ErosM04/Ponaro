@@ -30,7 +30,7 @@ class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() 
             .sortedBy { it.hen.name.lowercase() }
         ClutchesState(
             groups = groups,
-            hens = chickens.filter { it.sex == Sex.FEMALE }
+            hens = chickens.filter { it.sex == Sex.FEMALE && !it.inOven }
                 .sortedBy { it.name.lowercase() },
             chickens = byId,
         )
