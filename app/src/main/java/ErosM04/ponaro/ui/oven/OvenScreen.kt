@@ -285,7 +285,7 @@ private fun OvenCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            PonaroIcons.HealthCross,
+                            PonaroIcons.HeartPlus,
                             contentDescription = "Riporta in vita",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
@@ -354,7 +354,7 @@ private fun OvenCard(
                             )
                             IconButton(onClick = onResurrect, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                                 Icon(
-                                    PonaroIcons.HealthCross,
+                                    PonaroIcons.HeartPlus,
                                     contentDescription = "Riporta in vita",
                                     modifier = Modifier.size(18.dp),
                                     tint = MaterialTheme.colorScheme.primary,
