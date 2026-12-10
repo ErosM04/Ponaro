@@ -22,7 +22,7 @@ abstract class PonaroDatabase : RoomDatabase() {
         // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                .fallbackToDestructiveMigration()
+                .fallbackToDestructiveMigration(dropAllTables = true)
                 .addCallback(Seed)
                 .build()
 
@@ -64,7 +64,7 @@ abstract class PonaroDatabase : RoomDatabase() {
                     "INSERT INTO breeds (name, ovaiola, carne, ornamentale, nana, particolarita, isHybrid, isDefault) " +
                         "SELECT ?, ?, ?, ?, ?, ?, ?, 1 " +
                         "WHERE NOT EXISTS (SELECT 1 FROM breeds WHERE name = ?)",
-                    arrayOf<Any?>(
+                    arrayOf(
                         breed.name,
                         flag(breed.ovaiola),
                         flag(breed.carne),

@@ -17,6 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,9 +46,9 @@ fun ClutchDialog(
     existing: Clutch? = null,
 ) {
     var henId by remember { mutableStateOf(initialHenId ?: existing?.henId ?: hens.firstOrNull()?.id) }
-    var start by remember { mutableStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
+    var start by remember { mutableLongStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
     var customEnd by remember { mutableStateOf(existing?.endDay != null) }
-    var end by remember { mutableStateOf(existing?.endDay ?: (LocalDate.now().toEpochDay() + 20)) }
+    var end by remember { mutableLongStateOf(existing?.endDay ?: (LocalDate.now().toEpochDay() + 20)) }
     var eggs by remember { mutableIntStateOf(existing?.eggs ?: 0) }
     var chicks by remember { mutableIntStateOf(existing?.chicks ?: 0) }
 

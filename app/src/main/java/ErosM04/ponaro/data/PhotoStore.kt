@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.core.graphics.scale
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.FileOutputStream
@@ -38,11 +39,9 @@ object PhotoStore {
         val maxSide = max(bitmap.width, bitmap.height)
         val value = if (maxSide > MAX_SIDE) {
             val scale = MAX_SIDE.toFloat() / maxSide
-            Bitmap.createScaledBitmap(
-                bitmap,
+            bitmap.scale(
                 (bitmap.width * scale).toInt().coerceAtLeast(1),
                 (bitmap.height * scale).toInt().coerceAtLeast(1),
-                true,
             ).also { if (it != bitmap) bitmap.recycle() }
         } else {
             bitmap
@@ -79,11 +78,9 @@ object PhotoStore {
 
         val scale = min(1f, maxSide.toFloat() / max(decoded.width, decoded.height))
         val scaled = if (scale < 1f) {
-            Bitmap.createScaledBitmap(
-                decoded,
+            decoded.scale(
                 (decoded.width * scale).toInt().coerceAtLeast(1),
                 (decoded.height * scale).toInt().coerceAtLeast(1),
-                true,
             ).also { if (it != decoded) decoded.recycle() }
         } else {
             decoded

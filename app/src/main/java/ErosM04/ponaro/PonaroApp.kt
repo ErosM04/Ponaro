@@ -2,6 +2,7 @@ package ErosM04.ponaro
 
 import android.app.Application
 import android.content.Context
+import androidx.core.content.edit
 import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
@@ -45,21 +46,21 @@ class PonaroApp : Application() {
 
     fun setTheme(mode: ThemeMode) {
         theme.value = mode
-        prefs.edit().putString("theme", mode.name).apply()
+        prefs.edit { putString("theme", mode.name) }
     }
 
     fun setDefaultSort(value: SortBy) {
         _defaults.value = _defaults.value.copy(sortBy = value)
-        prefs.edit().putString("sortBy", value.name).apply()
+        prefs.edit { putString("sortBy", value.name) }
     }
 
     fun setDefaultOrder(ascending: Boolean) {
         _defaults.value = _defaults.value.copy(ascending = ascending)
-        prefs.edit().putBoolean("ascending", ascending).apply()
+        prefs.edit { putBoolean("ascending", ascending) }
     }
 
     fun setDefaultLayout(grid: Boolean) {
         _defaults.value = _defaults.value.copy(grid = grid)
-        prefs.edit().putBoolean("grid", grid).apply()
+        prefs.edit { putBoolean("grid", grid) }
     }
 }

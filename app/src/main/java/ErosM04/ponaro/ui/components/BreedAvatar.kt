@@ -59,6 +59,6 @@ fun BreedAvatar(
 }
 
 @Composable
-fun BreedAvatarSmall(breed: Breed, modifier: Modifier = Modifier.size(34.dp)) {
-    BreedAvatar(breed, modifier, shape = RoundedCornerShape(7.dp), emojiSize = 18.sp)
+fun BreedAvatarSmall(breed: Breed, modifier: Modifier = Modifier) {
+    BreedAvatar(breed, modifier.size(34.dp), shape = RoundedCornerShape(7.dp), emojiSize = 18.sp)
 }

@@ -61,7 +61,6 @@ object Backup {
                 } finally {
                     snapshot.delete()
                 }
-                Unit
             }
         }
 

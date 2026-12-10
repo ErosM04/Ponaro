@@ -139,7 +139,7 @@ fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EggBadge(laysEggs: Boolean, known: Boolean = true, modifier: Modifier = Modifier) {
+fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier, known: Boolean = true) {
     val color = when {
         !known -> MaterialTheme.colorScheme.onSurfaceVariant
         laysEggs -> MaterialTheme.colorScheme.primary
@@ -492,7 +492,7 @@ fun FormRow(
 }
 
 @Composable
-fun MiniLabel(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, modifier: Modifier = Modifier) {
+fun MiniLabel(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     Text(text, style = MaterialTheme.typography.labelMedium, color = color, modifier = modifier)
 }
 

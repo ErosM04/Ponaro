@@ -102,9 +102,10 @@ private fun decodeAsset(context: Context, path: String, maxSide: Int = 1024): Bi
 
 /** Chicken thumbnail for dropdowns: first stored photo or an emoji fallback. */
 @Composable
-fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier.size(34.dp)) {
+fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
+            .size(34.dp)
             .clip(RoundedCornerShape(7.dp))
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)),
         contentAlignment = Alignment.Center,
