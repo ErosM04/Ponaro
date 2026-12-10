@@ -427,6 +427,13 @@ fun EditChickenScreen(
             // Clutches
             if (!state.isNew && state.sex == Sex.FEMALE) {
                 FormSection("Covate") {
+                    if (state.ownClutches.isNotEmpty()) {
+                        Text(
+                            "Totale: ${state.ownClutches.size}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     state.ownClutches.forEach { clutch ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
