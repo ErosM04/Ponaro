@@ -585,7 +585,7 @@ private fun EmptyOven(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(120.dp)
-                .background(ovenTileColor(), CircleShape),
+                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text("🍗", fontSize = 60.sp)
