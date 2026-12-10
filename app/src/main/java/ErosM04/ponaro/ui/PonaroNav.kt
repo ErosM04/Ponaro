@@ -27,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.OutdoorGrill
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +61,7 @@ import androidx.navigation.navArgument
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.ui.breeds.BreedsScreen
 import ErosM04.ponaro.ui.clutches.ClutchesScreen
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.edit.EditChickenScreen
 import ErosM04.ponaro.ui.home.HomeScreen
 import ErosM04.ponaro.ui.oven.OvenScreen
@@ -80,7 +80,7 @@ private val topLevel = listOf(
     Destination("breeds", "Razze", Icons.AutoMirrored.Rounded.MenuBook),
     Destination("zones", "Zone", Icons.Rounded.Place),
     Destination("clutches", "Covate", Icons.Rounded.Egg),
-    Destination("oven", "Forno", Icons.Rounded.OutdoorGrill),
+    Destination("oven", "Forno", PonaroIcons.OvenGen),
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"

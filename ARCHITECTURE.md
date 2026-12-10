@@ -44,6 +44,7 @@ app/src/main/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
+│   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Health Cross, Oven Gen)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
@@ -178,7 +179,7 @@ Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazio
 
 ### Forno
 
-Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse e nessuna modifica: al posto dell'ingranaggio c'è il pulsante di resurrezione (`resurrect`, che azzera `inOven` e `deathDate`). L'ordinamento è lo stesso della Home più `DEPARTURE`. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati e un toggle in app bar le nasconde insieme alle loro covate.
+Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse e nessuna modifica: al posto dell'ingranaggio c'è il pulsante di resurrezione con l'icona Health Cross (`PonaroIcons.HealthCross`) e un dialogo di conferma; `resurrect` azzera `inOven` e `deathDate`. La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è lo stesso della Home più `DEPARTURE`. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che le nasconde insieme alle loro covate.
 
 ### Foto e ritaglio
 

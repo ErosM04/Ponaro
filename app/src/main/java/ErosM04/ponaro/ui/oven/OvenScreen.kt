@@ -36,7 +36,6 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -82,7 +81,9 @@ import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
 import ErosM04.ponaro.ui.components.SettingsIconButton
@@ -111,6 +112,7 @@ fun OvenScreen(
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
     var viewer by remember { mutableStateOf<String?>(null) }
+    var pendingResurrect by remember { mutableStateOf<Chicken?>(null) }
 
     LaunchedEffect(state.ascending, state.sortBy) {
         listState.scrollToItem(0)
@@ -171,7 +173,7 @@ fun OvenScreen(
                         grid = true,
                         expanded = chicken.id in state.expanded,
                         onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onResurrect = { scope.launch { repository.resurrect(chicken) } },
+                        onResurrect = { pendingResurrect = chicken },
                         onOpenPhoto = { viewer = it },
                     )
                 }
@@ -192,7 +194,7 @@ fun OvenScreen(
                         grid = false,
                         expanded = chicken.id in state.expanded,
                         onToggle = { viewModel.toggleExpanded(chicken.id) },
-                        onResurrect = { scope.launch { repository.resurrect(chicken) } },
+                        onResurrect = { pendingResurrect = chicken },
                         onOpenPhoto = { viewer = it },
                     )
                 }
@@ -202,6 +204,16 @@ fun OvenScreen(
 
     viewer?.let { path ->
         PhotoViewerDialog(source = PhotoSource.Stored(path), onDismiss = { viewer = null })
+    }
+
+    pendingResurrect?.let { chicken ->
+        ConfirmDialog(
+            title = "Riportare ${chicken.name} in vita?",
+            text = "La gallina tornerà tra quelle vive in Home e potrà di nuovo essere modificata.",
+            confirmLabel = "Riporta in vita",
+            onConfirm = { scope.launch { repository.resurrect(chicken) } },
+            onDismiss = { pendingResurrect = null },
+        )
     }
 }
 
@@ -271,7 +283,7 @@ private fun OvenCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            Icons.Rounded.RestartAlt,
+                            PonaroIcons.HealthCross,
                             contentDescription = "Riporta in vita",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
@@ -340,7 +352,7 @@ private fun OvenCard(
                             )
                             IconButton(onClick = onResurrect, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                                 Icon(
-                                    Icons.Rounded.RestartAlt,
+                                    PonaroIcons.HealthCross,
                                     contentDescription = "Riporta in vita",
                                     modifier = Modifier.size(18.dp),
                                     tint = MaterialTheme.colorScheme.primary,

@@ -59,6 +59,7 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
@@ -198,6 +199,14 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                         shortAgeLabel(group.hen.birthDate),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = headerContent,
+                                    )
+                                }
+                                if (inOven) {
+                                    Icon(
+                                        PonaroIcons.OvenGen,
+                                        contentDescription = "In forno",
+                                        tint = headerContent,
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                                 Icon(
