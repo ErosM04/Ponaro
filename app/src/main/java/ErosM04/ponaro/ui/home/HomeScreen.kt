@@ -116,7 +116,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val app = context.applicationContext as PonaroApp
     val viewModel: HomeViewModel = viewModel(factory = viewModelFactory {
-        initializer { HomeViewModel(repository, app.defaults.value) }
+        initializer { HomeViewModel(repository, app.defaults) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()

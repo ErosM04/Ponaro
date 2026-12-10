@@ -94,7 +94,7 @@ PonaroRepository
 PonaroDao → Room (ponaro.db)      PhotoStore (filesDir/photos)
 ```
 
-- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `defaults` (`AppDefaults`: criterio, verso e disposizione di default), persistito e passato a Home e Forno alla creazione dei ViewModel.
+- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `defaults` (`AppDefaults`: criterio, verso e disposizione di default), persistito e osservato da Home e Forno: cambiarlo dalle Impostazioni aggiorna subito le due schermate.
 - I ViewModel sono creati con `viewModelFactory { initializer { ... } }`. `EditChickenViewModel` riceve l'id della gallina dalla route e usa `APPLICATION_KEY` per il contesto.
 - Le liste sono esposte come `Flow` Room; Home combina galline, razze, zone e covate; Zone e Covate combinano più sorgenti con `combine`.
 - Le modifiche sono sempre fatte tramite repository (`saveChicken`, `saveClutch`, `deleteZone`, ...), che centralizza regole e pulizia dei riferimenti.

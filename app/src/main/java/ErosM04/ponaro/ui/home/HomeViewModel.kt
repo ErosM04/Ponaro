@@ -10,9 +10,11 @@ import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class ZoneGroup(val zone: Zone?, val chickens: List<Chicken>)
 
@@ -28,11 +30,24 @@ data class HomeState(
     val ascending: Boolean = true,
 )
 
-class HomeViewModel(repository: PonaroRepository, defaults: AppDefaults = AppDefaults()) : ViewModel() {
-    private val sortBy = MutableStateFlow(defaults.sortBy)
-    private val grid = MutableStateFlow(defaults.grid)
+class HomeViewModel(
+    repository: PonaroRepository,
+    private val defaults: StateFlow<AppDefaults> = MutableStateFlow(AppDefaults()),
+) : ViewModel() {
+    private val sortBy = MutableStateFlow(defaults.value.sortBy)
+    private val grid = MutableStateFlow(defaults.value.grid)
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
-    private val ascending = MutableStateFlow(defaults.ascending)
+    private val ascending = MutableStateFlow(defaults.value.ascending)
+
+    init {
+        viewModelScope.launch {
+            defaults.collect { value ->
+                sortBy.value = value.sortBy
+                grid.value = value.grid
+                ascending.value = value.ascending
+            }
+        }
+    }
 
     private data class Data(
         val chickens: List<Chicken>,

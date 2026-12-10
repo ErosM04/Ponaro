@@ -105,7 +105,7 @@ fun OvenScreen(
     val context = LocalContext.current
     val app = context.applicationContext as PonaroApp
     val viewModel: OvenViewModel = viewModel(factory = viewModelFactory {
-        initializer { OvenViewModel(repository, app.defaults.value) }
+        initializer { OvenViewModel(repository, app.defaults) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
