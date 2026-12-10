@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -32,25 +32,26 @@ abstract class PonaroDatabase : RoomDatabase() {
             val carne: Boolean?,
             val ornamentale: Boolean?,
             val nana: Boolean?,
+            val gigante: Boolean?,
             val particolarita: String?,
             val hybrid: Boolean = false,
         )
 
         private val seedBreeds = listOf(
-            SeedBreed("Padovana", false, false, true, false, "Grande ciuffo"),
-            SeedBreed("Ardennese", false, true, false, false, "Robusta razza da carne"),
-            SeedBreed("Livorno", true, false, false, false, "Ottima produttrice di uova"),
-            SeedBreed("Orpington", false, true, true, false, "Piumaggio folto e morbido"),
-            SeedBreed("Moroseta", false, false, true, false, "Piumaggio setoso"),
-            SeedBreed("Andalusa blu", true, false, false, false, "Uova bianche e piumaggio blu"),
-            SeedBreed("Brahma", false, true, true, false, "Taglia molto grande"),
-            SeedBreed("Cocincina", false, true, true, false, "Piumaggio abbondante"),
-            SeedBreed("Amrocks", true, true, false, false, "Manto barrato"),
-            SeedBreed("New Hampshire", true, true, false, false, "Crescita rapida"),
-            SeedBreed("Marans", true, false, false, false, "Uova dal guscio scuro"),
-            SeedBreed("Sussex", true, true, false, false, "Razza docile"),
-            SeedBreed("Serama", false, false, true, true, "La più piccola razza nana"),
-            SeedBreed("Ibrido", null, null, null, null, null, hybrid = true),
+            SeedBreed("Padovana", false, false, true, false, false, "Grande ciuffo"),
+            SeedBreed("Ardennese", false, true, false, false, false, "Robusta razza da carne"),
+            SeedBreed("Livorno", true, false, false, false, false, "Ottima produttrice di uova"),
+            SeedBreed("Orpington", false, true, true, false, false, "Piumaggio folto e morbido"),
+            SeedBreed("Moroseta", false, false, true, false, false, "Piumaggio setoso"),
+            SeedBreed("Andalusa blu", true, false, false, false, false, "Uova bianche e piumaggio blu"),
+            SeedBreed("Brahma", false, true, true, false, true, "Taglia molto grande"),
+            SeedBreed("Cocincina", false, true, true, false, true, "Piumaggio abbondante"),
+            SeedBreed("Amrocks", true, true, false, false, false, "Manto barrato"),
+            SeedBreed("New Hampshire", true, true, false, false, false, "Crescita rapida"),
+            SeedBreed("Marans", true, false, false, false, false, "Uova dal guscio scuro"),
+            SeedBreed("Sussex", true, true, false, false, false, "Razza docile"),
+            SeedBreed("Serama", false, false, true, true, false, "La più piccola razza nana"),
+            SeedBreed("Ibrido", null, null, null, null, null, null, hybrid = true),
         )
 
         private fun insertDefaultBreeds(db: SupportSQLiteDatabase) {
@@ -61,8 +62,8 @@ abstract class PonaroDatabase : RoomDatabase() {
                     arrayOf<Any?>(breed.name),
                 )
                 db.execSQL(
-                    "INSERT INTO breeds (name, ovaiola, carne, ornamentale, nana, particolarita, isHybrid, isDefault) " +
-                        "SELECT ?, ?, ?, ?, ?, ?, ?, 1 " +
+                    "INSERT INTO breeds (name, ovaiola, carne, ornamentale, nana, gigante, particolarita, isHybrid, isDefault) " +
+                        "SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1 " +
                         "WHERE NOT EXISTS (SELECT 1 FROM breeds WHERE name = ?)",
                     arrayOf(
                         breed.name,
@@ -70,6 +71,7 @@ abstract class PonaroDatabase : RoomDatabase() {
                         flag(breed.carne),
                         flag(breed.ornamentale),
                         flag(breed.nana),
+                        flag(breed.gigante),
                         breed.particolarita,
                         if (breed.hybrid) 1 else 0,
                         breed.name,

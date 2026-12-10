@@ -214,6 +214,7 @@ private fun BreedCard(
                         nana = breed.nana,
                         particolarita = breed.particolarita,
                         onlyActive = true,
+                        gigante = breed.gigante,
                     )
                 }
                 if (!breed.isDefault) {
@@ -280,6 +281,7 @@ private fun BreedEditorSheet(
     var carne by remember(breed.id) { mutableStateOf(breed.carne) }
     var ornamentale by remember(breed.id) { mutableStateOf(breed.ornamentale) }
     var nana by remember(breed.id) { mutableStateOf(breed.nana) }
+    var gigante by remember(breed.id) { mutableStateOf(breed.gigante) }
     var particolarita by remember(breed.id) { mutableStateOf(breed.particolarita.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
@@ -387,6 +389,7 @@ private fun BreedEditorSheet(
             TriStateField("Da carne", carne, { carne = it })
             TriStateField("Ornamentale", ornamentale, { ornamentale = it })
             TriStateField("Nana", nana, { nana = it })
+            TriStateField("Gigante", gigante, { gigante = it })
             Spacer(Modifier.height(2.dp))
             OutlinedTextField(
                 value = particolarita,
@@ -409,6 +412,7 @@ private fun BreedEditorSheet(
                             carne = carne,
                             ornamentale = ornamentale,
                             nana = nana,
+                            gigante = gigante,
                             particolarita = particolarita.trim().takeIf { it.isNotBlank() },
                             isHybrid = breed.isHybrid,
                             ancestry1Id = breed.ancestry1Id,

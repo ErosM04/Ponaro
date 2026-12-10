@@ -68,7 +68,8 @@ class PonaroRepository(private val db: PonaroDatabase) {
 
     suspend fun saveBreed(breed: Breed): Long =
         dao.upsertBreed(if (breed.isHybrid) breed.copy(
-            ovaiola = null, carne = null, ornamentale = null, nana = null, particolarita = null,
+            ovaiola = null, carne = null, ornamentale = null, nana = null, gigante = null,
+            particolarita = null,
         ) else breed)
 
     suspend fun deleteBreed(breed: Breed) = db.withTransaction {

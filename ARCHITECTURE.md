@@ -9,7 +9,7 @@ Caratteristiche principali:
 - Galline con 0-3 foto (galleria o fotocamera), ritagliabili, compresse e salvate nella memoria interna dell'app.
 - Nome automatico `Gallina_X` / `Gallo_X` / `Gallx_X` quando non specificato.
 - Sesso maschio / femmina / sconosciuto, con uova e numero covate non modificabili per i maschi.
-- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina.
+- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
@@ -147,7 +147,7 @@ Il numero di covate non è un campo: è calcolato contando le righe di `clutches
 
 ### `Breed` — tabella `breeds`
 
-Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonna legacy per compatibilità dello schema ed è valorizzata con la prima foto. Entrambe contengono solo nomi file (non path). Più le quattro caratteristiche nullable e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano le immagini dalle cartelle in `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
+Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonna legacy per compatibilità dello schema ed è valorizzata con la prima foto. Entrambe contengono solo nomi file (non path). Più le cinque caratteristiche nullable (`ovaiola`, `carne`, `ornamentale`, `nana`, `gigante`) e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano le immagini dalle cartelle in `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
 
 ### `Zone` — tabella `zones`
 
@@ -159,9 +159,9 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 ### Seed e versioning
 
-`PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido.
+`PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 6. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
+In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 7. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
 Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazioni reali, altrimenti ogni aggiornamento cancellerà i dati.
 

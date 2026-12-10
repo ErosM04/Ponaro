@@ -27,6 +27,7 @@ data class Breed(
     val carne: Boolean? = null,
     val ornamentale: Boolean? = null,
     val nana: Boolean? = null,
+    val gigante: Boolean? = null,
     val particolarita: String? = null,
     val isHybrid: Boolean = false,
     val ancestry1Id: Long? = null,

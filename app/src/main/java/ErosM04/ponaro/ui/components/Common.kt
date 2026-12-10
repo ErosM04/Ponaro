@@ -279,12 +279,14 @@ fun CharacteristicChips(
     particolarita: String?,
     modifier: Modifier = Modifier,
     onlyActive: Boolean = false,
+    gigante: Boolean? = null,
 ) {
     val values = listOf(
         "Ovaiola" to ovaiola,
         "Da carne" to carne,
         "Ornamentale" to ornamentale,
         "Nana" to nana,
+        "Gigante" to gigante,
     ).filter { !onlyActive || it.second == true }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (values.isNotEmpty()) {
