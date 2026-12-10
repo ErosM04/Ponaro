@@ -31,7 +31,9 @@ class BreedsViewModel(
     fun delete(breed: Breed) {
         viewModelScope.launch {
             repository.deleteBreed(breed)
-            (breed.photos + listOfNotNull(breed.photo)).distinct().forEach(PhotoStore::delete)
+            (breed.photos + listOfNotNull(breed.photo)).distinct().forEach {
+                PhotoStore.delete(getApplication(), it)
+            }
         }
     }
 
@@ -43,6 +45,6 @@ class BreedsViewModel(
     }
 
     fun deletePhoto(path: String?) {
-        PhotoStore.delete(path)
+        PhotoStore.delete(getApplication(), path)
     }
 }

@@ -29,7 +29,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         return dao.upsertChicken(value)
     }
 
-    /** Returns the photo paths of the deleted chicken so the caller can clean up files. */
+    /** Returns the photo file names of the deleted chicken so the caller can clean up files. */
     suspend fun deleteChicken(id: Long): List<String> = db.withTransaction {
         val chicken = dao.chickenOnce(id) ?: return@withTransaction emptyList()
         dao.clutchesOfOnce(id).forEach { dao.clearOriginClutch(it.id) }

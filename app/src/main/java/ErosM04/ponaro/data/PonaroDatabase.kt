@@ -5,12 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(Converters::class)
@@ -20,9 +19,10 @@ abstract class PonaroDatabase : RoomDatabase() {
     companion object {
         const val NAME = "ponaro.db"
 
+        // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .fallbackToDestructiveMigration()
                 .addCallback(Seed)
                 .build()
 
@@ -77,33 +77,20 @@ abstract class PonaroDatabase : RoomDatabase() {
                 )
             }
         }
-
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE breeds ADD COLUMN isDefault INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("ALTER TABLE chickens ADD COLUMN ancestry1Id INTEGER")
-                db.execSQL("ALTER TABLE chickens ADD COLUMN ancestry2Id INTEGER")
-                insertDefaultBreeds(db)
-            }
-        }
-
-        private val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE chickens ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
-            }
-        }
-
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE breeds ADD COLUMN photos TEXT NOT NULL DEFAULT ''")
-                db.execSQL("UPDATE breeds SET photos = photo WHERE photo IS NOT NULL AND photo != ''")
-            }
-        }
     }
 
     private object Seed : Callback() {
         override fun onCreate(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO zones (name, colorIndex) VALUES ('Zona principale', 0)")
+            insertDefaultBreeds(db)
+        }
+
+        // Destructive schema resets skip onCreate, so make sure the defaults exist on every open.
+        override fun onOpen(db: SupportSQLiteDatabase) {
+            val hasZone = db.query("SELECT COUNT(*) FROM zones").use { it.moveToFirst() && it.getInt(0) > 0 }
+            if (!hasZone) {
+                db.execSQL("INSERT INTO zones (name, colorIndex) VALUES ('Zona principale', 0)")
+            }
             insertDefaultBreeds(db)
         }
     }

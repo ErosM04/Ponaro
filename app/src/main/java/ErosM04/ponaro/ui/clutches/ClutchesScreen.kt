@@ -55,6 +55,7 @@ import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -63,7 +64,6 @@ import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
 import ErosM04.ponaro.util.shortAgeLabel
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -303,6 +303,7 @@ private fun ClutchCard(
 
 @Composable
 private fun HenPhoto(hen: Chicken, modifier: Modifier) {
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
@@ -312,7 +313,7 @@ private fun HenPhoto(hen: Chicken, modifier: Modifier) {
         Text("🐔", fontSize = 20.sp)
         hen.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = File(path),
+                model = PhotoStore.file(context, path),
                 contentDescription = hen.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

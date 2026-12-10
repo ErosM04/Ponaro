@@ -31,14 +31,14 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.util.defaultBreedAssetPaths
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** A photo stored in app files or shipped inside assets/breeds. */
+/** A photo stored in app files (file name only) or shipped inside assets/breeds. */
 sealed interface PhotoSource {
-    data class Stored(val path: String) : PhotoSource
+    data class Stored(val name: String) : PhotoSource
     data class Asset(val path: String) : PhotoSource
 }
 
@@ -63,16 +63,16 @@ fun PhotoImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
+    val context = LocalContext.current
     when (source) {
         is PhotoSource.Stored -> AsyncImage(
-            model = File(source.path),
+            model = PhotoStore.file(context, source.name),
             contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = modifier,
         )
 
         is PhotoSource.Asset -> {
-            val context = LocalContext.current
             val bitmap by produceState<ImageBitmap?>(initialValue = null, source.path) {
                 value = withContext(Dispatchers.IO) {
                     runCatching { decodeAsset(context, source.path)?.asImageBitmap() }.getOrNull()
@@ -112,7 +112,7 @@ fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier.size(34.d
         Text("🐔", fontSize = 18.sp)
         chicken.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = File(path),
+                model = PhotoStore.file(LocalContext.current, path),
                 contentDescription = chicken.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

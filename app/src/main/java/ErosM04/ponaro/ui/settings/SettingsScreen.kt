@@ -59,12 +59,12 @@ fun SettingsScreen() {
     var importing by remember { mutableStateOf<Uri?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/octet-stream"),
+        ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val message = Backup.export(context, app.database, uri).fold(
-                onSuccess = { "Database esportato" },
+                onSuccess = { "Backup esportato" },
                 onFailure = { "Esportazione non riuscita: ${it.message}" },
             )
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
@@ -131,21 +131,15 @@ fun SettingsScreen() {
             FormSection("Backup", spacing = 2.dp) {
                 SettingsAction(
                     icon = Icons.Rounded.FileUpload,
-                    title = "Esporta database",
-                    subtitle = "Salva un file .db con tutti i dati",
-                    onClick = { exportLauncher.launch("ponaro-backup-${LocalDate.now()}.db") },
+                    title = "Esporta backup",
+                    subtitle = "Salva un archivio .zip con dati e foto",
+                    onClick = { exportLauncher.launch("ponaro-backup-${LocalDate.now()}.zip") },
                 )
                 SettingsAction(
                     icon = Icons.Rounded.FileDownload,
-                    title = "Importa database",
-                    subtitle = "Sostituisce i dati attuali e riavvia l'app",
+                    title = "Importa backup",
+                    subtitle = "Ripristina dati e foto da un archivio .zip",
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
-                )
-                Text(
-                    "Il backup contiene solo il database: le foto non sono incluse.",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 6.dp),
                 )
             }
             Spacer(Modifier.height(100.dp))
@@ -154,8 +148,8 @@ fun SettingsScreen() {
 
     importing?.let { uri ->
         ConfirmDialog(
-            title = "Importare il database?",
-            text = "Tutte le galline, razze, zone e covate attuali verranno sostituite dai dati del file. L'app si riavvierà.",
+            title = "Importare il backup?",
+            text = "Tutte le galline, razze, zone, covate e foto attuali verranno sostituite dai dati dell'archivio. L'app si riavvierà.",
             confirmLabel = "Importa",
             onConfirm = {
                 scope.launch {

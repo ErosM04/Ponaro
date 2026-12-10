@@ -87,7 +87,6 @@ import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -181,7 +180,7 @@ fun EditChickenScreen(
                     state.photos.forEach { path ->
                         Box {
                             AsyncImage(
-                                model = File(path),
+                                model = PhotoStore.file(context, path),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(92.dp).clip(PonaroShape),

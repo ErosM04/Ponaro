@@ -10,6 +10,7 @@ App Android in Kotlin + Jetpack Compose, architettura MVVM con Room.
 - Razze con caratteristiche predefinite (ovaiola, da carne, ornamentale, nana, particolarità), fino a 3 foto e razza ibrida con ascendenze scelte sulla gallina.
 - Razze predefinite con immagini da `app/src/main/assets/breeds/<Nome_razza>/` (non modificabili dall'utente) e razze utente con foto propria.
 - Note libere per ogni gallina e foto ingrandibili a schermo intero.
+- Backup completo (database e foto) esportabile e importabile dalle Impostazioni.
 - Zone del pollaio con 8 colori fissi; "Zona principale" predefinita.
 - Covate raggruppate per covatrice (gruppi comprimibili), durata 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario.
 - Home con ordinamento reversibile, tile compatte espandibili, vista a elenco o a griglia 2 colonne, badge età con torta.

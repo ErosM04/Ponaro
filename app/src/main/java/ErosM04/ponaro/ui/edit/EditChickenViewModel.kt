@@ -207,7 +207,7 @@ class EditChickenViewModel(
 
     fun removePhoto(path: String) {
         _state.update { it.copy(photos = it.photos - path) }
-        if (path !in originalPhotos) PhotoStore.delete(path)
+        if (path !in originalPhotos) PhotoStore.delete(getApplication(), path)
     }
 
     fun addClutch(start: Long, end: Long?, eggs: Int?, chicks: Int?) {
@@ -257,7 +257,7 @@ class EditChickenViewModel(
                     ),
                 )
                 photoCommitted = true
-                (originalPhotos - s.photos.toSet()).forEach(PhotoStore::delete)
+                (originalPhotos - s.photos.toSet()).forEach { PhotoStore.delete(getApplication(), it) }
                 withContext(Dispatchers.Main) { onSaved() }
             } catch (e: Exception) {
                 _state.update { it.copy(saving = false, error = e.message ?: "Salvataggio non riuscito") }
@@ -268,7 +268,7 @@ class EditChickenViewModel(
     override fun onCleared() {
         // Photos are written to disk before saving, so drop the staged ones if the form is abandoned.
         if (!photoCommitted) {
-            (_state.value.photos - originalPhotos.toSet()).forEach(PhotoStore::delete)
+            (_state.value.photos - originalPhotos.toSet()).forEach { PhotoStore.delete(getApplication(), it) }
         }
         super.onCleared()
     }
@@ -278,7 +278,7 @@ class EditChickenViewModel(
         if (s.id == 0L) return
         viewModelScope.launch {
             val paths = repository.deleteChicken(s.id)
-            paths.forEach(PhotoStore::delete)
+            paths.forEach { PhotoStore.delete(getApplication(), it) }
             withContext(Dispatchers.Main) { onDeleted() }
         }
     }

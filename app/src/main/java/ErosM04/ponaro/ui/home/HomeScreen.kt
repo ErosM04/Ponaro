@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +80,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
@@ -92,7 +94,6 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
-import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 
@@ -546,6 +547,7 @@ private fun ExpandedDetails(
     compact: Boolean,
     onOpenPhoto: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -581,7 +583,7 @@ private fun ExpandedDetails(
             ) {
                 chicken.photos.forEach { path ->
                     AsyncImage(
-                        model = File(path),
+                        model = PhotoStore.file(context, path),
                         contentDescription = chicken.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -622,6 +624,7 @@ private fun ChickenPhoto(
     onClick: (() -> Unit)? = null,
 ) {
     val shape = if (rounded) PonaroShape else RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+    val context = LocalContext.current
     Box(
         modifier = modifier
             .clip(shape)
@@ -632,7 +635,7 @@ private fun ChickenPhoto(
         Text("🐔", fontSize = if (rounded) 30.sp else 44.sp)
         chicken.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = File(path),
+                model = PhotoStore.file(context, path),
                 contentDescription = chicken.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

@@ -18,7 +18,7 @@ Caratteristiche principali:
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
-- Esportazione e importazione del database dalle Impostazioni (solo dati, le foto non sono incluse).
+- Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto e manifest.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -36,10 +36,10 @@ app/src/main/
 │   ├── data/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch), enum Sex, Converters
 │   │   ├── PonaroDao.kt             Query e operazioni Room
-│   │   ├── PonaroDatabase.kt        Database, seed iniziale, migrazione 1→2
+│   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
 │   │   ├── PonaroRepository.kt      Logica di dominio: nomi automatici, cancellazioni a cascata, zone
 │   │   ├── PhotoStore.kt            Import/compressione/crop/cancellazione foto
-│   │   └── Backup.kt                Esporta/importa il file del database e riavvia l'app
+│   │   └── Backup.kt                Backup ZIP (database, foto, manifest) con import e riavvio
 │   ├── ui/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
@@ -133,7 +133,7 @@ Tutte le entity sono in `data/Models.kt`; i riferimenti tra tabelle sono **logic
 | `birthDate`, `addedAt` | epoch day / epoch millis; nascita opzionale |
 | `laysEggs` | forzato `false` per i maschi |
 | `breedId`, `zoneId` | opzionali; zona default "Zona principale" |
-| `photos` | lista di path separati da newline, convertita da `Converters` |
+| `photos` | lista di nomi file separati da newline, convertita da `Converters`; i file stanno in `filesDir/photos` |
 | `ovaiola`, `carne`, `ornamentale`, `nana`, `particolarita` | copiati dalla razza al momento della selezione, poi indipendenti |
 | `broodyHenId`, `originClutchId` | genitrice e covata di origine opzionali |
 | `ancestry1Id`, `ancestry2Id` | ascendenze della gallina; per una razza normale coincidono con la razza, per l'ibrido sono scelte liberamente |
@@ -143,7 +143,7 @@ Il numero di covate non è un campo: è calcolato contando le righe di `clutches
 
 ### `Breed` — tabella `breeds`
 
-Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonna legacy per compatibilità dello schema ed è valorizzata con la prima foto. Più le quattro caratteristiche nullable e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano le immagini dalle cartelle in `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
+Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonna legacy per compatibilità dello schema ed è valorizzata con la prima foto. Entrambe contengono solo nomi file (non path). Più le quattro caratteristiche nullable e `particolarita`. `isHybrid` identifica l'ibrido, con `ancestry1Id` / `ancestry2Id` verso altre razze (anche ibride). Per l'ibrido le caratteristiche sono sempre `null`. `isDefault` è interno: le razze predefinite mostrano il nome arancione, caricano le immagini dalle cartelle in `assets/breeds` e non sono modificabili dall'utente. L'ibrido è nascosto dalla schermata Razze ma resta selezionabile per le galline.
 
 ### `Zone` — tabella `zones`
 
@@ -153,20 +153,13 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 `henId`, `startDay` (epoch day), `endDay` opzionale (`null` = 21 giorni), `eggs`, `chicks`. Il nome non è salvato: è derivato da nome della covatrice e mese con `clutchName(...)` in `util/Dates.kt`.
 
-### Seed iniziale e migrazioni
+### Seed e versioning
 
-`PonaroDatabase.Seed` viene eseguito solo alla creazione del DB; `insertDefaultBreeds` è riusato anche dalla migrazione 1→2 per aggiornare un'installazione esistente.
+`PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido.
 
-- Zona `Zona principale` (colore 0).
-- Razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido.
+In fase di testing non ci sono `Migration`: `build()` usa `fallbackToDestructiveMigration()`, quindi un cambio di schema azzera il database. La versione corrente è 5. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
-Le migrazioni sono cumulative:
-
-- 1→2: aggiunge `breeds.isDefault`, `chickens.ancestry1Id`, `chickens.ancestry2Id` e inserisce le razze predefinite mancanti.
-- 2→3: aggiunge `chickens.notes`.
-- 3→4: aggiunge `breeds.photos` e copia la vecchia `photo` nella nuova lista.
-
-Il database è alla versione 4.
+Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazioni reali, altrimenti ogni aggiornamento cancellerà i dati.
 
 ---
 
@@ -182,7 +175,7 @@ Il database è alla versione 4.
 
 ### Foto e ritaglio
 
-`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate.
+`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file e `PhotoStore.delete(context, name)` lo elimina: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate.
 
 ### Razze predefinite e asset
 
@@ -202,15 +195,15 @@ La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ord
 
 ### Backup e ripristino
 
-`data/Backup.kt` esporta e importa il solo database (`ponaro.db`), non le foto.
+`data/Backup.kt` esporta e importa un archivio ZIP con database, foto e `manifest.json`.
 
-- Export: `PRAGMA wal_checkpoint(FULL)` per svuotare il WAL, poi copia del file DB sull'URI scelto con `CreateDocument` (nome `ponaro-backup-<data>.db`).
-- Import: il file scelto viene copiato in cache e validato con `SQLiteDatabase` (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`). Solo dopo la validazione il database Room viene chiuso, il file sostituito, eliminati `-wal`/`-shm`/`-journal` e l'app riavviata con un intent di launcher + `exitProcess(0)`.
+- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, createdAt, photos}`.
+- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio e si riavvia l'app con un intent di launcher + `exitProcess(0)`. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti.
 - `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
 
 ### Cancellazioni e integrità
 
-- Gallina: elimina le sue covate, azzera i riferimenti delle altre galline a lei (`broodyHenId`) e quelli alle sue covate; restituisce i path delle foto da cancellare.
+- Gallina: elimina le sue covate, azzera i riferimenti delle altre galline a lei (`broodyHenId`) e quelli alle sue covate; restituisce i nomi dei file foto da cancellare.
 - Razza: azzera `breedId` delle galline e le ascendenze delle altre razze, poi cancella il record. La foto viene eliminata dal ViewModel.
 - Zona: "Zona principale" non è cancellabile. Le galline della zona eliminata vengono spostate nella principale o nella prima zona disponibile.
 - Covata: azzera gli `originClutchId` che la referenziano.
@@ -265,7 +258,7 @@ Punti importanti per il build:
 3. Aggiornare DAO se serve una query.
 4. Aggiornare repository, ViewModel, schermata di modifica e le tile/dettagli.
 5. Aggiungere o aggiornare i test in `app/src/test`.
-6. Se il cambiamento rompe installazioni esistenti, prevedere una migrazione, non `fallbackToDestructiveMigration`.
+6. In fase di testing un cambio che rompe le installazioni esistenti può azzerare il database (reset distruttivo). Prima della pubblicazione prevedere invece una `Migration` reale.
 
 ### Aggiungere una schermata
 
@@ -277,7 +270,7 @@ Punti importanti per il build:
 
 ### Aggiungere una razza di default
 
-Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`insertDefaultBreeds`), usato sia dal seed sia dalla migrazione: per installazioni esistenti aggiungere i nuovi nomi alla lista e bumpare la versione con una migrazione che richiami `insertDefaultBreeds`.
+Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`insertDefaultBreeds`) e viene eseguito a ogni apertura del DB: basta aggiungere i nuovi nomi alla lista e, in testing, bumpare la versione (il reset distruttivo ricrea tutto).
 
 ### Convenzioni
 
@@ -293,15 +286,15 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ### Dati e persistenza
 
-- **Migrazioni senza test**: `exportSchema = false` e nessun test di migrazione. Le catene 1→2, 2→3 e 3→4 esistono, ma ogni futura modifica deve aggiungere una `Migration` e verificarla su un DB reale.
+- **Nessuna migrazione (testing)**: `exportSchema = false` e `fallbackToDestructiveMigration()`. Ogni cambio di schema azzera il database; va bene finché l'app è in testing, ma prima della pubblicazione servono `exportSchema = true` e migrazioni vere.
 - **Nessuna foreign key**: l'integrità è mantenuta a mano nel repository. Query o codice futuro che bypassano il repository possono lasciare riferimenti orfani.
 - **Foto orfane nell'editor razza**: le foto importate e poi abbandonate nell'editor razza restano su disco. Il form gallina invece le cancella in `onCleared`; non esiste comunque una pulizia periodica.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
 - **Caratteristiche copiate**: modificare una razza non aggiorna le galline già assegnate. È una scelta consapevole, ma va ricordata.
 - **Zona principale identificata per nome**: se l'utente la rinomina può poi cancellarla; il fallback usa la prima altra zona. Meglio un flag `isMain` esplicito.
 - **Cambio sesso non pulisce le covate**: una femmina con covate convertita in maschio le mantiene nel DB (nascoste), e la schermata Covate può ancora raggrupparle.
-- **Seed non idempotente per le zone**: le razze mancanti vengono reintegrate dalla migrazione, ma cancellare la Zona principale non la ricrea.
-- **Backup solo dati**: l'export contiene il database ma non le foto; un import sostituisce tutte le tabelle e non fa merge, quindi le foto restano quelle del dispositivo.
+- **Seed non idempotente per le zone**: le razze mancanti vengono reintegrate a ogni apertura, ma una `Zona principale` rinominata non viene ricreata (la zona viene inserita solo se la tabella è vuota).
+- **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha solo `format = 1`: nessuna cifratura né controllo di integrità dei singoli file.
 - **Razze predefinite bloccate**: non sono modificabili, quindi non si può cambiarne nome o caratteristiche né aggiungerne di nuove al catalogo predefinito. Per farlo servirebbe un campo `assetKey` separato dal nome.
 
 ### Funzionalità
@@ -334,8 +327,8 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **`exportSchema = true` e test di migrazione** (la 1→2 esiste già): prerequisito per evolvere il modello senza perdere dati.
-2. **Pulizia foto orfane** con una strategia di staging (file temporanei promossi solo al salvataggio) o un job WorkManager che confronta i file con i path nel DB.
+1. **`exportSchema = true` e migrazioni reali**: prerequisito per uscire dal testing ed evolvere il modello senza perdere dati.
+2. **Pulizia foto orfane** con una strategia di staging (file temporanei promossi solo al salvataggio) o un job WorkManager che confronta i file con i nomi nel DB.
 3. **Foreign key e indici** su `chickens.breedId`, `chickens.zoneId`, `clutches.henId`, `breeds.ancestry*Id`, con `onDelete` coerente; in alternativa, mantenere il repository come unico punto di scrittura e aggiungere test che verifichino l'integrità.
 4. **Modifica delle covate** riusando `ClutchDialog(existing = ...)`, con ID già supportato dal modello.
 5. **Flag `isMain` per la zona** e chiave asset separata (o nome bloccato) per le razze predefinite.
@@ -345,7 +338,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 9. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
 10. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
 11. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-12. **Backup completo con foto** (ZIP con database e `filesDir/photos`) e import con validazione, riusando `data/Backup.kt`.
+12. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
 13. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
 14. **Albero genealogico** delle ascendenze, utile per la selezione.
 15. **Propagazione opzionale** delle modifiche razza alle galline, con dialogo "aggiornare anche le galline esistenti?".
@@ -356,6 +349,6 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - La UI è Compose; lo stato arriva dai ViewModel; il dominio sta nel repository.
 - Non toccare la configurazione Gradle senza motivo: Kotlin è integrato in AGP 9 e KSP richiede il flag in `gradle.properties`.
-- Prima di aggiungere campi, progettare la migrazione del DB.
+- Prima di aggiungere campi, ricordare che in testing il reset distruttivo azzera il DB; prima della pubblicazione servirà una migrazione.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
 - Dopo ogni modifica eseguire `:app:assembleDebug` e `:app:testDebugUnitTest`.

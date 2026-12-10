@@ -13,11 +13,16 @@ import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 
-/** Compresses photos into the app's internal storage. */
+/** Compresses photos into the app's internal storage and stores only their file names. */
 object PhotoStore {
+    private const val DIR = "photos"
     private const val MAX_SIDE = 1200
     private const val PREVIEW_SIDE = 1600
     private const val QUALITY = 82
+
+    fun directory(context: Context): File = File(context.filesDir, DIR)
+
+    fun file(context: Context, name: String): File = File(directory(context), name)
 
     fun import(context: Context, uri: Uri): String? = runCatching {
         val bitmap = decode(context, uri, MAX_SIDE) ?: return null
@@ -42,11 +47,11 @@ object PhotoStore {
         } else {
             bitmap
         }
-        val dir = File(context.filesDir, "photos").apply { mkdirs() }
+        val dir = directory(context).apply { mkdirs() }
         val file = File(dir, "img_${UUID.randomUUID()}.jpg")
         FileOutputStream(file).use { value.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
         value.recycle()
-        file.absolutePath
+        file.name
     }.getOrNull()
 
     fun newCameraUri(context: Context): Uri? = runCatching {
@@ -55,8 +60,8 @@ object PhotoStore {
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }.getOrNull()
 
-    fun delete(path: String?) {
-        if (!path.isNullOrBlank()) runCatching { File(path).delete() }
+    fun delete(context: Context, name: String?) {
+        if (!name.isNullOrBlank()) runCatching { file(context, name).delete() }
     }
 
     private fun decode(context: Context, uri: Uri, maxSide: Int): Bitmap? {

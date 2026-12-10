@@ -18,8 +18,9 @@ data class Zone(
 data class Breed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    /** Legacy single photo, kept for schema compatibility. Use [photos]. */
+    /** Legacy single photo file name, kept for schema compatibility. Use [photos]. */
     val photo: String? = null,
+    /** File names inside `filesDir/photos`, in display order. */
     @ColumnInfo(defaultValue = "")
     val photos: List<String> = emptyList(),
     val ovaiola: Boolean? = null,
@@ -46,6 +47,7 @@ data class Chicken(
     val laysEggs: Boolean = false,
     val breedId: Long? = null,
     val zoneId: Long? = null,
+    /** File names inside `filesDir/photos`, in display order. */
     val photos: List<String> = emptyList(),
     val ovaiola: Boolean? = null,
     val carne: Boolean? = null,
