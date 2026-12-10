@@ -108,6 +108,10 @@ private val PonaroTypography = Typography().let { base ->
 
 private val LocalPonaroDark = staticCompositionLocalOf { false }
 
+/** True when the app is using the dark palette (not just the system setting). */
+@Composable
+fun ponaroDarkTheme(): Boolean = LocalPonaroDark.current
+
 /** Forno tiles: light grey in light theme, a lighter brown than the surface in dark theme. */
 @Composable
 fun ovenTileColor(): Color = if (LocalPonaroDark.current) Color(0xFF44332A) else Color(0xFFE6E4E2)

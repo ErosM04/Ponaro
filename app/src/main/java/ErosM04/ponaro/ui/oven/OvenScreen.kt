@@ -92,6 +92,7 @@ import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.components.ZoneHeaderTile
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
 import java.time.Instant
@@ -595,7 +596,8 @@ private fun EmptyOven(modifier: Modifier = Modifier) {
         Text(
             "Le galline mangiate o vendute compariranno qui.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (ponaroDarkTheme()) androidx.compose.ui.graphics.Color.Black
+            else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
         )
     }
