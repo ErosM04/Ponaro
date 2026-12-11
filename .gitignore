@@ -45,4 +45,7 @@ local.properties
 
 # Key store file
 *.jks
+*.p12
+*.keystore
 keystore
+keystore.properties
