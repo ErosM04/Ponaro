@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.core.content.edit
 import ErosM04.ponaro.data.AppDefaults
+import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
@@ -22,9 +23,13 @@ class PonaroApp : Application() {
     lateinit var theme: MutableStateFlow<ThemeMode>
         private set
 
-    lateinit var defaults: StateFlow<AppDefaults>
+    lateinit var homeDefaults: StateFlow<AppDefaults>
         private set
-    private val _defaults = MutableStateFlow(AppDefaults())
+
+    lateinit var ovenDefaults: StateFlow<AppDefaults>
+        private set
+    private val _homeDefaults = MutableStateFlow(AppDefaults())
+    private val _ovenDefaults = MutableStateFlow(AppDefaults())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
 
@@ -34,13 +39,18 @@ class PonaroApp : Application() {
             runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: ThemeMode.SYSTEM.name) }
                 .getOrDefault(ThemeMode.SYSTEM),
         )
-        _defaults.value = AppDefaults(
-            sortBy = runCatching { SortBy.valueOf(prefs.getString("sortBy", null) ?: SortBy.NAME.name) }
-                .getOrDefault(SortBy.NAME),
+        _homeDefaults.value = AppDefaults(
+            sortBy = readSort("sortBy"),
             ascending = prefs.getBoolean("ascending", true),
             grid = prefs.getBoolean("grid", false),
         )
-        defaults = _defaults.asStateFlow()
+        _ovenDefaults.value = AppDefaults(
+            sortBy = readSort("sortByOven"),
+            ascending = prefs.getBoolean("ascendingOven", true),
+            grid = prefs.getBoolean("gridOven", false),
+        )
+        homeDefaults = _homeDefaults.asStateFlow()
+        ovenDefaults = _ovenDefaults.asStateFlow()
         repository = PonaroRepository(PonaroDatabase.build(this).also { database = it })
     }
 
@@ -49,18 +59,24 @@ class PonaroApp : Application() {
         prefs.edit { putString("theme", mode.name) }
     }
 
-    fun setDefaultSort(value: SortBy) {
-        _defaults.value = _defaults.value.copy(sortBy = value)
-        prefs.edit { putString("sortBy", value.name) }
+    fun setDefaultSort(target: DefaultTarget, value: SortBy) {
+        if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(sortBy = value)
+        else _ovenDefaults.value = _ovenDefaults.value.copy(sortBy = value)
+        prefs.edit { putString(if (target == DefaultTarget.HOME) "sortBy" else "sortByOven", value.name) }
     }
 
-    fun setDefaultOrder(ascending: Boolean) {
-        _defaults.value = _defaults.value.copy(ascending = ascending)
-        prefs.edit { putBoolean("ascending", ascending) }
+    fun setDefaultOrder(target: DefaultTarget, ascending: Boolean) {
+        if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(ascending = ascending)
+        else _ovenDefaults.value = _ovenDefaults.value.copy(ascending = ascending)
+        prefs.edit { putBoolean(if (target == DefaultTarget.HOME) "ascending" else "ascendingOven", ascending) }
     }
 
-    fun setDefaultLayout(grid: Boolean) {
-        _defaults.value = _defaults.value.copy(grid = grid)
-        prefs.edit { putBoolean("grid", grid) }
+    fun setDefaultLayout(target: DefaultTarget, grid: Boolean) {
+        if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(grid = grid)
+        else _ovenDefaults.value = _ovenDefaults.value.copy(grid = grid)
+        prefs.edit { putBoolean(if (target == DefaultTarget.HOME) "grid" else "gridOven", grid) }
     }
+
+    private fun readSort(key: String): SortBy =
+        runCatching { SortBy.valueOf(prefs.getString(key, null) ?: SortBy.NAME.name) }.getOrDefault(SortBy.NAME)
 }

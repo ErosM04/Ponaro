@@ -14,3 +14,9 @@ data class AppDefaults(
     val ascending: Boolean = true,
     val grid: Boolean = false,
 )
+
+/** The screen whose defaults are being edited in Settings. */
+enum class DefaultTarget(val label: String) {
+    HOME("Home"),
+    OVEN("Forno"),
+}

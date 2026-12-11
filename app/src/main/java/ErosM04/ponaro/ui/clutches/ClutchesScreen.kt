@@ -24,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Visibility
@@ -34,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -91,6 +93,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val context = LocalContext.current
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Clutch?>(null) }
+    var editing by remember { mutableStateOf<Clutch?>(null) }
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }
     var expandedClutches by remember { mutableStateOf(setOf<Long>()) }
     var hideOven by remember { mutableStateOf(false) }
@@ -261,6 +264,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                         clutchEnd(clutch.startDay, clutch.endDay),
                                     )
                                 },
+                                onEdit = { editing = clutch },
                                 onDelete = { toDelete = clutch },
                             )
                         }
@@ -277,6 +281,18 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             onDismiss = { showAdd = false },
             onSave = viewModel::save,
         )
+    }
+
+    editing?.let { clutch ->
+        state.chickens[clutch.henId]?.let { hen ->
+            ClutchDialog(
+                hens = listOf(hen),
+                initialHenId = hen.id,
+                existing = clutch,
+                onDismiss = { editing = null },
+                onSave = viewModel::save,
+            )
+        }
     }
 
     toDelete?.let { clutch ->
@@ -301,6 +317,7 @@ private fun ClutchCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onCalendar: () -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
     val end = clutchEnd(clutch.startDay, clutch.endDay)
@@ -392,6 +409,15 @@ private fun ClutchCard(
                                 zone = zones[chick.zoneId],
                             )
                         }
+                    }
+                    OutlinedButton(
+                        onClick = onEdit,
+                        shape = PonaroShape,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Modifica covata")
                     }
                 }
             }

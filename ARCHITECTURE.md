@@ -17,6 +17,7 @@ Caratteristiche principali:
 - Zone con 8 colori fissi e "Zona principale" predefinita.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
+- Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto e manifest.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
@@ -94,7 +95,7 @@ PonaroRepository
 PonaroDao → Room (ponaro.db)      PhotoStore (filesDir/photos)
 ```
 
-- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `defaults` (`AppDefaults`: criterio, verso e disposizione di default), persistito e osservato da Home e Forno: cambiarlo dalle Impostazioni aggiorna subito le due schermate.
+- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `homeDefaults` / `ovenDefaults` (`AppDefaults`: criterio, verso e disposizione), persistiti separatamente e osservati rispettivamente da Home e Forno: cambiare le impostazioni di una schermata aggiorna subito quella già aperta. Dalle Impostazioni si sceglie prima se configurare Home o Forno: Home non offre “Data di dipartita”, Forno sì.
 - I ViewModel sono creati con `viewModelFactory { initializer { ... } }`. `EditChickenViewModel` riceve l'id della gallina dalla route e usa `APPLICATION_KEY` per il contesto.
 - Le liste sono esposte come `Flow` Room; Home combina galline, razze, zone e covate; Zone e Covate combinano più sorgenti con `combine`.
 - Le modifiche sono sempre fatte tramite repository (`saveChicken`, `saveClutch`, `deleteZone`, ...), che centralizza regole e pulizia dei riferimenti.
@@ -192,6 +193,8 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 ### Dettaglio covata
 
 Nella schermata Covate la tile di ogni covata è espandibile: mostra le galline e i galli con `originClutchId` uguale alla covata, ordinati per nome, usando la stessa tile compatta della Home (o quella del Forno, con foto e colori dedicati, per le galline in forno) ma senza espansione, modifica, invio in forno o resurrezione. Con il toggle “nascondi galline in forno” attivo le galline in forno vengono escluse anche da questo elenco.
+
+Dall’elenco espanso il pulsante “Modifica covata” riapre `ClutchDialog(existing = ...)`: si possono cambiare solo inizio/fine, uova e pulcini. La covatrice è mostrata in sola lettura (viene passata una lista con la sola gallina della covata) e il nome cambia da solo perché è derivato dalle date.
 
 ### Razze predefinite e asset
 
@@ -315,7 +318,6 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ### Funzionalità
 
-- **Covate non modificabili**: si possono solo aggiungere ed eliminare. `ClutchDialog` accetta già un parametro `existing`, ma nessun chiamante lo usa.
 - **Calendario "best effort"**: se non c'è un'app calendario o l'utente annulla, non c'è feedback. Non viene salvato un riferimento all'evento creato.
 - **Nessuna ricerca/filtro**: la Home ordina soltanto; con molti animali non c'è ricerca per nome, razza o zona.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un albero genealogico.
@@ -346,7 +348,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 1. **`exportSchema = true` e migrazioni reali**: prerequisito per uscire dal testing ed evolvere il modello senza perdere dati.
 2. **Pulizia foto orfane** con una strategia di staging (file temporanei promossi solo al salvataggio) o un job WorkManager che confronta i file con i nomi nel DB.
 3. **Foreign key e indici** su `chickens.breedId`, `chickens.zoneId`, `clutches.henId`, `breeds.ancestry*Id`, con `onDelete` coerente; in alternativa, mantenere il repository come unico punto di scrittura e aggiungere test che verifichino l'integrità.
-4. **Modifica delle covate** riusando `ClutchDialog(existing = ...)`, con ID già supportato dal modello.
+4. **Modifica della covatrice di una covata**: oggi si possono cambiare solo date, uova e pulcini; spostare una covata su un'altra gallina richiede di ricrearla.
 5. **Flag `isMain` per la zona** e chiave asset separata (o nome bloccato) per le razze predefinite.
 6. **Ricerca e filtri** in Home (nome, razza, zona, solo ovaiole, solo maschi).
 7. **Feedback calendario** con ActivityResult e messaggio se non esiste un'app compatibile.

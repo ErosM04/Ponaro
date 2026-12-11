@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Backup
+import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
@@ -58,7 +59,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext as PonaroApp
     val current by app.theme.collectAsState()
-    val defaults by app.defaults.collectAsState()
+    val homeDefaults by app.homeDefaults.collectAsState()
+    val ovenDefaults by app.ovenDefaults.collectAsState()
+    var target by remember { mutableStateOf(DefaultTarget.HOME) }
+    val defaults = if (target == DefaultTarget.HOME) homeDefaults else ovenDefaults
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf<Uri?>(null) }
 
@@ -137,12 +141,23 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            FormSection("Schermata", spacing = 2.dp) {
+                DefaultTarget.entries.forEach { option ->
+                    SettingsRadio(
+                        selected = target == option,
+                        title = option.label,
+                        subtitle = if (option == DefaultTarget.HOME) "Ordinamento della Home"
+                        else "Ordinamento del Forno, con data di dipartita",
+                        onClick = { target = option },
+                    )
+                }
+            }
             FormSection("Ordinamento predefinito", spacing = 2.dp) {
-                SortBy.entries.filter { it != SortBy.DEPARTURE }.forEach { option ->
+                SortBy.entries.filter { target == DefaultTarget.OVEN || it != SortBy.DEPARTURE }.forEach { option ->
                     SettingsRadio(
                         selected = defaults.sortBy == option,
                         title = option.label,
-                        onClick = { app.setDefaultSort(option) },
+                        onClick = { app.setDefaultSort(target, option) },
                     )
                 }
             }
@@ -150,12 +165,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                 SettingsRadio(
                     selected = defaults.ascending,
                     title = "Crescente",
-                    onClick = { app.setDefaultOrder(true) },
+                    onClick = { app.setDefaultOrder(target, true) },
                 )
                 SettingsRadio(
                     selected = !defaults.ascending,
                     title = "Decrescente",
-                    onClick = { app.setDefaultOrder(false) },
+                    onClick = { app.setDefaultOrder(target, false) },
                 )
             }
             FormSection("Disposizione predefinita", spacing = 2.dp) {
@@ -163,13 +178,13 @@ fun SettingsScreen(onBack: () -> Unit) {
                     selected = !defaults.grid,
                     title = "Elenco",
                     subtitle = "Una gallina per riga",
-                    onClick = { app.setDefaultLayout(false) },
+                    onClick = { app.setDefaultLayout(target, false) },
                 )
                 SettingsRadio(
                     selected = defaults.grid,
                     title = "Griglia",
                     subtitle = "Due galline per riga",
-                    onClick = { app.setDefaultLayout(true) },
+                    onClick = { app.setDefaultLayout(target, true) },
                 )
             }
             FormSection("Backup", spacing = 2.dp) {
