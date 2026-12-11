@@ -37,6 +37,12 @@ interface PonaroDao {
     @Query("SELECT name FROM chickens")
     suspend fun allNames(): List<String>
 
+    @Query("SELECT * FROM chickens")
+    suspend fun allChickensOnce(): List<Chicken>
+
+    @Query("SELECT * FROM breeds")
+    suspend fun allBreedsOnce(): List<Breed>
+
     @Query("SELECT id FROM zones WHERE name = 'Zona principale' LIMIT 1")
     suspend fun mainZoneId(): Long?
 

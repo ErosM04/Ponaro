@@ -5,12 +5,13 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class],
     version = 9,
-    exportSchema = false,
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class PonaroDatabase : RoomDatabase() {
@@ -22,9 +23,75 @@ abstract class PonaroDatabase : RoomDatabase() {
         // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                .fallbackToDestructiveMigration(dropAllTables = true)
+                // Only pre-8 test installs are reset; 8→9 and later versions must migrate.
+                .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7)
+                .addMigrations(MIGRATION_8_9)
                 .addCallback(Seed)
                 .build()
+
+        /** Adds foreign keys and their indices; SQLite needs the tables recreated. */
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // Keep FK checks until the replaced tables are back in place.
+                db.execSQL("PRAGMA defer_foreign_keys = ON")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `breeds_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `photo` TEXT, `photos` TEXT NOT NULL DEFAULT '', `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `isHybrid` INTEGER NOT NULL, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `isDefault` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `chickens_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sex` TEXT, `birthDate` INTEGER, `addedAt` INTEGER NOT NULL, `laysEggs` INTEGER NOT NULL, `breedId` INTEGER, `zoneId` INTEGER, `photos` TEXT NOT NULL, `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `broodyHenId` INTEGER, `originClutchId` INTEGER, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `notes` TEXT NOT NULL DEFAULT '', `inOven` INTEGER NOT NULL DEFAULT 0, `deathDate` INTEGER, FOREIGN KEY(`breedId`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`zoneId`) REFERENCES `zones`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`originClutchId`) REFERENCES `clutches`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`broodyHenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `clutches_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `henId` INTEGER NOT NULL, `startDay` INTEGER NOT NULL, `endDay` INTEGER, `eggs` INTEGER, `chicks` INTEGER, FOREIGN KEY(`henId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )
+                    """.trimIndent(),
+                )
+
+                db.execSQL(
+                    "INSERT INTO breeds_new (id, name, photo, photos, ovaiola, carne, ornamentale, nana, gigante, particolarita, isHybrid, ancestry1Id, ancestry2Id, isDefault) " +
+                        "SELECT id, name, photo, photos, ovaiola, carne, ornamentale, nana, gigante, particolarita, isHybrid, ancestry1Id, ancestry2Id, isDefault FROM breeds",
+                )
+                db.execSQL(
+                    "INSERT INTO chickens_new (id, name, sex, birthDate, addedAt, laysEggs, breedId, zoneId, photos, ovaiola, carne, ornamentale, nana, gigante, particolarita, broodyHenId, originClutchId, ancestry1Id, ancestry2Id, notes, inOven, deathDate) " +
+                        "SELECT id, name, sex, birthDate, addedAt, laysEggs, breedId, zoneId, photos, ovaiola, carne, ornamentale, nana, gigante, particolarita, broodyHenId, originClutchId, ancestry1Id, ancestry2Id, notes, inOven, deathDate FROM chickens",
+                )
+                db.execSQL(
+                    "INSERT INTO clutches_new (id, henId, startDay, endDay, eggs, chicks) " +
+                        "SELECT id, henId, startDay, endDay, eggs, chicks FROM clutches",
+                )
+
+                db.execSQL("DROP TABLE IF EXISTS `chickens`")
+                db.execSQL("DROP TABLE IF EXISTS `breeds`")
+                db.execSQL("DROP TABLE IF EXISTS `clutches`")
+                db.execSQL("ALTER TABLE `breeds_new` RENAME TO `breeds`")
+                db.execSQL("ALTER TABLE `chickens_new` RENAME TO `chickens`")
+                db.execSQL("ALTER TABLE `clutches_new` RENAME TO `clutches`")
+
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_breedId` ON `chickens` (`breedId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_zoneId` ON `chickens` (`zoneId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_originClutchId` ON `chickens` (`originClutchId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_broodyHenId` ON `chickens` (`broodyHenId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_ancestry1Id` ON `chickens` (`ancestry1Id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_chickens_ancestry2Id` ON `chickens` (`ancestry2Id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_breeds_ancestry1Id` ON `breeds` (`ancestry1Id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_breeds_ancestry2Id` ON `breeds` (`ancestry2Id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_clutches_henId` ON `clutches` (`henId`)")
+
+                // Orphans from the old repository-only integrity cannot satisfy the new foreign keys.
+                db.execSQL("UPDATE chickens SET breedId = NULL WHERE breedId IS NOT NULL AND breedId NOT IN (SELECT id FROM breeds)")
+                db.execSQL("UPDATE chickens SET zoneId = NULL WHERE zoneId IS NOT NULL AND zoneId NOT IN (SELECT id FROM zones)")
+                db.execSQL("UPDATE chickens SET broodyHenId = NULL WHERE broodyHenId IS NOT NULL AND broodyHenId NOT IN (SELECT id FROM chickens)")
+                db.execSQL("DELETE FROM clutches WHERE henId NOT IN (SELECT id FROM chickens)")
+                db.execSQL("UPDATE chickens SET originClutchId = NULL WHERE originClutchId IS NOT NULL AND originClutchId NOT IN (SELECT id FROM clutches)")
+                db.execSQL("UPDATE chickens SET ancestry1Id = NULL WHERE ancestry1Id IS NOT NULL AND ancestry1Id NOT IN (SELECT id FROM breeds)")
+                db.execSQL("UPDATE chickens SET ancestry2Id = NULL WHERE ancestry2Id IS NOT NULL AND ancestry2Id NOT IN (SELECT id FROM breeds)")
+                db.execSQL("UPDATE breeds SET ancestry1Id = NULL WHERE ancestry1Id IS NOT NULL AND ancestry1Id NOT IN (SELECT id FROM breeds)")
+                db.execSQL("UPDATE breeds SET ancestry2Id = NULL WHERE ancestry2Id IS NOT NULL AND ancestry2Id NOT IN (SELECT id FROM breeds)")
+            }
+        }
 
         private data class SeedBreed(
             val name: String,

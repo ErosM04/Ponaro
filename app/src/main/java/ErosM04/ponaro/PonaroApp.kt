@@ -7,11 +7,16 @@ import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.theme.ThemeMode
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 class PonaroApp : Application() {
@@ -33,6 +38,7 @@ class PonaroApp : Application() {
     private val _ovenDefaults = MutableStateFlow(AppDefaults())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
+    private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()
@@ -53,6 +59,12 @@ class PonaroApp : Application() {
         homeDefaults = _homeDefaults.asStateFlow()
         ovenDefaults = _ovenDefaults.asStateFlow()
         repository = PonaroRepository(PonaroDatabase.build(this).also { database = it })
+        // shortcut: startup sweep only, new orphans wait for the next launch.
+        cleanupScope.launch {
+            runCatching {
+                PhotoStore.deleteOrphans(this@PonaroApp, repository.referencedPhotoNames())
+            }
+        }
     }
 
     fun setTheme(mode: ThemeMode) {

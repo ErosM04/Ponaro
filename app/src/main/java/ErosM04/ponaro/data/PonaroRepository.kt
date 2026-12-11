@@ -15,6 +15,15 @@ class PonaroRepository(private val db: PonaroDatabase) {
     suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
     suspend fun clutchesOfOnce(henId: Long) = dao.clutchesOfOnce(henId)
 
+    /** File names referenced by chickens and breeds, including the legacy breed photo. */
+    suspend fun referencedPhotoNames(): Set<String> = buildSet {
+        dao.allChickensOnce().forEach { addAll(it.photos) }
+        dao.allBreedsOnce().forEach { breed ->
+            addAll(breed.photos)
+            breed.photo?.let(::add)
+        }
+    }
+
     suspend fun saveChicken(chicken: Chicken): Long {
         var value = chicken
         if (value.name.isBlank()) {

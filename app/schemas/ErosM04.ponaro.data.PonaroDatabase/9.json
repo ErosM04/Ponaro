@@ -1,0 +1,500 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 9,
+    "identityHash": "6f465111d37080b1012f2f4c8abb5e20",
+    "entities": [
+      {
+        "tableName": "chickens",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sex` TEXT, `birthDate` INTEGER, `addedAt` INTEGER NOT NULL, `laysEggs` INTEGER NOT NULL, `breedId` INTEGER, `zoneId` INTEGER, `photos` TEXT NOT NULL, `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `broodyHenId` INTEGER, `originClutchId` INTEGER, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `notes` TEXT NOT NULL DEFAULT '', `inOven` INTEGER NOT NULL DEFAULT 0, `deathDate` INTEGER, FOREIGN KEY(`breedId`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`zoneId`) REFERENCES `zones`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`originClutchId`) REFERENCES `clutches`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`broodyHenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sex",
+            "columnName": "sex",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "birthDate",
+            "columnName": "birthDate",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "addedAt",
+            "columnName": "addedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "laysEggs",
+            "columnName": "laysEggs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "breedId",
+            "columnName": "breedId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "zoneId",
+            "columnName": "zoneId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "photos",
+            "columnName": "photos",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ovaiola",
+            "columnName": "ovaiola",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "carne",
+            "columnName": "carne",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ornamentale",
+            "columnName": "ornamentale",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nana",
+            "columnName": "nana",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "gigante",
+            "columnName": "gigante",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "particolarita",
+            "columnName": "particolarita",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "broodyHenId",
+            "columnName": "broodyHenId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "originClutchId",
+            "columnName": "originClutchId",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ancestry1Id",
+            "columnName": "ancestry1Id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ancestry2Id",
+            "columnName": "ancestry2Id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "inOven",
+            "columnName": "inOven",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "deathDate",
+            "columnName": "deathDate",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_chickens_breedId",
+            "unique": false,
+            "columnNames": [
+              "breedId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_breedId` ON `${TABLE_NAME}` (`breedId`)"
+          },
+          {
+            "name": "index_chickens_zoneId",
+            "unique": false,
+            "columnNames": [
+              "zoneId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_zoneId` ON `${TABLE_NAME}` (`zoneId`)"
+          },
+          {
+            "name": "index_chickens_originClutchId",
+            "unique": false,
+            "columnNames": [
+              "originClutchId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_originClutchId` ON `${TABLE_NAME}` (`originClutchId`)"
+          },
+          {
+            "name": "index_chickens_broodyHenId",
+            "unique": false,
+            "columnNames": [
+              "broodyHenId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_broodyHenId` ON `${TABLE_NAME}` (`broodyHenId`)"
+          },
+          {
+            "name": "index_chickens_ancestry1Id",
+            "unique": false,
+            "columnNames": [
+              "ancestry1Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_ancestry1Id` ON `${TABLE_NAME}` (`ancestry1Id`)"
+          },
+          {
+            "name": "index_chickens_ancestry2Id",
+            "unique": false,
+            "columnNames": [
+              "ancestry2Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_chickens_ancestry2Id` ON `${TABLE_NAME}` (`ancestry2Id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "breeds",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "breedId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "zones",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "zoneId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "clutches",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "originClutchId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "chickens",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "broodyHenId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "breeds",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ancestry1Id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "breeds",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ancestry2Id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "breeds",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `photo` TEXT, `photos` TEXT NOT NULL DEFAULT '', `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `isHybrid` INTEGER NOT NULL, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `isDefault` INTEGER NOT NULL DEFAULT 0, FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "photo",
+            "columnName": "photo",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "photos",
+            "columnName": "photos",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "''"
+          },
+          {
+            "fieldPath": "ovaiola",
+            "columnName": "ovaiola",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "carne",
+            "columnName": "carne",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ornamentale",
+            "columnName": "ornamentale",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nana",
+            "columnName": "nana",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "gigante",
+            "columnName": "gigante",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "particolarita",
+            "columnName": "particolarita",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isHybrid",
+            "columnName": "isHybrid",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ancestry1Id",
+            "columnName": "ancestry1Id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "ancestry2Id",
+            "columnName": "ancestry2Id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isDefault",
+            "columnName": "isDefault",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_breeds_ancestry1Id",
+            "unique": false,
+            "columnNames": [
+              "ancestry1Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_breeds_ancestry1Id` ON `${TABLE_NAME}` (`ancestry1Id`)"
+          },
+          {
+            "name": "index_breeds_ancestry2Id",
+            "unique": false,
+            "columnNames": [
+              "ancestry2Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_breeds_ancestry2Id` ON `${TABLE_NAME}` (`ancestry2Id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "breeds",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ancestry1Id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "breeds",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "ancestry2Id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "zones",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "colorIndex",
+            "columnName": "colorIndex",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "clutches",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `henId` INTEGER NOT NULL, `startDay` INTEGER NOT NULL, `endDay` INTEGER, `eggs` INTEGER, `chicks` INTEGER, FOREIGN KEY(`henId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "henId",
+            "columnName": "henId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startDay",
+            "columnName": "startDay",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endDay",
+            "columnName": "endDay",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "eggs",
+            "columnName": "eggs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "chicks",
+            "columnName": "chicks",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_clutches_henId",
+            "unique": false,
+            "columnNames": [
+              "henId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_clutches_henId` ON `${TABLE_NAME}` (`henId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "chickens",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "henId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6f465111d37080b1012f2f4c8abb5e20')"
+    ]
+  }
+}

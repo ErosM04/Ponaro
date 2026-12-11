@@ -63,6 +63,15 @@ object PhotoStore {
         if (!name.isNullOrBlank()) runCatching { file(context, name).delete() }
     }
 
+    /** Deletes files in the photo directory that the database no longer references. */
+    fun deleteOrphans(context: Context, keep: Set<String>) {
+        runCatching {
+            directory(context).listFiles()?.forEach { file ->
+                if (file.isFile && file.name !in keep) file.delete()
+            }
+        }
+    }
+
     private fun decode(context: Context, uri: Uri, maxSide: Int): Bitmap? {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
