@@ -6,7 +6,7 @@
 3. [Architettura e flusso dati](#3-architettura-e-flusso-dati)
 4. [Modello dati](#4-modello-dati)
 5. [Logiche da conoscere prima di modificare il codice](#5-logiche-da-conoscere-prima-di-modificare-il-codice)
-6. [Build e test](#6-build-e-test)
+6. [Build, test e release](#6-build-test-e-release)
 7. [Come estendere l'app (guida per agenti)](#7-come-estendere-lapp-guida-per-agenti)
 8. [Problemi noti e limiti attuali](#8-problemi-noti-e-limiti-attuali)
 9. [Migliorie consigliate](#9-migliorie-consigliate-in-ordine-di-priorità)
@@ -266,7 +266,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ---
 
-## 6. Build e test
+## 6. Build, test e release
 
 I test unitari coprono nomi automatici, nome covata, durata e età compatta.
 
@@ -293,6 +293,18 @@ Punti importanti per il build:
 - KSP è obbligatorio per Room; senza `android.disallowKotlinSourceSets=false` la configurazione fallisce.
 - `ksp { arg("room.schemaLocation", ...) }` esporta lo schema in `app/schemas/`: i JSON vanno versionati e aggiornati a ogni cambio di schema.
 - Non aggiornare le versioni di Compose/Room senza verificare la compatibilità con il Kotlin integrato in AGP.
+
+### Release
+(Nota: L'app originale è firmata con la chiave del creatore)
+
+Su Windows con PowerShell:
+
+```powershell
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat :app:assembleRelease
+```
+
+APK di debug: `app/build/outputs/apk/release/app-release.apk`.
 
 ---
 
