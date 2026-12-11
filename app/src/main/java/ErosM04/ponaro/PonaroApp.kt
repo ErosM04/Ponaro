@@ -12,6 +12,7 @@ import ErosM04.ponaro.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONObject
 
 class PonaroApp : Application() {
     lateinit var database: PonaroDatabase
@@ -79,4 +80,46 @@ class PonaroApp : Application() {
 
     private fun readSort(key: String): SortBy =
         runCatching { SortBy.valueOf(prefs.getString(key, null) ?: SortBy.NAME.name) }.getOrDefault(SortBy.NAME)
+
+    /** Settings included in the backup manifest. */
+    fun exportSettings(): JSONObject {
+        fun defaults(d: AppDefaults) = JSONObject()
+            .put("sortBy", d.sortBy.name)
+            .put("ascending", d.ascending)
+            .put("grid", d.grid)
+        return JSONObject()
+            .put("theme", theme.value.name)
+            .put("home", defaults(homeDefaults.value))
+            .put("oven", defaults(ovenDefaults.value))
+    }
+
+    /** Restores settings from a backup manifest; missing values keep the current ones. */
+    fun importSettings(settings: JSONObject?) {
+        if (settings == null) return
+        val mode = runCatching { ThemeMode.valueOf(settings.optString("theme")) }.getOrDefault(theme.value)
+        val home = readDefaults(settings.optJSONObject("home"), homeDefaults.value)
+        val oven = readDefaults(settings.optJSONObject("oven"), ovenDefaults.value)
+        theme.value = mode
+        _homeDefaults.value = home
+        _ovenDefaults.value = oven
+        // The app restarts right after an import, so write synchronously.
+        prefs.edit(commit = true) {
+            putString("theme", mode.name)
+            putString("sortBy", home.sortBy.name)
+            putBoolean("ascending", home.ascending)
+            putBoolean("grid", home.grid)
+            putString("sortByOven", oven.sortBy.name)
+            putBoolean("ascendingOven", oven.ascending)
+            putBoolean("gridOven", oven.grid)
+        }
+    }
+
+    private fun readDefaults(json: JSONObject?, fallback: AppDefaults): AppDefaults {
+        if (json == null) return fallback
+        return AppDefaults(
+            sortBy = runCatching { SortBy.valueOf(json.optString("sortBy")) }.getOrDefault(fallback.sortBy),
+            ascending = json.optBoolean("ascending", fallback.ascending),
+            grid = json.optBoolean("grid", fallback.grid),
+        )
+    }
 }

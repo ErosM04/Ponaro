@@ -24,7 +24,12 @@ object Backup {
     private const val PHOTOS = "photos/"
     private const val MAX_UNPACKED = 1_000_000_000L
 
-    suspend fun export(context: Context, database: PonaroDatabase, uri: Uri): Result<Unit> =
+    suspend fun export(
+        context: Context,
+        database: PonaroDatabase,
+        uri: Uri,
+        settings: JSONObject,
+    ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 // Move pending WAL pages into the main file before copying it.
@@ -53,6 +58,7 @@ object Backup {
                                 .put("dbVersion", database.openHelper.readableDatabase.version)
                                 .put("createdAt", System.currentTimeMillis())
                                 .put("photos", names.size)
+                                .put("settings", settings)
                             zip.putNextEntry(ZipEntry(MANIFEST))
                             zip.write(manifest.toString().toByteArray())
                             zip.closeEntry()
@@ -64,7 +70,12 @@ object Backup {
             }
         }
 
-    suspend fun import(context: Context, database: PonaroDatabase, uri: Uri): Result<Unit> =
+    suspend fun import(
+        context: Context,
+        database: PonaroDatabase,
+        uri: Uri,
+        applySettings: (JSONObject?) -> Unit = {},
+    ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val staging = File(context.cacheDir, "ponaro-import")
@@ -75,14 +86,14 @@ object Backup {
                     context.contentResolver.openInputStream(uri)?.use { input ->
                         raw.outputStream().use { input.copyTo(it) }
                     } ?: error("Impossibile leggere il file scelto")
-                    val photos = extract(raw, staging)
+                    val content = extract(raw, staging)
                     val dbFile = File(staging, DB_ENTRY)
                     validate(database, dbFile)
 
                     // Photos first: if this fails, the current database is still untouched.
                     val photosDir = PhotoStore.directory(context).apply { mkdirs() }
                     val existing = photosDir.list()?.toSet().orEmpty()
-                    photos.forEach { name ->
+                    content.photos.forEach { name ->
                         File(staging, PHOTOS + name).copyTo(File(photosDir, name), overwrite = true)
                     }
 
@@ -90,8 +101,10 @@ object Backup {
                     val target = context.getDatabasePath(PonaroDatabase.NAME)
                     dbFile.copyTo(target, overwrite = true)
                     listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
-                    val imported = photos.toSet()
+                    val imported = content.photos.toSet()
                     runCatching { (existing - imported).forEach { File(photosDir, it).delete() } }
+                    // Old backups have no settings: keep the current ones.
+                    applySettings(content.settings)
                 } finally {
                     raw.delete()
                     staging.deleteRecursively()
@@ -100,7 +113,9 @@ object Backup {
             }
         }
 
-    private fun extract(zipFile: File, dir: File): Set<String> {
+    private data class Content(val photos: Set<String>, val settings: JSONObject?)
+
+    private fun extract(zipFile: File, dir: File): Content {
         val photos = linkedSetOf<String>()
         var manifest: JSONObject? = null
         var total = 0L
@@ -127,7 +142,7 @@ object Backup {
         }
         require(manifest?.optInt("format", 0) == FORMAT) { "Formato di backup non supportato" }
         require(File(dir, DB_ENTRY).isFile) { "Archivio senza database" }
-        return photos
+        return Content(photos, manifest?.optJSONObject("settings"))
     }
 
     private fun ZipInputStream.writeEntry(dest: File): Long {

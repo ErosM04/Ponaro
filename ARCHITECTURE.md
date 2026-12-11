@@ -19,7 +19,7 @@ Caratteristiche principali:
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
-- Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto e manifest.
+- Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto, preferenze (tema e ordinamenti) e manifest.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -184,7 +184,7 @@ Nel form gallina “Covata di origine” elenca tutte le covate, filtrate sulla 
 
 ### Forno
 
-Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse e nessuna modifica: al posto dell'ingranaggio c'è il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma; `resurrect` azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è lo stesso della Home più `DEPARTURE`; con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che le nasconde insieme alle loro covate.
+Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse e nessuna modifica: al posto dell'ingranaggio c'è il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma; `resurrect` azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è lo stesso della Home più `DEPARTURE`; con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
 
 ### Foto e ritaglio
 
@@ -192,7 +192,7 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 
 ### Dettaglio covata
 
-Nella schermata Covate la tile di ogni covata è espandibile: mostra le galline e i galli con `originClutchId` uguale alla covata, ordinati per nome, usando la stessa tile compatta della Home (o quella del Forno, con foto e colori dedicati, per le galline in forno) ma senza espansione, modifica, invio in forno o resurrezione. Con il toggle “nascondi galline in forno” attivo le galline in forno vengono escluse anche da questo elenco.
+Nella schermata Covate la tile di ogni covata è espandibile: mostra le galline e i galli con `originClutchId` uguale alla covata, ordinati per nome, usando la stessa tile compatta della Home (o quella del Forno, con foto e colori dedicati, per le galline in forno) ma senza espansione, modifica, invio in forno o resurrezione. Il toggle “nascondi galline in forno” nasconde solo i gruppi delle covatrici in forno: le galline in forno nate da una covata di una gallina non in forno restano sempre visibili.
 
 Dall’elenco espanso il pulsante “Modifica covata” riapre `ClutchDialog(existing = ...)`: si possono cambiare solo inizio/fine, uova e pulcini. La covatrice è mostrata in sola lettura (viene passata una lista con la sola gallina della covata) e il nome cambia da solo perché è derivato dalle date.
 
@@ -216,8 +216,8 @@ La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ord
 
 `data/Backup.kt` esporta e importa un archivio ZIP con database, foto e `manifest.json`.
 
-- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, createdAt, photos}`.
-- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio e si riavvia l'app con un intent di launcher + `exitProcess(0)`. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti.
+- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, createdAt, photos, settings}`. `settings` contiene `theme`, `home` e `oven`, ognuno con `sortBy`, `ascending` e `grid` (da `PonaroApp.exportSettings()`).
+- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali.
 - `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
 
 ### Cancellazioni e integrità
@@ -313,7 +313,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 - **Zona principale identificata per nome**: se l'utente la rinomina può poi cancellarla; il fallback usa la prima altra zona. Meglio un flag `isMain` esplicito.
 - **Cambio sesso non pulisce le covate**: una femmina con covate convertita in maschio le mantiene nel DB (nascoste), e la schermata Covate può ancora raggrupparle.
 - **Seed non idempotente per le zone**: le razze mancanti vengono reintegrate a ogni apertura, ma una `Zona principale` rinominata non viene ricreata (la zona viene inserita solo se la tabella è vuota).
-- **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha solo `format = 1`: nessuna cifratura né controllo di integrità dei singoli file.
+- **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 - **Razze predefinite bloccate**: non sono modificabili, quindi non si può cambiarne nome o caratteristiche né aggiungerne di nuove al catalogo predefinito. Per farlo servirebbe un campo `assetKey` separato dal nome.
 
 ### Funzionalità

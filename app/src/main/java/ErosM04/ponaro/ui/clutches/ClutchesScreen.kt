@@ -244,8 +244,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 clutch = clutch,
                                 henName = group.hen.name,
                                 oven = group.hen.inOven,
-                                chicks = state.chicksByClutch[clutch.id].orEmpty()
-                                    .filter { !hideOven || !it.inOven },
+                                chicks = state.chicksByClutch[clutch.id].orEmpty(),
                                 breeds = state.breeds,
                                 zones = state.zones,
                                 expanded = clutch.id in expandedClutches,

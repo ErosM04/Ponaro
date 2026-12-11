@@ -71,7 +71,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     ) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
-            val message = Backup.export(context, app.database, uri).fold(
+            val message = Backup.export(context, app.database, uri, app.exportSettings()).fold(
                 onSuccess = { "Backup esportato" },
                 onFailure = { "Esportazione non riuscita: ${it.message}" },
             )
@@ -212,7 +212,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             confirmLabel = "Importa",
             onConfirm = {
                 scope.launch {
-                    Backup.import(context, app.database, uri).onFailure {
+                    Backup.import(context, app.database, uri, app::importSettings).onFailure {
                         Toast.makeText(context, "Importazione non riuscita: ${it.message}", Toast.LENGTH_LONG).show()
                     }
                 }
