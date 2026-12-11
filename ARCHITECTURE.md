@@ -179,7 +179,7 @@ Prima di pubblicare l'app andranno reintrodotti `exportSchema = true` e migrazio
 
 ### Covata di origine
 
-Nel form gallina “Covata di origine” elenca tutte le covate, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice.
+Nel form gallina “Covata di origine” elenca tutte le covate, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Finché la covatrice non è scelta, ogni voce mostra la foto principale della gallina che ha fatto la covata; poi le immagini spariscono. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice.
 
 ### Forno
 

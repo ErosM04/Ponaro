@@ -390,6 +390,13 @@ fun EditChickenScreen(
                         viewModel.setOriginClutch(if (index == 0) null else clutchOptions[index - 1].id)
                     },
                     enabled = clutchOptions.isNotEmpty(),
+                    optionLeading = if (state.broodyHenId == null) {
+                        { index ->
+                            clutchOptions.getOrNull(index - 1)?.let { clutch ->
+                                nameById[clutch.henId]?.let { ChickenAvatarSmall(it) }
+                            }
+                        }
+                    } else null,
                 )
                 val ancestryEditable = breed == null || breed.isHybrid
                 val ancestry1Selected = if (breed != null && !breed.isHybrid) {
