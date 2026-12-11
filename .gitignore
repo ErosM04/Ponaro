@@ -42,3 +42,7 @@ replay_pid*
 .externalNativeBuild
 .cxx
 local.properties
+
+# Key store file
+*.jks
+keystore
