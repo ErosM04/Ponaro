@@ -1,6 +1,7 @@
 package ErosM04.ponaro
 
 import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.ui.edit.withItemMoved
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.generateChickenName
@@ -44,5 +45,14 @@ class PonaroLogicTest {
         assertEquals("2A 4M", shortAgeLabel(birth, LocalDate.of(2026, 5, 10)))
         assertEquals("2A 5M", shortAgeLabel(birth, LocalDate.of(2026, 5, 20)))
         assertEquals("?", shortAgeLabel(null))
+    }
+
+    @Test
+    fun movingAnItemReordersTheListAndIgnoresInvalidIndexes() {
+        val photos = listOf("a", "b", "c")
+        assertEquals(listOf("b", "a", "c"), photos.withItemMoved(0, 1))
+        assertEquals(listOf("a", "c", "b"), photos.withItemMoved(2, 1))
+        assertEquals(photos, photos.withItemMoved(0, -1))
+        assertEquals(photos, photos.withItemMoved(2, 3))
     }
 }

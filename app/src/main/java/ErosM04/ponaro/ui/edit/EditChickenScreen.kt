@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -53,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -173,7 +175,7 @@ fun EditChickenScreen(
             // Photos
             FormSection("Foto (max 3)") {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    state.photos.forEach { path ->
+                    state.photos.forEachIndexed { index, path ->
                         Box {
                             AsyncImage(
                                 model = PhotoStore.file(context, path),
@@ -191,6 +193,22 @@ fun EditChickenScreen(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
+                            }
+                            if (index > 0) {
+                                PhotoMoveButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    description = "Sposta a sinistra",
+                                    modifier = Modifier.align(Alignment.BottomStart),
+                                    onClick = { viewModel.movePhoto(index, -1) },
+                                )
+                            }
+                            if (index < state.photos.lastIndex) {
+                                PhotoMoveButton(
+                                    icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    description = "Sposta a destra",
+                                    modifier = Modifier.align(Alignment.BottomEnd),
+                                    onClick = { viewModel.movePhoto(index, 1) },
+                                )
                             }
                         }
                     }
@@ -536,6 +554,25 @@ fun EditChickenScreen(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun PhotoMoveButton(
+    icon: ImageVector,
+    description: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .padding(4.dp)
+            .size(22.dp)
+            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = description, modifier = Modifier.size(15.dp))
     }
 }
 

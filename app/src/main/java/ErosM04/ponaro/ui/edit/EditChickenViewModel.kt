@@ -215,6 +215,12 @@ class EditChickenViewModel(
         if (path !in originalPhotos) PhotoStore.delete(getApplication(), path)
     }
 
+    fun movePhoto(index: Int, offset: Int) {
+        _state.update { s ->
+            s.copy(photos = s.photos.withItemMoved(index, index + offset))
+        }
+    }
+
     fun addClutch(start: Long, end: Long?, eggs: Int?, chicks: Int?) {
         val id = _state.value.id
         if (id == 0L) return
@@ -289,3 +295,8 @@ class EditChickenViewModel(
         }
     }
 }
+
+/** Returns a copy with the item at [from] moved to [to]; unchanged if either index is invalid. */
+internal fun <T> List<T>.withItemMoved(from: Int, to: Int): List<T> =
+    if (from !in indices || to !in indices) this
+    else toMutableList().apply { add(to, removeAt(from)) }
