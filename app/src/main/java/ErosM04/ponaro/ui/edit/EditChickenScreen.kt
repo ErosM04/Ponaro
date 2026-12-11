@@ -212,13 +212,6 @@ fun EditChickenScreen(
                             }
                         }
                     }
-                    if (state.photos.size >= 3) {
-                        Text(
-                            "Hai raggiunto il massimo di 3 foto.",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                 }
                 if (state.photos.size < 3) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
