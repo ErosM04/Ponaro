@@ -26,7 +26,12 @@ class PonaroRepository(private val db: PonaroDatabase) {
         if (value.zoneId == null) {
             value = value.copy(zoneId = dao.mainZoneId() ?: dao.firstZoneId())
         }
-        return dao.upsertChicken(value)
+        return if (value.id == 0L) {
+            dao.insertChicken(value)
+        } else {
+            dao.updateChicken(value)
+            value.id
+        }
     }
 
     /**
@@ -35,12 +40,12 @@ class PonaroRepository(private val db: PonaroDatabase) {
      */
     suspend fun sendToOven(chicken: Chicken, day: Long): List<String> {
         val extra = chicken.photos.drop(1)
-        dao.upsertChicken(chicken.copy(inOven = true, deathDate = day, photos = chicken.photos.take(1)))
+        dao.updateChicken(chicken.copy(inOven = true, deathDate = day, photos = chicken.photos.take(1)))
         return extra
     }
 
     suspend fun resurrect(chicken: Chicken) =
-        dao.upsertChicken(chicken.copy(inOven = false, deathDate = null))
+        dao.updateChicken(chicken.copy(inOven = false, deathDate = null))
 
     /** Returns the photo file names of the deleted chicken so the caller can clean up files. */
     suspend fun deleteChicken(id: Long): List<String> = db.withTransaction {
@@ -58,7 +63,10 @@ class PonaroRepository(private val db: PonaroDatabase) {
         } else {
             clutch
         }
-        return dao.upsertClutch(fixed)
+        return if (fixed.id == 0L) dao.insertClutch(fixed) else {
+            dao.updateClutch(fixed)
+            fixed.id
+        }
     }
 
     suspend fun deleteClutch(clutch: Clutch) = db.withTransaction {
@@ -66,11 +74,16 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.deleteClutch(clutch)
     }
 
-    suspend fun saveBreed(breed: Breed): Long =
-        dao.upsertBreed(if (breed.isHybrid) breed.copy(
+    suspend fun saveBreed(breed: Breed): Long {
+        val value = if (breed.isHybrid) breed.copy(
             ovaiola = null, carne = null, ornamentale = null, nana = null, gigante = null,
             particolarita = null,
-        ) else breed)
+        ) else breed
+        return if (value.id == 0L) dao.insertBreed(value) else {
+            dao.updateBreed(value)
+            value.id
+        }
+    }
 
     suspend fun deleteBreed(breed: Breed) = db.withTransaction {
         dao.clearBreed(breed.id)
@@ -79,7 +92,11 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.deleteBreed(breed)
     }
 
-    suspend fun saveZone(zone: Zone): Long = dao.upsertZone(zone)
+    suspend fun saveZone(zone: Zone): Long =
+        if (zone.id == 0L) dao.insertZone(zone) else {
+            dao.updateZone(zone)
+            zone.id
+        }
 
     /** The main zone can't be deleted. Chickens of a removed zone move to the main zone. */
     suspend fun deleteZone(zone: Zone): Boolean {

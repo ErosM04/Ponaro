@@ -1,6 +1,8 @@
 package ErosM04.ponaro.data
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import androidx.room.ColumnInfo
@@ -14,7 +16,24 @@ data class Zone(
     val colorIndex: Int = 0,
 )
 
-@Entity(tableName = "breeds")
+@Entity(
+    tableName = "breeds",
+    foreignKeys = [
+        ForeignKey(
+            entity = Breed::class,
+            parentColumns = ["id"],
+            childColumns = ["ancestry1Id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Breed::class,
+            parentColumns = ["id"],
+            childColumns = ["ancestry2Id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [Index("ancestry1Id"), Index("ancestry2Id")],
+)
 data class Breed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -37,7 +56,55 @@ data class Breed(
     val isDefault: Boolean = false,
 )
 
-@Entity(tableName = "chickens")
+@Entity(
+    tableName = "chickens",
+    foreignKeys = [
+        ForeignKey(
+            entity = Breed::class,
+            parentColumns = ["id"],
+            childColumns = ["breedId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Zone::class,
+            parentColumns = ["id"],
+            childColumns = ["zoneId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Clutch::class,
+            parentColumns = ["id"],
+            childColumns = ["originClutchId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Chicken::class,
+            parentColumns = ["id"],
+            childColumns = ["broodyHenId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Breed::class,
+            parentColumns = ["id"],
+            childColumns = ["ancestry1Id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+        ForeignKey(
+            entity = Breed::class,
+            parentColumns = ["id"],
+            childColumns = ["ancestry2Id"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [
+        Index("breedId"),
+        Index("zoneId"),
+        Index("originClutchId"),
+        Index("broodyHenId"),
+        Index("ancestry1Id"),
+        Index("ancestry2Id"),
+    ],
+)
 data class Chicken(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -69,7 +136,18 @@ data class Chicken(
     val deathDate: Long? = null,
 )
 
-@Entity(tableName = "clutches")
+@Entity(
+    tableName = "clutches",
+    foreignKeys = [
+        ForeignKey(
+            entity = Chicken::class,
+            parentColumns = ["id"],
+            childColumns = ["henId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("henId")],
+)
 data class Clutch(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val henId: Long,

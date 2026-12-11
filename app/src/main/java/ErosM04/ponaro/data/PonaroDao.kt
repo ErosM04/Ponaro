@@ -3,8 +3,8 @@ package ErosM04.ponaro.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -46,26 +46,38 @@ interface PonaroDao {
     @Query("SELECT id FROM zones WHERE id != :exclude ORDER BY id LIMIT 1")
     suspend fun firstOtherZone(exclude: Long): Long?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertChicken(chicken: Chicken): Long
+    @Insert
+    suspend fun insertChicken(chicken: Chicken): Long
+
+    @Update
+    suspend fun updateChicken(chicken: Chicken)
 
     @Query("DELETE FROM chickens WHERE id = :id")
     suspend fun deleteChicken(id: Long)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertBreed(breed: Breed): Long
+    @Insert
+    suspend fun insertBreed(breed: Breed): Long
+
+    @Update
+    suspend fun updateBreed(breed: Breed)
 
     @Delete
     suspend fun deleteBreed(breed: Breed)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertZone(zone: Zone): Long
+    @Insert
+    suspend fun insertZone(zone: Zone): Long
+
+    @Update
+    suspend fun updateZone(zone: Zone)
 
     @Delete
     suspend fun deleteZone(zone: Zone)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertClutch(clutch: Clutch): Long
+    @Insert
+    suspend fun insertClutch(clutch: Clutch): Long
+
+    @Update
+    suspend fun updateClutch(clutch: Clutch)
 
     @Delete
     suspend fun deleteClutch(clutch: Clutch)
