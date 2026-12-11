@@ -16,7 +16,10 @@ data class ZonesState(
 
 class ZonesViewModel(private val repository: PonaroRepository) : ViewModel() {
     val state = combine(repository.zones(), repository.chickens()) { zones, chickens ->
-        ZonesState(zones, chickens.groupingBy { it.zoneId }.eachCount().mapKeys { it.key ?: -1L })
+        ZonesState(
+            zones,
+            chickens.filter { !it.inOven }.groupingBy { it.zoneId }.eachCount().mapKeys { it.key ?: -1L },
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ZonesState())
 
     fun save(zone: Zone, onDone: () -> Unit) {
