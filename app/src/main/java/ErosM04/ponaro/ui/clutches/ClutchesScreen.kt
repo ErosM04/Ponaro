@@ -108,7 +108,14 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    Text("Covate", style = MaterialTheme.typography.headlineMedium)
+                    Column {
+                        Text("Covate", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "Totale: $totalClutches",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 },
                 actions = {
                     if (hasOven) {
@@ -169,14 +176,6 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                item(key = "total") {
-                    Text(
-                        "Totale: $totalClutches",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 2.dp),
-                    )
-                }
                 groups.forEach { group ->
                     item(key = "hen_${group.hen.id}") {
                         val inOven = group.hen.inOven
