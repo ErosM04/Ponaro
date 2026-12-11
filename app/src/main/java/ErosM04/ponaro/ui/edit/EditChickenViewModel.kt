@@ -198,7 +198,13 @@ class EditChickenViewModel(
         s.copy(broodyHenId = id, originClutchId = if (stillValid) s.originClutchId else null)
     }
 
-    fun setOriginClutch(id: Long?) = _state.update { it.copy(originClutchId = id) }
+    fun setOriginClutch(id: Long?) = _state.update { s ->
+        s.copy(
+            originClutchId = id,
+            broodyHenId = if (id == null) s.broodyHenId
+            else s.allClutches.find { it.id == id }?.henId ?: s.broodyHenId,
+        )
+    }
 
     fun addPhoto(bitmap: Bitmap) {
         // shortcut: photos added to a new chicken stay on disk if the form is abandoned.

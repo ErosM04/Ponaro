@@ -357,10 +357,10 @@ fun EditChickenScreen(
             // Lineage
             FormSection("Ascendenza", spacing = 16.dp) {
                 val hens = state.chickens.filter { it.id != state.id && it.sex == Sex.FEMALE && !it.inOven }
-                val henIndex = hens.indexOfFirst { it.id == state.broodyHenId }
+                val selectedHen = state.chickens.find { it.id == state.broodyHenId }
                 PickerField(
                     label = "Gallina covatrice",
-                    selected = hens.getOrNull(henIndex)?.name ?: "Nessuna",
+                    selected = selectedHen?.name ?: "Nessuna",
                     options = listOf("Nessuna") + hens.map { it.name },
                     onSelect = { index ->
                         viewModel.setBroodyHen(if (index == 0) null else hens[index - 1].id)
@@ -368,8 +368,8 @@ fun EditChickenScreen(
                     optionLeading = { index ->
                         hens.getOrNull(index - 1)?.let { ChickenAvatarSmall(it) }
                     },
-                    selectedLeading = hens.getOrNull(henIndex)?.let { selectedHen ->
-                        { ChickenAvatarSmall(selectedHen) }
+                    selectedLeading = selectedHen?.let { selected ->
+                        { ChickenAvatarSmall(selected) }
                     },
                 )
                 val clutchOptions = state.allClutches.filter {
