@@ -1,5 +1,7 @@
 package ErosM04.ponaro.ui.clutches
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,10 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -26,6 +30,7 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,13 +59,19 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
+import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.SettingsIconButton
+import ErosM04.ponaro.ui.components.SexBadge
+import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -81,6 +92,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var showAdd by remember { mutableStateOf(false) }
     var toDelete by remember { mutableStateOf<Clutch?>(null) }
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }
+    var expandedClutches by remember { mutableStateOf(setOf<Long>()) }
     var hideOven by remember { mutableStateOf(false) }
     val hasOven = state.groups.any { it.hen.inOven }
     val groups = if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups
@@ -229,6 +241,18 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 clutch = clutch,
                                 henName = group.hen.name,
                                 oven = group.hen.inOven,
+                                chicks = state.chicksByClutch[clutch.id].orEmpty()
+                                    .filter { !hideOven || !it.inOven },
+                                breeds = state.breeds,
+                                zones = state.zones,
+                                expanded = clutch.id in expandedClutches,
+                                onToggle = {
+                                    expandedClutches = if (clutch.id in expandedClutches) {
+                                        expandedClutches - clutch.id
+                                    } else {
+                                        expandedClutches + clutch.id
+                                    }
+                                },
                                 onCalendar = {
                                     addClutchToCalendar(
                                         context,
@@ -271,6 +295,11 @@ private fun ClutchCard(
     clutch: Clutch,
     henName: String,
     oven: Boolean,
+    chicks: List<Chicken>,
+    breeds: Map<Long, Breed>,
+    zones: Map<Long, Zone>,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     onCalendar: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -279,75 +308,165 @@ private fun ClutchCard(
         shape = PonaroShape,
         color = if (oven) ovenTileColor() else MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        onClick = onToggle,
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) { Text("🥚", fontSize = 22.sp) }
+
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        clutchName(henName, clutch.startDay, end),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        "${formatDate(clutch.startDay)} → ${formatDate(end)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "Uova: ${clutch.eggs?.toString() ?: "?"}",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                        Text(
+                            "Pulcini: ${clutch.chicks?.toString() ?: "?"}",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+
+                IconButton(onClick = onCalendar) {
+                    Icon(
+                        Icons.Rounded.CalendarMonth,
+                        contentDescription = "Aggiungi al calendario",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Rounded.Delete,
+                        contentDescription = "Elimina covata",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Icon(
+                    if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Nascondi galline" else "Mostra galline",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    if (chicks.isEmpty()) {
+                        Text(
+                            "Nessuna gallina associata a questa covata.",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        chicks.forEach { chick ->
+                            ChickTile(
+                                chicken = chick,
+                                breed = breeds[chick.breedId],
+                                zone = zones[chick.zoneId],
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Read-only copy of the compact Home/Forno tile shown inside an expanded clutch. */
+@Composable
+private fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
+    val oven = chicken.inOven
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = if (oven) ovenTileColor() else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(14.dp),
+            modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) { Text("🥚", fontSize = 22.sp) }
-
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            HenPhoto(chicken, Modifier.size(68.dp), oven = oven, large = true)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
-                    clutchName(henName, clutch.startDay, end),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
+                    chicken.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    "${formatDate(clutch.startDay)} → ${formatDate(end)}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        "Uova: ${clutch.eggs?.toString() ?: "?"}",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                    Text(
-                        "Pulcini: ${clutch.chicks?.toString() ?: "?"}",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    SexBadge(chicken.sex)
+                    EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                    AgeBadge(chicken.birthDate)
                 }
-            }
-
-            IconButton(onClick = onCalendar) {
-                Icon(
-                    Icons.Rounded.CalendarMonth,
-                    contentDescription = "Aggiungi al calendario",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Rounded.Delete,
-                    contentDescription = "Elimina covata",
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(20.dp),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        breed?.name ?: "Razza ?",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ZoneBadge(zone)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HenPhoto(hen: Chicken, modifier: Modifier) {
+private fun HenPhoto(
+    hen: Chicken,
+    modifier: Modifier,
+    oven: Boolean = hen.inOven,
+    large: Boolean = false,
+) {
     val context = LocalContext.current
+    val shape = if (large) PonaroShape else RoundedCornerShape(12.dp)
+    val background = if (oven) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+    else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)),
+            .clip(shape)
+            .background(background),
         contentAlignment = Alignment.Center,
     ) {
-        Text("🐔", fontSize = 20.sp)
+        Text(if (oven) "🍗" else "🐔", fontSize = if (large) 30.sp else 20.sp)
         hen.photos.firstOrNull()?.let { path ->
             AsyncImage(
                 model = PhotoStore.file(context, path),

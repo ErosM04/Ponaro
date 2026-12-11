@@ -189,6 +189,10 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 
 `PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file e `PhotoStore.delete(context, name)` lo elimina: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate. Nel form gallina le foto si riordinano con le frecce sui thumbnail: la prima è la principale mostrata in Home.
 
+### Dettaglio covata
+
+Nella schermata Covate la tile di ogni covata è espandibile: mostra le galline e i galli con `originClutchId` uguale alla covata, ordinati per nome, usando la stessa tile compatta della Home (o quella del Forno, con foto e colori dedicati, per le galline in forno) ma senza espansione, modifica, invio in forno o resurrezione. Con il toggle “nascondi galline in forno” attivo le galline in forno vengono escluse anche da questo elenco.
+
 ### Razze predefinite e asset
 
 Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura. Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
