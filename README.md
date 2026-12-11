@@ -13,6 +13,8 @@ App Android in Kotlin + Jetpack Compose, architettura MVVM con Room.
 ## Index
 1. [Funzionalità](#funzionalità)
 2. [Installare l'app](#installare-lapp)
+3. [Problemi e feature aggiuntive](#problemi-e-feature-aggiuntive)
+4. [Build](#build)
 
 
 ## Funzionalità
@@ -41,6 +43,10 @@ Per scaricare l'app aprire l'ultimo **release** e scaricare `Ponaro.apk`. Il rel
 Oppure nei file del proggetto andare nella cartella `apk_release` e scaricare il file `Ponaro.apk`.
 
 Una volta scaricato cliccare sul file per installarlo. Android potrebbe informare che l'app non è sicura perché scaricata non dal Play Store, selezionare "Installa comunque".
+
+
+## Problemi e feature aggiuntive
+Se riscontrate problemi con l'app o volete richiedere feature aggiuntive aprite un **Issue** su GitHub.
 
 
 ## Build
