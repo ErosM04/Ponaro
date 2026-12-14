@@ -3,12 +3,16 @@ package ErosM04.ponaro
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.ui.edit.withItemMoved
+import ErosM04.ponaro.update.isNewerVersion
+import ErosM04.ponaro.update.parseReleaseNotes
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.generateChickenName
 import ErosM04.ponaro.util.shortAgeLabel
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PonaroLogicTest {
@@ -63,5 +67,48 @@ class PonaroLogicTest {
         assertEquals(listOf("a", "c", "b"), photos.withItemMoved(2, 1))
         assertEquals(photos, photos.withItemMoved(0, -1))
         assertEquals(photos, photos.withItemMoved(2, 3))
+    }
+
+    @Test
+    fun newerVersionsCompareNumericallyAndIgnoreTheTagPrefix() {
+        assertTrue(isNewerVersion("v0.2.0", "0.1.0"))
+        assertTrue(isNewerVersion("0.10.0", "0.9.9"))
+        assertFalse(isNewerVersion("v0.1.0", "0.1.0"))
+        assertFalse(isNewerVersion("1.0.0-beta", "1.0.0"))
+    }
+
+    @Test
+    fun releaseNotesSplitHeadingsBulletsAndKeepOnlyFilledSections() {
+        val body = """
+            ## Cards Against Humanity - v1.0.0
+
+            ### Funzionalità
+            - Riscritto il codice da capo
+            - Gestione **interna** dell'apk
+
+            ### Modifiche
+            - Ridisegnati tutti gli elementi grafici e i banner
+
+            ### Bug fixes
+            - Risolto errore nel [calcolo](https://example.com) del punteggio
+        """.trimIndent()
+        val sections = parseReleaseNotes(body)
+        assertEquals(listOf("Funzionalità", "Modifiche", "Bug fixes"), sections.map { it.title })
+        assertEquals("Riscritto il codice da capo", sections[0].items[0])
+        assertEquals("Gestione interna dell'apk", sections[0].items[1])
+        assertEquals("Risolto errore nel calcolo del punteggio", sections[2].items[0])
+    }
+
+    @Test
+    fun releaseNotesDropTheTitleWhenRealSectionsUseLevelThree() {
+        val body = """
+            ## Ponaro - v0.1.0
+            Android app per tenere traccia delle galline.
+
+            ### Funzionalità
+            - Gestione di galline e galli
+        """.trimIndent()
+        val sections = parseReleaseNotes(body)
+        assertEquals(listOf("Funzionalità"), sections.map { it.title })
     }
 }

@@ -34,6 +34,7 @@ Caratteristiche principali:
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto, preferenze (tema e ordinamenti) e manifest.
 - Prestazioni: l'opzione "Velocizza app" (spenta di default, salvata nel DB) crea copie ridotte delle foto per le liste, con dimensione legata alla larghezza dello schermo; le versioni intere restano per viewer a schermo intero e cropper.
+- Aggiornamenti in-app: all'avvio l'app interroga l'ultima release GitHub e, se più recente, mostra le novità e scarica/installa l'APK senza uscire dall'app.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -44,7 +45,7 @@ Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, St
 
 ```
 app/src/main/
-├── AndroidManifest.xml              Activity principale, Application, FileProvider per la fotocamera
+├── AndroidManifest.xml              Activity principale, Application, FileProvider per fotocamera e aggiornamenti
 ├── java/ErosM04/ponaro/
 │   ├── MainActivity.kt              Entry point Compose, edge-to-edge, tema scelto dall'utente
 │   ├── PonaroApp.kt                 Application: database, repository e preferenza del tema
@@ -69,7 +70,11 @@ app/src/main/
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
 │   │   ├── oven/                    FornoScreen + OvenViewModel (galline mangiate/vendute)
+│   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
 │   │   └── settings/                SettingsScreen (tema, ordinamento default, prestazioni, esporta/importa backup)
+│   ├── update/
+│   │   ├── ReleaseNotes.kt          Parsing del body markdown delle release e confronto versioni
+│   │   └── UpdateViewModel.kt       Controllo aggiornamenti, download APK in cache e installazione
 │   └── util/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
 │       ├── Names.kt                 Generazione nomi automatici
@@ -78,9 +83,9 @@ app/src/main/
 ├── res/
 │   ├── drawable/ e drawable-nodpi/ Icona adattiva: sfondo azzurro (2/3) e verde (1/3) + pollaio foreground/monochrome
 │   ├── values/ e values-night/      Tema XML di base (solo window/status bar)
-│   └── xml/file_paths.xml           Path cache per le foto della fotocamera
+│   └── xml/file_paths.xml           Path cache per foto della fotocamera e APK di aggiornamento
 └── test/java/ErosM04/ponaro/
-    └── PonaroLogicTest.kt           Test JVM su nomi automatici, nome covata, durata ed età compatta
+    └── PonaroLogicTest.kt           Test JVM su nomi, covate, durata, età, thumbnail, versioni e note di rilascio
 ```
 
 File di configurazione:
@@ -288,11 +293,21 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 `addClutchToCalendar` apre il calendario con `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, evento all-day dal giorno di inizio alla fine inclusa. Non serve il permesso calendario perché l'inserimento è delegato all'app calendario. Errori/assenza di app vengono ignorati con `runCatching`.
 
+### Aggiornamenti in-app
+
+`update/UpdateViewModel` (creato in `MainActivity`) e `update/ReleaseNotes.kt` gestiscono il self-update; la UI dei dialoghi è `ui/update/UpdateDialogs.kt`.
+
+- **Controllo**: all'avvio `GET https://api.github.com/repos/ErosM04/Ponaro/releases/latest` con `User-Agent` (obbligatorio per GitHub) e `HttpURLConnection`, senza librerie HTTP. Il tag viene confrontato numericamente con `versionName` letto da `PackageManager` (`isNewerVersion`), quindi `0.10.0` risulta maggiore di `0.9.9` e il prefisso `v` è ignorato. Offline, errori HTTP o tag non più recente non mostrano nulla. `/releases/latest` esclude già draft e prerelease; il codice controlla comunque `draft`/`prerelease`.
+- **Note**: `parseReleaseNotes` legge il `body` markdown della release: i titoli (`#`, `##`, `###` o una riga di solo grassetto) aprono una sezione, le altre righe non vuote sono voci; le sezioni senza voci vengono scartate (così sparisce il titolo `## App - v1.0.0` in testa). I bullet e la formattazione inline (grassetto, backtick, link markdown) vengono normalizzati in testo semplice. Il dialog le mostra in un'area scorrevole, quindi il formato è libero: basta usare titoli e elenchi nel body della release.
+- **Download**: al tocco di "Aggiorna" il file viene scaricato in `cacheDir/update/Ponaro.apk` con progresso determinato da `Content-Length` e dialog non dismissabile. La cartella viene svuotata all'avvio del ViewModel e prima di ogni tentativo; un download fallito cancella il parziale e mostra un dialog di errore con "Riprova". Il download riprende solo dopo che il permesso è concesso.
+- **Permesso e installazione**: `REQUEST_INSTALL_PACKAGES` è dichiarato nel manifest, ma il consenso si chiede solo dopo "Aggiorna": se `canRequestPackageInstalls()` è falso si apre `ACTION_MANAGE_UNKNOWN_APP_SOURCES` per il package e, al ritorno in `onResume`, il download parte da solo se il permesso è stato concesso. A download finito l'APK viene esposto con il `FileProvider` esistente (`cache-path` `update/` in `file_paths.xml`) e aperto con `ACTION_VIEW` + `application/vnd.android.package-archive`, lasciando l'installazione ad Android.
+- **Firma**: l'APK della release deve essere firmato con la stessa chiave dell'app installata e avere un `versionCode` maggiore, altrimenti Android rifiuta la sostituzione. I file in cache non vengono inclusi nel backup.
+
 ---
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto e calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`).
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -329,6 +344,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 ```
 
 APK di debug: `app/build/outputs/apk/release/app-release.apk`.
+
+Perché l'aggiornamento in-app funzioni, ad ogni release vanno aumentati **sia** `versionName` sia `versionCode` in `app/build.gradle.kts`, l'APK va allegato alla release con nome `Ponaro.apk` (l'URL `releases/latest/download/Ponaro.apk` è fisso nel codice) e il testo delle novità va scritto nel body della release con titoli e elenchi, come descritto in §5.
 
 ---
 

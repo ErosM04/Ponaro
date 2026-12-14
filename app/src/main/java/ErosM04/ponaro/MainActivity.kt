@@ -6,8 +6,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ErosM04.ponaro.ui.PonaroRoot
 import ErosM04.ponaro.ui.theme.PonaroTheme
+import ErosM04.ponaro.ui.update.UpdateDialogs
+import ErosM04.ponaro.update.UpdateViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,6 +21,7 @@ class MainActivity : ComponentActivity() {
             val themeMode by app.theme.collectAsState()
             PonaroTheme(themeMode) {
                 PonaroRoot()
+                UpdateDialogs(viewModel<UpdateViewModel>())
             }
         }
     }
