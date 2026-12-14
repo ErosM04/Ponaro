@@ -166,13 +166,13 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             item {
                 Surface(
                     shape = PonaroShape,
-                    color = Color(0xFFFFF1E2),
+                    color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
                         "Le galline di una zona eliminata vengono spostate nella Zona principale.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Black,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                     )
                 }
