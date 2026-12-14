@@ -145,13 +145,13 @@ class EditChickenViewModel(
     fun setName(value: String) = _state.update { it.copy(name = value) }
 
     fun setSex(value: Sex?) = _state.update {
-        it.copy(sex = value, laysEggs = if (value == Sex.MALE) false else it.laysEggs)
+        it.copy(sex = value, laysEggs = if (value == Sex.FEMALE) it.laysEggs else false)
     }
 
     fun setBirthDate(value: Long?) = _state.update { it.copy(birthDate = value) }
 
     fun setLaysEggs(value: Boolean) = _state.update {
-        if (it.sex == Sex.MALE) it else it.copy(laysEggs = value)
+        if (it.sex != Sex.FEMALE) it else it.copy(laysEggs = value)
     }
 
     fun setZone(id: Long?) = _state.update { it.copy(zoneId = id) }
@@ -257,7 +257,7 @@ class EditChickenViewModel(
                         sex = s.sex,
                         birthDate = s.birthDate,
                         addedAt = s.addedAt,
-                        laysEggs = if (s.sex == Sex.MALE) false else s.laysEggs,
+                        laysEggs = if (s.sex == Sex.FEMALE) s.laysEggs else false,
                         breedId = s.breedId,
                         zoneId = s.zoneId,
                         photos = s.photos,

@@ -20,7 +20,7 @@ Caratteristiche principali:
 
 - Galline con 0-3 foto (galleria o fotocamera), ritagliabili, compresse e salvate nella memoria interna dell'app.
 - Nome automatico `Gallina_X` / `Gallo_X` / `Gallx_X` quando non specificato.
-- Sesso maschio / femmina / sconosciuto, con uova e numero covate non modificabili per i maschi.
+- Sesso maschio / femmina / sconosciuto; l'uovo e il loro numero di covate sono mostrati e impostabili solo per le femmine.
 - Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
@@ -162,7 +162,7 @@ Le `SET NULL` fanno da rete di sicurezza: il repository continua a ripulire o ri
 | `name` | sempre valorizzato: se vuoto viene generato al salvataggio |
 | `sex` | `MALE`, `FEMALE` o `null` = sconosciuto |
 | `birthDate`, `addedAt` | epoch day / epoch millis; nascita opzionale |
-| `laysEggs` | forzato `false` per i maschi |
+| `laysEggs` | forzato `false` per maschi e sessi sconosciuti; il badge uovo compare solo per le femmine |
 | `breedId`, `zoneId` | opzionali; zona default "Zona principale" |
 | `photos` | lista di nomi file separati da newline, convertita da `Converters`; i file stanno in `filesDir/photos` |
 | `ovaiola`, `carne`, `ornamentale`, `nana`, `gigante`, `particolarita` | copiati dalla razza al momento della selezione, poi indipendenti |
@@ -256,8 +256,8 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ### Vincoli di sesso
 
-- `saveChicken` forza `laysEggs = false` per i maschi.
-- La UI disabilita lo switch uova per i maschi.
+- `saveChicken` forza `laysEggs = false` per maschi e sessi sconosciuti.
+- La UI mostra lo switch uova e il badge uovo solo per le femmine; le altre selezioni lo azzerano.
 - Le covate si possono aggiungere solo a galline femmine salvate (dalla schermata Covate o dal form gallina).
 
 ### Calendario

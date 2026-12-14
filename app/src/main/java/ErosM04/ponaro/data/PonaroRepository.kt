@@ -29,7 +29,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         if (value.name.isBlank()) {
             value = value.copy(name = generateChickenName(value.sex, dao.allNames()))
         }
-        if (value.sex == Sex.MALE) {
+        if (value.sex != Sex.FEMALE) {
             value = value.copy(laysEggs = false)
         }
         if (value.zoneId == null) {

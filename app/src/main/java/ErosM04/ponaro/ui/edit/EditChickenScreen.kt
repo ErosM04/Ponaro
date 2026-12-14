@@ -270,9 +270,9 @@ fun EditChickenScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Fa uova", style = MaterialTheme.typography.bodyLarge)
-                        if (state.sex == Sex.MALE) {
+                        if (state.sex != Sex.FEMALE) {
                             Text(
-                                "Sempre disattivato per i maschi.",
+                                "Disponibile solo per le femmine.",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -281,7 +281,7 @@ fun EditChickenScreen(
                     Switch(
                         checked = state.laysEggs,
                         onCheckedChange = viewModel::setLaysEggs,
-                        enabled = state.sex != Sex.MALE,
+                        enabled = state.sex == Sex.FEMALE,
                     )
                 }
                 val zoneIndex = state.zones.indexOfFirst { it.id == state.zoneId }

@@ -406,7 +406,9 @@ private fun ChickenListCard(
                         horizontalArrangement = Arrangement.spacedBy(7.dp),
                     ) {
                         SexBadge(chicken.sex)
-                        EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                        if (chicken.sex == Sex.FEMALE) {
+                            EggBadge(chicken.laysEggs)
+                        }
                         AgeBadge(chicken.birthDate)
                     }
                     Row(
@@ -529,7 +531,9 @@ private fun ChickenGridCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     SexBadge(chicken.sex)
-                    EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                    if (chicken.sex == Sex.FEMALE) {
+                        EggBadge(chicken.laysEggs)
+                    }
                     AgeBadge(chicken.birthDate)
                 }
                 Text(

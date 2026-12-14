@@ -143,11 +143,11 @@ fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier, known: Boolean = true) {
-    val color = when {
-        !known -> MaterialTheme.colorScheme.onSurfaceVariant
-        laysEggs -> MaterialTheme.colorScheme.primary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier) {
+    val color = if (laysEggs) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
     }
     Surface(
         modifier = modifier.size(28.dp),
@@ -155,16 +155,7 @@ fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier, known: Boolean = 
         color = color.copy(alpha = 0.14f),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            if (known) {
-                Icon(Icons.Rounded.Egg, contentDescription = if (laysEggs) "Fa uova" else "Non fa uova", tint = color, modifier = Modifier.size(17.dp))
-            } else {
-                Text(
-                    "?",
-                    color = color,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                )
-            }
+            Icon(Icons.Rounded.Egg, contentDescription = if (laysEggs) "Fa uova" else "Non fa uova", tint = color, modifier = Modifier.size(17.dp))
         }
     }
 }

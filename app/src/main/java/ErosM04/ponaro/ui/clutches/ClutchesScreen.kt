@@ -66,6 +66,7 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -451,7 +452,9 @@ private fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     SexBadge(chicken.sex)
-                    EggBadge(chicken.laysEggs, known = chicken.sex != null)
+                    if (chicken.sex == Sex.FEMALE) {
+                        EggBadge(chicken.laysEggs)
+                    }
                     AgeBadge(chicken.birthDate)
                 }
                 Row(
