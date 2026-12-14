@@ -226,7 +226,7 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 `PhotoStore` salva le versioni ridotte in `filesDir/thumbnails/<stesso nome>`. Il lato massimo è `max(600, larghezzaSchermoPx / 2)`, limitato a 1200 px: su un telefono da 1080 px sono 600 px, abbastanza per una tile a griglia larga circa metà schermo. Il calcolo avviene quando la thumbnail viene creata (`PhotoStore.thumbnailSidePx` è coperto da test JVM). Le thumbnail sono JPEG qualità 80.
 
 - Le liste, le tile, gli avatar e le anteprime nel form usano `thumbFile`; `PhotoViewerDialog` e `PhotoCropperDialog` usano sempre `file`, quindi a schermo intero e nel ritaglio resta l'immagine originale.
-- L'opzione è in Impostazioni → Prestazioni → “Velocizza app”, spenta di default, sottotitolo “Consigliato per telefoni molto lenti”. Attivandola compare un dialogo (Annulla / Procedi): alla conferma `app_settings.fastMode` diventa `true` e vengono generate subito le thumbnail di tutte le foto referenziate (galline e razze utente). Disattivandola il flag torna `false` e tutte le thumbnail vengono cancellate.
+- L'opzione è in Impostazioni → Prestazioni → “Velocizza app”, spenta di default, sottotitolo “Consigliato per telefoni molto lenti”. Attivandola compare un dialogo (Annulla / Procedi) che avvisa di un aumento di spazio dal 20 al 60% per ogni immagine; alla conferma parte un dialog di caricamento con spinner, `app_settings.fastMode` diventa `true` e vengono generate subito le thumbnail di tutte le foto referenziate (galline e razze utente). Se qualche conversione fallisce compare un dialog di errore con il numero di foto non ottimizzate. Disattivandola il flag torna `false` e tutte le thumbnail vengono cancellate.
 - Le nuove foto create dal crop ricevono la thumbnail nello stesso salvataggio (`saveBitmap(..., withThumbnail = ...)`), sia dal form gallina sia da quello razza.
 - All'avvio `PonaroApp` rigenera le thumbnail mancanti se `fastMode` è attivo, altrimenti elimina quelle residue; così un'importazione di un backup con opzione attiva crea le thumbnail al riavvio anche se l'archivio non le contiene.
 - Le thumbnail non entrano mai nel database né nel backup ZIP. `Backup.import` le cancella tutte dopo aver sostituito le foto, perché i nomi possono coincidere con contenuti diversi.
@@ -381,9 +381,8 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 ### Prestazioni e thumbnail
 
 - **Dimensione fissata alla creazione**: una thumbnail non viene rigenerata se cambia la dimensione dello schermo o la densità; per aggiornarla bisogna disattivare e riattivare “Velocizza app”.
-- **Generazione solo in momenti precisi**: all'attivazione, dopo il crop e all'avvio se il flag è attivo. Se una thumbnail manca o fallisce, la UI usa l'originale senza accorgersene.
-- **Nessuna barra di avanzamento**: attivando l'opzione su molte foto lo switch resta disabilitato finché la generazione non finisce; il batch è serializzato con un lock, quindi un salvataggio foto concorrente aspetta.
-- **Spazio**: su 11 foto campione (2,0 MB di originali) le thumbnail occupano 0,79 MB, cioè circa **+39%**. Il rapporto varia molto per foto: ~20-40% per immagini grandi, fino al 60-77% per foto già piccole o molto dettagliate.
+- **Generazione solo in momenti precisi**: all'attivazione, dopo il crop e all'avvio se il flag è attivo. Se una thumbnail manca o fallisce, la UI usa l'originale senza accorgersene; durante l'attivazione un dialog di caricamento blocca la schermata e un eventuale fallimento viene mostrato con un dialog di errore. Il batch è serializzato con un lock, quindi un salvataggio foto concorrente aspetta.
+- **Spazio**: su 11 foto campione (2,0 MB di originali) le thumbnail occupano 0,79 MB, cioè circa **+39%**. Il rapporto varia molto per foto: ~20-40% per immagini grandi, fino al 60-77% per foto già piccole o molto dettagliate; il dialog di conferma indica 20-60%.
 - **Backup**: le thumbnail non sono incluse; dopo un import vengono cancellate e ricreate all'avvio solo se l'opzione nel DB è attiva, con il costo iniziale della rigenerazione.
 
 ### UI/UX

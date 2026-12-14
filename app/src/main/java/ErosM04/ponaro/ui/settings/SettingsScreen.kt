@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -24,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -75,6 +77,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val fastMode = settings?.fastMode == true
     var showFastModeDialog by remember { mutableStateOf(false) }
     var fastModeBusy by remember { mutableStateOf(false) }
+    var optimizing by remember { mutableStateOf(false) }
+    var thumbnailError by remember { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -245,29 +249,76 @@ fun SettingsScreen(onBack: () -> Unit) {
             text = {
                 Text(
                     "Verrà creata una seconda versione più piccola di ogni foto: le liste si caricheranno " +
-                        "più velocemente, ma l'app occuperà più spazio sul dispositivo.",
+                        "più velocemente, ma ogni immagine salvata occuperà dal 20 al 60% in più di spazio sul dispositivo.",
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     showFastModeDialog = false
                     fastModeBusy = true
+                    optimizing = true
                     scope.launch {
                         app.repository.setFastMode(true)
-                        withContext(Dispatchers.IO) {
-                            PhotoStore.createThumbnails(
-                                context,
-                                app.repository.referencedPhotoNames(),
-                                overwrite = true,
-                            )
+                        val failures = try {
+                            withContext(Dispatchers.IO) {
+                                PhotoStore.createThumbnails(
+                                    context,
+                                    app.repository.referencedPhotoNames(),
+                                    overwrite = true,
+                                )
+                            }
+                        } catch (_: Exception) {
+                            -1
                         }
                         fastModeBusy = false
-                        Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
+                        optimizing = false
+                        thumbnailError = when {
+                            failures < 0 -> "Non è stato possibile creare le versioni ridotte delle foto. " +
+                                "Le foto originali restano intatte."
+                            failures > 0 -> "Non è stato possibile creare $failures thumbnail. " +
+                                "Le foto originali restano intatte e verranno usate al loro posto."
+                            else -> null
+                        }
+                        if (thumbnailError == null) {
+                            Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }) { Text("Procedi") }
             },
             dismissButton = {
                 TextButton(onClick = { showFastModeDialog = false }) { Text("Annulla") }
+            },
+        )
+    }
+
+    if (optimizing) {
+        AlertDialog(
+            onDismissRequest = {},
+            shape = PonaroShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Ottimizzazione in corso") },
+            text = {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
+                    Text("Creazione delle versioni ridotte delle foto…")
+                }
+            },
+            confirmButton = {},
+        )
+    }
+
+    thumbnailError?.let { message ->
+        AlertDialog(
+            onDismissRequest = { thumbnailError = null },
+            shape = PonaroShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Errore di ottimizzazione") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { thumbnailError = null }) { Text("OK") }
             },
         )
     }

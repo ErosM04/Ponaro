@@ -75,9 +75,14 @@ object PhotoStore {
         true
     }.getOrDefault(false)
 
+    /** Returns how many existing originals could not be converted. Missing originals are skipped. */
     @Synchronized
-    fun createThumbnails(context: Context, names: Collection<String>, overwrite: Boolean = false) {
-        names.forEach { createThumbnail(context, it, overwrite) }
+    fun createThumbnails(context: Context, names: Collection<String>, overwrite: Boolean = false): Int {
+        var failures = 0
+        names.forEach { name ->
+            if (file(context, name).isFile && !createThumbnail(context, name, overwrite)) failures++
+        }
+        return failures
     }
 
     @Synchronized
