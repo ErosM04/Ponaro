@@ -593,12 +593,13 @@ private fun ExpandedDetails(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (chicken.photos.isNotEmpty()) {
+        val extraPhotos = chicken.photos.drop(1)
+        if (extraPhotos.isNotEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                chicken.photos.forEach { path ->
+                extraPhotos.forEach { path ->
                     AsyncImage(
                         model = PhotoStore.file(context, path),
                         contentDescription = chicken.name,
