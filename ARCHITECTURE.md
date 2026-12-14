@@ -21,7 +21,7 @@ Caratteristiche principali:
 - Galline con 0-3 foto (galleria o fotocamera), ritagliabili, compresse e salvate nella memoria interna dell'app.
 - Nome automatico `Gallina_X` / `Gallo_X` / `Gallx_X` quando non specificato.
 - Sesso maschio / femmina / sconosciuto; l'uovo e il loro numero di covate sono mostrati e impostabili solo per le femmine.
-- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina; salvare una razza utente propaga le caratteristiche a tutte le sue galline.
+- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina; salvare una razza utente propaga le caratteristiche alle sue galline, lasciando intatte quelle personalizzate.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
@@ -245,7 +245,9 @@ Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_
 
 ### Modifica di una razza
 
-`PonaroRepository.saveBreed`, aggiornando una razza utente non ibrida, copia `ovaiola`, `carne`, `ornamentale`, `nana`, `gigante` e `particolarita` su tutte le galline con quel `breedId` nella stessa transazione. Le personalizzazioni fatte nella singola gallina vengono quindi sovrascritte al salvataggio della razza; l'editor lo ricorda con una riga di testo. L'ibrido è escluso perché ha caratteristiche sempre `null` e le sue galline le scelgono a mano; le razze predefinite non sono modificabili.
+`PonaroRepository.saveBreed`, aggiornando una razza utente non ibrida, propaga `ovaiola`, `carne`, `ornamentale`, `nana`, `gigante` e `particolarita` alle galline con quel `breedId`: per ogni campo, il valore della gallina viene sostituito solo se coincide con il valore precedente della razza. Le personalizzazioni della singola gallina restano quindi invariate, campo per campo, e una gallina può ereditare alcune modifiche e mantenerne altre. Nell'editor di razza le icone di informazione accanto a “Salva razza” ed “Elimina razza” spiegano rispettivamente che le personalizzazioni non vengono toccate e che le galline resteranno con “Nessuna” come razza. L'ibrido è escluso perché ha caratteristiche sempre `null`; le razze predefinite non sono modificabili.
+
+Nana e gigante sono mutuamente esclusivi: scegliere Sì su uno imposta No sull'altro, sia nell'editor di razza sia in quello di gallina. I database esistenti con entrambi a Sì non vengono normalizzati.
 
 ### Picker con immagine
 

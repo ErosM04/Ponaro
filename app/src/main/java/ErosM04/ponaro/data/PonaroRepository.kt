@@ -97,22 +97,32 @@ class PonaroRepository(private val db: PonaroDatabase) {
         ) else breed
         if (value.id == 0L) return dao.insertBreed(value)
         return db.withTransaction {
+            val previous = dao.breedOnce(value.id)
             dao.updateBreed(value)
-            // Custom breeds push their traits to every chicken of that breed.
-            if (!value.isDefault && !value.isHybrid) {
-                dao.updateBreedTraits(
-                    breedId = value.id,
-                    ovaiola = value.ovaiola,
-                    carne = value.carne,
-                    ornamentale = value.ornamentale,
-                    nana = value.nana,
-                    gigante = value.gigante,
-                    particolarita = value.particolarita,
-                )
+            // Push the new traits only to chickens that still have the old breed values;
+            // per-chicken customizations are left untouched.
+            if (previous != null && !value.isDefault && !value.isHybrid) {
+                dao.chickensOfBreed(value.id).forEach { chicken ->
+                    val updated = chicken.copy(
+                        ovaiola = inherited(chicken.ovaiola, previous.ovaiola, value.ovaiola),
+                        carne = inherited(chicken.carne, previous.carne, value.carne),
+                        ornamentale = inherited(chicken.ornamentale, previous.ornamentale, value.ornamentale),
+                        nana = inherited(chicken.nana, previous.nana, value.nana),
+                        gigante = inherited(chicken.gigante, previous.gigante, value.gigante),
+                        particolarita = inherited(
+                            chicken.particolarita, previous.particolarita, value.particolarita,
+                        ),
+                    )
+                    if (updated != chicken) dao.updateChicken(updated)
+                }
             }
             value.id
         }
     }
+
+    /** Keeps a chicken's own value when it differs from the previous breed value. */
+    private fun <T> inherited(current: T, previous: T, next: T): T =
+        if (current == previous) next else current
 
     suspend fun deleteBreed(breed: Breed) = db.withTransaction {
         dao.clearBreed(breed.id)

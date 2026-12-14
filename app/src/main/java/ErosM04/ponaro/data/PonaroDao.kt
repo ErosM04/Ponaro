@@ -106,19 +106,11 @@ interface PonaroDao {
     @Query("UPDATE chickens SET breedId = NULL WHERE breedId = :breedId")
     suspend fun clearBreed(breedId: Long)
 
-    @Query(
-        "UPDATE chickens SET ovaiola = :ovaiola, carne = :carne, ornamentale = :ornamentale, " +
-            "nana = :nana, gigante = :gigante, particolarita = :particolarita WHERE breedId = :breedId",
-    )
-    suspend fun updateBreedTraits(
-        breedId: Long,
-        ovaiola: Boolean?,
-        carne: Boolean?,
-        ornamentale: Boolean?,
-        nana: Boolean?,
-        gigante: Boolean?,
-        particolarita: String?,
-    )
+    @Query("SELECT * FROM breeds WHERE id = :id")
+    suspend fun breedOnce(id: Long): Breed?
+
+    @Query("SELECT * FROM chickens WHERE breedId = :breedId")
+    suspend fun chickensOfBreed(breedId: Long): List<Chicken>
 
     @Query("UPDATE breeds SET ancestry1Id = NULL WHERE ancestry1Id = :breedId")
     suspend fun clearAncestry1(breedId: Long)

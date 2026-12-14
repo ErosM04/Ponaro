@@ -188,8 +188,13 @@ class EditChickenViewModel(
     fun setOvaiola(value: Boolean?) = _state.update { it.copy(ovaiola = value) }
     fun setCarne(value: Boolean?) = _state.update { it.copy(carne = value) }
     fun setOrnamentale(value: Boolean?) = _state.update { it.copy(ornamentale = value) }
-    fun setNana(value: Boolean?) = _state.update { it.copy(nana = value) }
-    fun setGigante(value: Boolean?) = _state.update { it.copy(gigante = value) }
+    fun setNana(value: Boolean?) = _state.update {
+        it.copy(nana = value, gigante = if (value == true) false else it.gigante)
+    }
+
+    fun setGigante(value: Boolean?) = _state.update {
+        it.copy(gigante = value, nana = if (value == true) false else it.nana)
+    }
     fun setParticolarita(value: String) = _state.update { it.copy(particolarita = value) }
     fun setNotes(value: String) = _state.update { it.copy(notes = value) }
 
