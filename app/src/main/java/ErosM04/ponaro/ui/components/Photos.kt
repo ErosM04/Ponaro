@@ -1,9 +1,5 @@
 package ErosM04.ponaro.ui.components
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -20,8 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -29,12 +23,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.util.defaultBreedAssetPaths
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** A photo stored in app files (file name only) or shipped inside assets/breeds. */
 sealed interface PhotoSource {
@@ -73,32 +67,17 @@ fun PhotoImage(
             modifier = modifier,
         )
 
-        is PhotoSource.Asset -> {
-            val bitmap by produceState<ImageBitmap?>(initialValue = null, source.path) {
-                value = withContext(Dispatchers.IO) {
-                    runCatching { decodeAsset(context, source.path)?.asImageBitmap() }.getOrNull()
-                }
-            }
-            bitmap?.let {
-                Image(
-                    bitmap = it,
-                    contentDescription = contentDescription,
-                    contentScale = contentScale,
-                    modifier = modifier,
-                )
-            }
-        }
+        is PhotoSource.Asset -> AsyncImage(
+            model = ImageRequest.Builder(context)
+                .data("file:///android_asset/${source.path}")
+                // Assets are bundled: do not copy them into Coil's disk cache.
+                .diskCachePolicy(CachePolicy.DISABLED)
+                .build(),
+            contentDescription = contentDescription,
+            contentScale = contentScale,
+            modifier = modifier,
+        )
     }
-}
-
-private fun decodeAsset(context: Context, path: String, maxSide: Int = 1024): Bitmap? {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    context.assets.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-    var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxSide) sample *= 2
-    val options = BitmapFactory.Options().apply { inSampleSize = sample }
-    return context.assets.open(path).use { BitmapFactory.decodeStream(it, null, options) }
 }
 
 /** Chicken thumbnail for dropdowns: first stored photo or an emoji fallback. */

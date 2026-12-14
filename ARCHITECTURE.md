@@ -241,7 +241,7 @@ Dall’elenco espanso il pulsante “Modifica covata” riapre `ClutchDialog(exi
 
 Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura. Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
 
-`ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
+`ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). Le foto archiviate usano `thumbFile` (o `file` a schermo intero); gli asset delle razze predefinite vengono caricati da Coil con URI `file:///android_asset/...` e disk cache disattivata, così usano la memory cache condivisa e il ridimensionamento per composable. `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
 ### Picker con immagine
 
@@ -406,14 +406,13 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 1. **Flag `isMain` per la zona** e chiave asset separata (o nome bloccato) per le razze predefinite.
 2. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).
-3. **Cache in memoria delle immagini asset** delle razze predefinite, oggi decodificate con `BitmapFactory` a ogni composizione.
-4. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
-5. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
-6. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-7. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
-8. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-9. **Albero genealogico** delle ascendenze, utile per la selezione.
-10. **Propagazione opzionale** delle modifiche razza alle galline, con dialogo "aggiornare anche le galline esistenti?".
+3. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
+4. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
+5. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
+6. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
+7. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+8. **Albero genealogico** delle ascendenze, utile per la selezione.
+9. **Propagazione opzionale** delle modifiche razza alle galline, con dialogo "aggiornare anche le galline esistenti?".
 
 ---
 
