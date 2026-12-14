@@ -597,7 +597,7 @@ private fun SexChip(label: String, selected: Boolean, accent: Color, onClick: ()
     Surface(
         shape = RoundedCornerShape(50),
         color = if (selected) accent else MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.clickable(onClick = onClick),
+        onClick = onClick,
     ) {
         Text(
             label,
