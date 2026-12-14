@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,13 +85,17 @@ import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
+import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.SearchField
+import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.components.ZoneHeaderTile
+import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
@@ -117,6 +122,14 @@ fun OvenScreen(
     var viewer by remember { mutableStateOf<String?>(null) }
     var pendingResurrect by remember { mutableStateOf<Chicken?>(null) }
     var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val visibleChickens = state.chickens.filter { matchesSearch(it.name, query) }
+    val visibleGroups = state.zoneGroups.mapNotNull { group ->
+        group.chickens.filter { matchesSearch(it.name, query) }
+            .takeIf { it.isNotEmpty() }
+            ?.let { group.copy(chickens = it) }
+    }
 
     LaunchedEffect(state.ascending, state.sortBy) {
         listState.scrollToItem(0)
@@ -129,28 +142,38 @@ fun OvenScreen(
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 title = {
-                    Column {
-                        Text("Forno", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} in forno",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (searchActive) {
+                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca galline")
+                    } else {
+                        Column {
+                            Text("Forno", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} in forno",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 actions = {
-                    SortMenu(state.sortBy, onSort = viewModel::setSort)
-                    IconButton(onClick = viewModel::toggleOrder) {
-                        Icon(
-                            if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                            contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
-                        )
+                    SearchIconButton(searchActive) {
+                        searchActive = !searchActive
+                        if (!searchActive) query = ""
                     }
-                    IconButton(onClick = viewModel::toggleGrid) {
-                        Icon(
-                            if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                            contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
-                        )
+                    if (!searchActive) {
+                        IconButton(onClick = viewModel::toggleOrder, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                                contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
+                            )
+                        }
+                        SortMenu(state.sortBy, onSort = viewModel::setSort)
+                        IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                                contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
+                            )
+                        }
                     }
                     SettingsIconButton(onOpenSettings)
                 },
@@ -159,6 +182,8 @@ fun OvenScreen(
     ) { padding ->
         if (state.chickens.isEmpty()) {
             EmptyOven(Modifier.padding(padding))
+        } else if (visibleChickens.isEmpty()) {
+            NoSearchResults("Nessuna gallina trovata.", Modifier.padding(padding))
         } else if (state.grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -168,8 +193,8 @@ fun OvenScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (state.zoneGroups.isNotEmpty()) {
-                    state.zoneGroups.forEach { group ->
+                if (visibleGroups.isNotEmpty()) {
+                    visibleGroups.forEach { group ->
                         val zoneKey = group.zone?.id ?: -1L
                         item(key = "zone_$zoneKey", span = { GridItemSpan(maxLineSpan) }) {
                             ZoneHeaderTile(
@@ -199,7 +224,7 @@ fun OvenScreen(
                         }
                     }
                 } else {
-                    items(state.chickens, key = { it.id }) { chicken ->
+                    items(visibleChickens, key = { it.id }) { chicken ->
                         OvenCard(
                             chicken = chicken,
                             breed = state.breeds[chicken.breedId],
@@ -221,8 +246,8 @@ fun OvenScreen(
                 contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                if (state.zoneGroups.isNotEmpty()) {
-                    state.zoneGroups.forEach { group ->
+                if (visibleGroups.isNotEmpty()) {
+                    visibleGroups.forEach { group ->
                         val zoneKey = group.zone?.id ?: -1L
                         item(key = "zone_$zoneKey") {
                             ZoneHeaderTile(
@@ -252,7 +277,7 @@ fun OvenScreen(
                         }
                     }
                 } else {
-                    items(state.chickens, key = { it.id }) { chicken ->
+                    items(visibleChickens, key = { it.id }) { chicken ->
                         OvenCard(
                             chicken = chicken,
                             breed = state.breeds[chicken.breedId],
@@ -291,7 +316,7 @@ fun OvenScreen(
 private fun SortMenu(selected: SortBy, onSort: (SortBy) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Ordina")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

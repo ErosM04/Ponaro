@@ -39,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +53,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.NoSearchResults
+import ErosM04.ponaro.ui.components.SearchField
+import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
+import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ZoneColors
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -67,6 +72,9 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var editor by remember { mutableStateOf<Zone?>(null) }
     var toDelete by remember { mutableStateOf<Zone?>(null) }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val visibleZones = state.zones.filter { matchesSearch(it.name, query) }
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -75,16 +83,26 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    Column {
-                        Text("Zone", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (searchActive) {
+                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca zone")
+                    } else {
+                        Column {
+                            Text("Zone", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
-                actions = { SettingsIconButton(onOpenSettings) },
+                actions = {
+                    SearchIconButton(searchActive) {
+                        searchActive = !searchActive
+                        if (!searchActive) query = ""
+                    }
+                    SettingsIconButton(onOpenSettings)
+                },
             )
         },
         floatingActionButton = {
@@ -98,12 +116,17 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             )
         },
     ) { padding ->
-        LazyColumn(
+        if (visibleZones.isEmpty()) {
+            NoSearchResults(
+                if (state.zones.isEmpty()) "Nessuna zona." else "Nessuna zona trovata.",
+                Modifier.padding(padding),
+            )
+        } else LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(state.zones, key = { it.id }) { zone ->
+            items(visibleZones, key = { it.id }) { zone ->
                 val isMain = zone.name.equals("Zona principale", ignoreCase = true)
                 Surface(
                     shape = PonaroShape,

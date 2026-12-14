@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,10 +72,14 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
+import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PonaroIcons
+import ErosM04.ponaro.ui.components.SearchField
+import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -98,8 +103,11 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }
     var expandedClutches by remember { mutableStateOf(setOf<Long>()) }
     var hideOven by remember { mutableStateOf(false) }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
     val hasOven = state.groups.any { it.hen.inOven }
-    val groups = if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups
+    val groups = (if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups)
+        .filter { matchesSearch(it.hen.name, query) }
     val totalClutches = groups.sumOf { it.clutches.size }
     val (fabContainer, fabContent) = ponaroFabColors()
 
@@ -109,18 +117,26 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    Column {
-                        Text("Covate", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "Totale: $totalClutches",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (searchActive) {
+                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca covate")
+                    } else {
+                        Column {
+                            Text("Covate", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "Totale: $totalClutches",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
                 actions = {
-                    if (hasOven) {
-                        IconButton(onClick = { hideOven = !hideOven }) {
+                    SearchIconButton(searchActive) {
+                        searchActive = !searchActive
+                        if (!searchActive) query = ""
+                    }
+                    if (!searchActive && hasOven) {
+                        IconButton(onClick = { hideOven = !hideOven }, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (hideOven) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 contentDescription = if (hideOven) {
@@ -146,7 +162,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             )
         },
     ) { padding ->
-        if (groups.isEmpty()) {
+        if (state.groups.isEmpty()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
@@ -171,13 +187,14 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                groups.forEach { group ->
+        } else if (groups.isEmpty()) {
+            NoSearchResults("Nessuna covata trovata.", Modifier.padding(padding))
+        } else LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            groups.forEach { group ->
                     item(key = "hen_${group.hen.id}") {
                         val inOven = group.hen.inOven
                         val headerColor = if (inOven) ovenTileColor() else Color(0xFFFFDCC7)
@@ -270,7 +287,6 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     }
                 }
             }
-        }
     }
 
     if (showAdd) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -22,10 +23,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -74,8 +77,57 @@ import java.time.LocalDate
 /** Settings entry point shown in every main screen's app bar. */
 @Composable
 fun SettingsIconButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
         Icon(Icons.Rounded.Settings, contentDescription = "Impostazioni")
+    }
+}
+
+/** App bar toggle that opens or closes the search field. */
+@Composable
+fun SearchIconButton(active: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+        Icon(
+            if (active) Icons.Rounded.Close else Icons.Rounded.Search,
+            contentDescription = if (active) "Chiudi ricerca" else "Cerca",
+        )
+    }
+}
+
+/** Search field shared by every list screen; the X clears the query and the filter. */
+@Composable
+fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyLarge) },
+        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Svuota ricerca")
+                }
+            }
+        },
+        shape = PonaroShape,
+        modifier = modifier.fillMaxWidth(),
+    )
+}
+
+/** True when [name] matches the current search text. */
+fun matchesSearch(name: String, query: String): Boolean =
+    query.isBlank() || name.contains(query.trim(), ignoreCase = true)
+
+/** Centered message shown when a search has no matches. */
+@Composable
+fun NoSearchResults(message: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

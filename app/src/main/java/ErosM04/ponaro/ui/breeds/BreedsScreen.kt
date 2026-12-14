@@ -55,6 +55,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,11 +75,15 @@ import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.ImageCropperDialog
+import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoImage
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.SearchField
+import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.TriStateField
+import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.components.rememberBreedPhotos
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -96,7 +101,10 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
         }
     })
     val breeds by viewModel.breeds.collectAsStateWithLifecycle()
-    val visibleBreeds = breeds.filter { !it.isHybrid }
+    val catalog = breeds.filter { !it.isHybrid }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val visibleBreeds = catalog.filter { matchesSearch(it.name, query) }
     val (fabContainer, fabContent) = ponaroFabColors()
     var editor by remember { mutableStateOf<Breed?>(null) }
     var expanded by remember { mutableStateOf(setOf<Long>()) }
@@ -108,16 +116,26 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    Column {
-                        Text("Razze", style = MaterialTheme.typography.headlineMedium)
-                        Text(
-                            "${visibleBreeds.size} ${if (visibleBreeds.size == 1) "razza" else "razze"} nel catalogo",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    if (searchActive) {
+                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca razze")
+                    } else {
+                        Column {
+                            Text("Razze", style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                "${catalog.size} ${if (catalog.size == 1) "razza" else "razze"} nel catalogo",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 },
-                actions = { SettingsIconButton(onOpenSettings) },
+                actions = {
+                    SearchIconButton(searchActive) {
+                        searchActive = !searchActive
+                        if (!searchActive) query = ""
+                    }
+                    SettingsIconButton(onOpenSettings)
+                },
             )
         },
         floatingActionButton = {
@@ -131,10 +149,12 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             )
         },
     ) { padding ->
-        if (visibleBreeds.isEmpty()) {
+        if (catalog.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text("Nessuna razza: aggiungine una.", color = Color.Black)
             }
+        } else if (visibleBreeds.isEmpty()) {
+            NoSearchResults("Nessuna razza trovata.", Modifier.padding(padding))
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
