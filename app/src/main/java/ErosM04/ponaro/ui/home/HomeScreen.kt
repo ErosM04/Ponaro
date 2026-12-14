@@ -632,7 +632,7 @@ private fun ExpandedDetails(
             ) {
                 extraPhotos.forEach { path ->
                     AsyncImage(
-                        model = PhotoStore.file(context, path),
+                        model = PhotoStore.thumbFile(context, path),
                         contentDescription = chicken.name,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -684,7 +684,7 @@ private fun ChickenPhoto(
         Text("🐔", fontSize = if (rounded) 30.sp else 44.sp)
         chicken.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = PhotoStore.file(context, path),
+                model = PhotoStore.thumbFile(context, path),
                 contentDescription = chicken.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

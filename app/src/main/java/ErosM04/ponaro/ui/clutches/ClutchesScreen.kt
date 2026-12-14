@@ -518,7 +518,7 @@ private fun HenPhoto(
         Text(if (oven) "🍗" else "🐔", fontSize = if (large) 30.sp else 20.sp)
         hen.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = PhotoStore.file(context, path),
+                model = PhotoStore.thumbFile(context, path),
                 contentDescription = hen.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),

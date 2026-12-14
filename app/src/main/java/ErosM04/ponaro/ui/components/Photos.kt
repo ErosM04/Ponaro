@@ -62,11 +62,12 @@ fun PhotoImage(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
+    full: Boolean = false,
 ) {
     val context = LocalContext.current
     when (source) {
         is PhotoSource.Stored -> AsyncImage(
-            model = PhotoStore.file(context, source.name),
+            model = if (full) PhotoStore.file(context, source.name) else PhotoStore.thumbFile(context, source.name),
             contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = modifier,
@@ -113,7 +114,7 @@ fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier) {
         Text("🐔", fontSize = 18.sp)
         chicken.photos.firstOrNull()?.let { path ->
             AsyncImage(
-                model = PhotoStore.file(LocalContext.current, path),
+                model = PhotoStore.thumbFile(LocalContext.current, path),
                 contentDescription = chicken.name,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
@@ -138,6 +139,7 @@ fun PhotoViewerDialog(source: PhotoSource, onDismiss: () -> Unit) {
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit,
+                    full = true,
                 )
             }
         }

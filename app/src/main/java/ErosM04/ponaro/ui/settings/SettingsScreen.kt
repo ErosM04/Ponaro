@@ -21,11 +21,14 @@ import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -45,13 +48,16 @@ import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Backup
 import ErosM04.ponaro.data.DefaultTarget
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ThemeMode
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,6 +71,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     val defaults = if (target == DefaultTarget.HOME) homeDefaults else ovenDefaults
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf<Uri?>(null) }
+    val settings by app.repository.settings().collectAsState(initial = null)
+    val fastMode = settings?.fastMode == true
+    var showFastModeDialog by remember { mutableStateOf(false) }
+    var fastModeBusy by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -187,6 +197,27 @@ fun SettingsScreen(onBack: () -> Unit) {
                     onClick = { app.setDefaultLayout(target, true) },
                 )
             }
+            FormSection("Prestazioni", spacing = 2.dp) {
+                SettingsSwitch(
+                    selected = fastMode,
+                    title = "Velocizza app",
+                    subtitle = "Consigliato per telefoni molto lenti",
+                    enabled = !fastModeBusy,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            showFastModeDialog = true
+                        } else {
+                            fastModeBusy = true
+                            scope.launch {
+                                app.repository.setFastMode(false)
+                                withContext(Dispatchers.IO) { PhotoStore.deleteAllThumbnails(context) }
+                                fastModeBusy = false
+                                Toast.makeText(context, "Thumbnail eliminate", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                )
+            }
             FormSection("Backup", spacing = 2.dp) {
                 SettingsAction(
                     icon = Icons.Rounded.FileUpload,
@@ -203,6 +234,42 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(100.dp))
         }
+    }
+
+    if (showFastModeDialog) {
+        AlertDialog(
+            onDismissRequest = { showFastModeDialog = false },
+            shape = PonaroShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Velocizza app") },
+            text = {
+                Text(
+                    "Verrà creata una seconda versione più piccola di ogni foto: le liste si caricheranno " +
+                        "più velocemente, ma l'app occuperà più spazio sul dispositivo.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showFastModeDialog = false
+                    fastModeBusy = true
+                    scope.launch {
+                        app.repository.setFastMode(true)
+                        withContext(Dispatchers.IO) {
+                            PhotoStore.createThumbnails(
+                                context,
+                                app.repository.referencedPhotoNames(),
+                                overwrite = true,
+                            )
+                        }
+                        fastModeBusy = false
+                        Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text("Procedi") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFastModeDialog = false }) { Text("Annulla") }
+            },
+        )
     }
 
     importing?.let { uri ->
@@ -249,6 +316,37 @@ private fun SettingsRadio(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsSwitch(
+    selected: Boolean,
+    title: String,
+    subtitle: String? = null,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(PonaroShape)
+            .clickable(enabled = enabled) { onCheckedChange(!selected) }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(start = 16.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (subtitle != null) {
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Switch(checked = selected, onCheckedChange = onCheckedChange, enabled = enabled)
     }
 }
 

@@ -103,6 +103,8 @@ object Backup {
                     listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
                     val imported = content.photos.toSet()
                     runCatching { (existing - imported).forEach { File(photosDir, it).delete() } }
+                    // Thumbnails are not in the backup: they are rebuilt after the restart if fast mode is on.
+                    PhotoStore.deleteAllThumbnails(context)
                     // Old backups have no settings: keep the current ones.
                     applySettings(content.settings)
                 } finally {

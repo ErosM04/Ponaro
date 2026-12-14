@@ -33,6 +33,7 @@ Caratteristiche principali:
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto, preferenze (tema e ordinamenti) e manifest.
+- Prestazioni: l'opzione "Velocizza app" (spenta di default, salvata nel DB) crea copie ridotte delle foto per le liste, con dimensione legata alla larghezza dello schermo; le versioni intere restano per viewer a schermo intero e cropper.
 - App bloccata in orientamento portrait (`android:screenOrientation="portrait"`).
 
 Stack: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Room, Coil 3, Storage Access Framework (`OpenDocument`), MVVM con `ViewModel` + `StateFlow`.
@@ -52,7 +53,7 @@ app/src/main/
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
 │   │   ├── PonaroRepository.kt      Logica di dominio: nomi automatici, cancellazioni a cascata, zone
-│   │   ├── PhotoStore.kt            Import/compressione/crop/cancellazione foto
+│   │   ├── PhotoStore.kt            Import/compressione/crop/cancellazione foto e thumbnail
 │   │   └── Backup.kt                Backup ZIP (database, foto, manifest) con import e riavvio
 │   ├── ui/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
@@ -68,7 +69,7 @@ app/src/main/
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
 │   │   ├── oven/                    FornoScreen + OvenViewModel (galline mangiate/vendute)
-│   │   └── settings/                SettingsScreen (tema, ordinamento default, esporta/importa backup)
+│   │   └── settings/                SettingsScreen (tema, ordinamento default, prestazioni, esporta/importa backup)
 │   └── util/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
 │       ├── Names.kt                 Generazione nomi automatici
@@ -186,11 +187,15 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 `henId`, `startDay` (epoch day), `endDay` opzionale (`null` = 21 giorni), `eggs`, `chicks`. Il nome non è salvato: è derivato da nome della covatrice e mese con `clutchName(...)` in `util/Dates.kt`.
 
+### `AppSettings` — tabella `app_settings`
+
+Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È nel database (quindi inclusa nei backup), ma non contiene né nomi né dati delle thumbnail.
+
 ### Seed e versioning
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 9; `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
+Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 10; `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings`. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
 ---
 
@@ -214,7 +219,17 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 
 ### Foto e ritaglio
 
-`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file e `PhotoStore.delete(context, name)` lo elimina: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate. Nel form gallina le foto si riordinano con le frecce sui thumbnail: la prima è la principale mostrata in Home. Nella tile espansa della Home le foto extra escludono la principale, già visibile in cima alla tile. All'avvio `PonaroApp` chiama `PhotoStore.deleteOrphans`, che elimina i file di `filesDir/photos` non referenziati da `chickens.photos`, `breeds.photos` o `breeds.photo`.
+`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file, `PhotoStore.thumbFile(context, name)` restituisce la versione ridotta se esiste (altrimenti l'originale) e `PhotoStore.delete(context, name)` elimina entrambe: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate. Nel form gallina le foto si riordinano con le frecce sui thumbnail: la prima è la principale mostrata in Home. Nella tile espansa della Home le foto extra escludono la principale, già visibile in cima alla tile. All'avvio `PonaroApp` chiama `PhotoStore.deleteOrphans`, che elimina i file di `filesDir/photos` non referenziati da `chickens.photos`, `breeds.photos` o `breeds.photo` insieme alle relative thumbnail, e cancella le thumbnail senza originale referenziato.
+
+### Thumbnail e “Velocizza app”
+
+`PhotoStore` salva le versioni ridotte in `filesDir/thumbnails/<stesso nome>`. Il lato massimo è `max(600, larghezzaSchermoPx / 2)`, limitato a 1200 px: su un telefono da 1080 px sono 600 px, abbastanza per una tile a griglia larga circa metà schermo. Il calcolo avviene quando la thumbnail viene creata (`PhotoStore.thumbnailSidePx` è coperto da test JVM). Le thumbnail sono JPEG qualità 80.
+
+- Le liste, le tile, gli avatar e le anteprime nel form usano `thumbFile`; `PhotoViewerDialog` e `PhotoCropperDialog` usano sempre `file`, quindi a schermo intero e nel ritaglio resta l'immagine originale.
+- L'opzione è in Impostazioni → Prestazioni → “Velocizza app”, spenta di default, sottotitolo “Consigliato per telefoni molto lenti”. Attivandola compare un dialogo (Annulla / Procedi): alla conferma `app_settings.fastMode` diventa `true` e vengono generate subito le thumbnail di tutte le foto referenziate (galline e razze utente). Disattivandola il flag torna `false` e tutte le thumbnail vengono cancellate.
+- Le nuove foto create dal crop ricevono la thumbnail nello stesso salvataggio (`saveBitmap(..., withThumbnail = ...)`), sia dal form gallina sia da quello razza.
+- All'avvio `PonaroApp` rigenera le thumbnail mancanti se `fastMode` è attivo, altrimenti elimina quelle residue; così un'importazione di un backup con opzione attiva crea le thumbnail al riavvio anche se l'archivio non le contiene.
+- Le thumbnail non entrano mai nel database né nel backup ZIP. `Backup.import` le cancella tutte dopo aver sostituito le foto, perché i nomi possono coincidere con contenuti diversi.
 
 ### Dettaglio covata
 
@@ -242,8 +257,8 @@ La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ord
 
 `data/Backup.kt` esporta e importa un archivio ZIP con database, foto e `manifest.json`.
 
-- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, createdAt, photos, settings}`. `settings` contiene `theme`, `home` e `oven`, ognuno con `sortBy`, `ascending` e `grid` (da `PonaroApp.exportSettings()`).
-- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali. Un backup con schema 8 viene migrato a 9; quelli con schema 1-7 vengono ancora azzerati dal reset distruttivo, quindi conviene importare backup da 8 in su.
+- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, createdAt, photos, settings}`. `settings` contiene `theme`, `home` e `oven`, ognuno con `sortBy`, `ascending` e `grid` (da `PonaroApp.exportSettings()`). Le thumbnail non vengono incluse: sono ricostruibili dal DB (`app_settings` è dentro `ponaro.db`).
+- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio, si eliminano tutte le thumbnail e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Al riavvio, se il DB importato ha `app_settings.fastMode = true`, le thumbnail vengono ricreate subito. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali. Un backup con schema 8 o 9 viene migrato a 10; quelli con schema 1-7 vengono ancora azzerati dal reset distruttivo, quindi conviene importare backup da 8 in su.
 - `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
 
 ### Cancellazioni e integrità
@@ -269,7 +284,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata e età compatta.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto e calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`).
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -359,9 +374,17 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - **Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar, ma non ci sono filtri per razza, zona, sesso o caratteristiche. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un **albero genealogico**.
-- **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Le foto delle razze non si riordinano, non c'è rotazione manuale e non ci sono thumbnail separate, quindi Coil decodifica immagini fino a 1200 px anche nelle liste.
+- **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.
 - **Ritaglio**: il crop è sempre 4:3 (non scelto dall'utente) e se l'immagine non decodifica resta solo lo spinner, senza messaggio d'errore.
+
+### Prestazioni e thumbnail
+
+- **Dimensione fissata alla creazione**: una thumbnail non viene rigenerata se cambia la dimensione dello schermo o la densità; per aggiornarla bisogna disattivare e riattivare “Velocizza app”.
+- **Generazione solo in momenti precisi**: all'attivazione, dopo il crop e all'avvio se il flag è attivo. Se una thumbnail manca o fallisce, la UI usa l'originale senza accorgersene.
+- **Nessuna barra di avanzamento**: attivando l'opzione su molte foto lo switch resta disabilitato finché la generazione non finisce; il batch è serializzato con un lock, quindi un salvataggio foto concorrente aspetta.
+- **Spazio**: su 11 foto campione (2,0 MB di originali) le thumbnail occupano 0,79 MB, cioè circa **+39%**. Il rapporto varia molto per foto: ~20-40% per immagini grandi, fino al 60-77% per foto già piccole o molto dettagliate.
+- **Backup**: le thumbnail non sono incluse; dopo un import vengono cancellate e ricreate all'avvio solo se l'opzione nel DB è attiva, con il costo iniziale della rigenerazione.
 
 ### UI/UX
 
@@ -384,7 +407,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 1. **Flag `isMain` per la zona** e chiave asset separata (o nome bloccato) per le razze predefinite.
 2. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).
-3. **Thumbnail delle foto** (es. 256 px) per ridurre memoria e lavoro di Coil nelle liste.
+3. **Cache in memoria delle immagini asset** delle razze predefinite, oggi decodificate con `BitmapFactory` a ogni composizione.
 4. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
 5. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
 6. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
@@ -401,6 +424,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 - Non toccare la configurazione Gradle senza motivo: Kotlin è integrato in AGP 9 e KSP richiede il flag in `gradle.properties`.
 - Prima di aggiungere campi, incrementare la versione, scrivere una `Migration` e committare il nuovo schema in `app/schemas/`; da 8 in poi una migrazione mancante blocca l'apertura del DB.
 - Le foto orfane vengono ripulite all'avvio; un file importato in un form e non ancora salvato viene eliminato solo se l'app viene riavviata prima del salvataggio.
+- Le thumbnail per “Velocizza app” stanno in `filesDir/thumbnails`, non nel DB né nei backup; `thumbFile` fa fallback sull'originale. Attivare/disattivare l'opzione e l'import cancellano o rigenerano le copie.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
 - Le relazioni sono foreign key Room con indice sulle colonne figlie: salvare con `@Insert` per id `0` e `@Update` per gli id esistenti, mai `REPLACE`.
 - Dopo ogni modifica eseguire `:app:assembleDebug` e `:app:testDebugUnitTest`.

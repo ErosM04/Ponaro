@@ -17,13 +17,73 @@ import kotlin.math.min
 /** Compresses photos into the app's internal storage and stores only their file names. */
 object PhotoStore {
     private const val DIR = "photos"
+    private const val THUMB_DIR = "thumbnails"
     private const val MAX_SIDE = 1200
     private const val PREVIEW_SIDE = 1600
     private const val QUALITY = 82
+    private const val THUMB_QUALITY = 80
+    private const val MIN_THUMB_SIDE = 600
 
     fun directory(context: Context): File = File(context.filesDir, DIR)
 
     fun file(context: Context, name: String): File = File(directory(context), name)
+
+    private fun thumbnailDirectory(context: Context): File = File(context.filesDir, THUMB_DIR)
+
+    private fun thumbnailFile(context: Context, name: String): File = File(thumbnailDirectory(context), name)
+
+    /** The smaller copy when it exists, otherwise the original. Use [file] for full screen and crop. */
+    fun thumbFile(context: Context, name: String): File {
+        val thumb = thumbnailFile(context, name)
+        return if (thumb.isFile) thumb else file(context, name)
+    }
+
+    /** Longest side for thumbnails: half the screen width, at least 600 px and no more than the original. */
+    fun thumbnailSidePx(screenWidthPx: Int): Int = (screenWidthPx / 2).coerceIn(MIN_THUMB_SIDE, MAX_SIDE)
+
+    fun thumbnailSide(context: Context): Int = thumbnailSidePx(context.resources.displayMetrics.widthPixels)
+
+    /** Builds (or refreshes) the thumbnail of a stored photo. Returns false if the original is missing. */
+    @Synchronized
+    fun createThumbnail(context: Context, name: String, overwrite: Boolean = false): Boolean = runCatching {
+        val source = file(context, name)
+        if (!source.isFile) return false
+        val target = thumbnailFile(context, name)
+        if (!overwrite && target.isFile) return true
+        val side = thumbnailSide(context)
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(source.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
+
+        var sample = 1
+        while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= side) sample *= 2
+        val decoded = BitmapFactory.decodeFile(source.path, BitmapFactory.Options().apply { inSampleSize = sample })
+            ?: return false
+        val scale = min(1f, side.toFloat() / max(decoded.width, decoded.height))
+        val scaled = if (scale < 1f) {
+            decoded.scale(
+                (decoded.width * scale).toInt().coerceAtLeast(1),
+                (decoded.height * scale).toInt().coerceAtLeast(1),
+            ).also { if (it !== decoded) decoded.recycle() }
+        } else {
+            decoded
+        }
+        target.parentFile?.mkdirs()
+        FileOutputStream(target).use { scaled.compress(Bitmap.CompressFormat.JPEG, THUMB_QUALITY, it) }
+        scaled.recycle()
+        true
+    }.getOrDefault(false)
+
+    @Synchronized
+    fun createThumbnails(context: Context, names: Collection<String>, overwrite: Boolean = false) {
+        names.forEach { createThumbnail(context, it, overwrite) }
+    }
+
+    @Synchronized
+    fun deleteAllThumbnails(context: Context) {
+        runCatching { thumbnailDirectory(context).listFiles()?.forEach { it.delete() } }
+    }
 
     fun import(context: Context, uri: Uri): String? = runCatching {
         val bitmap = decode(context, uri, MAX_SIDE) ?: return null
@@ -35,7 +95,7 @@ object PhotoStore {
         decode(context, uri, PREVIEW_SIDE)
     }.getOrNull()
 
-    fun saveBitmap(context: Context, bitmap: Bitmap): String? = runCatching {
+    fun saveBitmap(context: Context, bitmap: Bitmap, withThumbnail: Boolean = false): String? = runCatching {
         val maxSide = max(bitmap.width, bitmap.height)
         val value = if (maxSide > MAX_SIDE) {
             val scale = MAX_SIDE.toFloat() / maxSide
@@ -50,6 +110,7 @@ object PhotoStore {
         val file = File(dir, "img_${UUID.randomUUID()}.jpg")
         FileOutputStream(file).use { value.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
         value.recycle()
+        if (withThumbnail) createThumbnail(context, file.name)
         file.name
     }.getOrNull()
 
@@ -60,14 +121,23 @@ object PhotoStore {
     }.getOrNull()
 
     fun delete(context: Context, name: String?) {
-        if (!name.isNullOrBlank()) runCatching { file(context, name).delete() }
+        if (!name.isNullOrBlank()) runCatching {
+            file(context, name).delete()
+            thumbnailFile(context, name).delete()
+        }
     }
 
-    /** Deletes files in the photo directory that the database no longer references. */
+    /** Deletes files in the photo directory that the database no longer references, plus their thumbnails. */
     fun deleteOrphans(context: Context, keep: Set<String>) {
         runCatching {
             directory(context).listFiles()?.forEach { file ->
-                if (file.isFile && file.name !in keep) file.delete()
+                if (file.isFile && file.name !in keep) {
+                    file.delete()
+                    thumbnailFile(context, file.name).delete()
+                }
+            }
+            thumbnailDirectory(context).listFiles()?.forEach { thumb ->
+                if (thumb.isFile && thumb.name !in keep) thumb.delete()
             }
         }
     }

@@ -178,7 +178,7 @@ fun EditChickenScreen(
                     state.photos.forEachIndexed { index, path ->
                         Box {
                             AsyncImage(
-                                model = PhotoStore.file(context, path),
+                                model = PhotoStore.thumbFile(context, path),
                                 contentDescription = null,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(92.dp).clip(PonaroShape),

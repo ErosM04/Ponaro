@@ -62,7 +62,13 @@ class PonaroApp : Application() {
         // shortcut: startup sweep only, new orphans wait for the next launch.
         cleanupScope.launch {
             runCatching {
-                PhotoStore.deleteOrphans(this@PonaroApp, repository.referencedPhotoNames())
+                val names = repository.referencedPhotoNames()
+                PhotoStore.deleteOrphans(this@PonaroApp, names)
+                if (repository.fastModeEnabled()) {
+                    PhotoStore.createThumbnails(this@PonaroApp, names)
+                } else {
+                    PhotoStore.deleteAllThumbnails(this@PonaroApp)
+                }
             }
         }
     }

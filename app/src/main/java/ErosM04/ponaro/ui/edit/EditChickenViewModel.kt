@@ -209,7 +209,11 @@ class EditChickenViewModel(
     fun addPhoto(bitmap: Bitmap) {
         // shortcut: photos added to a new chicken stay on disk if the form is abandoned.
         viewModelScope.launch(Dispatchers.IO) {
-            val path = PhotoStore.saveBitmap(getApplication(), bitmap)
+            val path = PhotoStore.saveBitmap(
+                getApplication(),
+                bitmap,
+                withThumbnail = repository.fastModeEnabled(),
+            )
             if (path != null) {
                 _state.update { it.copy(photos = (it.photos + path).take(3)) }
             }

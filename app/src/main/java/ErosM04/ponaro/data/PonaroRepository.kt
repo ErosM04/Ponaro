@@ -12,6 +12,13 @@ class PonaroRepository(private val db: PonaroDatabase) {
     fun clutches() = dao.clutches()
     fun chicken(id: Long) = dao.chicken(id)
     fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
+    fun settings() = dao.settings()
+    suspend fun fastModeEnabled(): Boolean = dao.settingsOnce()?.fastMode == true
+    suspend fun setFastMode(enabled: Boolean) {
+        val current = dao.settingsOnce()
+        if (current == null) dao.insertSettings(AppSettings(fastMode = enabled))
+        else if (current.fastMode != enabled) dao.updateSettings(current.copy(fastMode = enabled))
+    }
     suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
     suspend fun clutchesOfOnce(henId: Long) = dao.clutchesOfOnce(henId)
 

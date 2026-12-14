@@ -43,6 +43,18 @@ interface PonaroDao {
     @Query("SELECT * FROM breeds")
     suspend fun allBreedsOnce(): List<Breed>
 
+    @Query("SELECT * FROM app_settings WHERE id = 1")
+    fun settings(): Flow<AppSettings?>
+
+    @Query("SELECT * FROM app_settings WHERE id = 1")
+    suspend fun settingsOnce(): AppSettings?
+
+    @Insert
+    suspend fun insertSettings(settings: AppSettings)
+
+    @Update
+    suspend fun updateSettings(settings: AppSettings)
+
     @Query("SELECT id FROM zones WHERE name = 'Zona principale' LIMIT 1")
     suspend fun mainZoneId(): Long?
 

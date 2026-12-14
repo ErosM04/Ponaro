@@ -39,7 +39,11 @@ class BreedsViewModel(
 
     fun saveCroppedPhoto(bitmap: Bitmap, onDone: (String?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            val path = PhotoStore.saveBitmap(getApplication(), bitmap)
+            val path = PhotoStore.saveBitmap(
+                getApplication(),
+                bitmap,
+                withThumbnail = repository.fastModeEnabled(),
+            )
             withContext(Dispatchers.Main) { onDone(path) }
         }
     }

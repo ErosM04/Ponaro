@@ -9,8 +9,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class],
-    version = 9,
+    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class],
+    version = 10,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -23,11 +23,20 @@ abstract class PonaroDatabase : RoomDatabase() {
         // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                // Only pre-8 test installs are reset; 8→9 and later versions must migrate.
+                // Only pre-8 test installs are reset; 8→9, 9→10 and later versions must migrate.
                 .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7)
-                .addMigrations(MIGRATION_8_9)
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
                 .addCallback(Seed)
                 .build()
+
+        /** Adds the single-row settings table used by the fast mode. */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+                )
+            }
+        }
 
         /** Adds foreign keys and their indices; SQLite needs the tables recreated. */
         private val MIGRATION_8_9 = object : Migration(8, 9) {

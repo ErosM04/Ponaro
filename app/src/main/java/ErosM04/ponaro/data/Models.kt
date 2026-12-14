@@ -159,6 +159,14 @@ data class Clutch(
     val chicks: Int? = null,
 )
 
+@Entity(tableName = "app_settings")
+data class AppSettings(
+    @PrimaryKey val id: Int = 1,
+    /** Creates and uses smaller copies of the photos; stored in the DB so backups keep it. */
+    @ColumnInfo(defaultValue = "0")
+    val fastMode: Boolean = false,
+)
+
 class Converters {
     @TypeConverter
     fun pathsToString(paths: List<String>?): String? = paths?.joinToString("\n")

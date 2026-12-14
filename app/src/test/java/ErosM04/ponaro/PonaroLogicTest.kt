@@ -1,5 +1,6 @@
 package ErosM04.ponaro
 
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.ui.edit.withItemMoved
 import ErosM04.ponaro.util.clutchEnd
@@ -45,6 +46,14 @@ class PonaroLogicTest {
         assertEquals("2A 4M", shortAgeLabel(birth, LocalDate.of(2026, 5, 10)))
         assertEquals("2A 5M", shortAgeLabel(birth, LocalDate.of(2026, 5, 20)))
         assertEquals("?", shortAgeLabel(null))
+    }
+
+    @Test
+    fun thumbnailSideFollowsScreenWidthWithA600Floor() {
+        assertEquals(600, PhotoStore.thumbnailSidePx(720))
+        assertEquals(600, PhotoStore.thumbnailSidePx(1080))
+        assertEquals(720, PhotoStore.thumbnailSidePx(1440))
+        assertEquals(1200, PhotoStore.thumbnailSidePx(3000))
     }
 
     @Test
