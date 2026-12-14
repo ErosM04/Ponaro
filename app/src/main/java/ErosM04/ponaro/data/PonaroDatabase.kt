@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class],
-    version = 11,
+    version = 10,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -23,15 +23,18 @@ abstract class PonaroDatabase : RoomDatabase() {
         // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                // Only pre-8 test installs are reset; 8→9 onward must migrate.
+                // Only pre-8 test installs are reset; 8→9 and 9→10 must migrate.
                 .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7)
-                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
                 .addCallback(Seed)
                 .build()
 
-        /** Adds the main-zone flag and marks the current "Zona principale" (or the first zone). */
-        private val MIGRATION_10_11 = object : Migration(10, 11) {
+        /** Adds the single-row settings table, the fast mode and the main-zone flag. */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
             override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
+                )
                 db.execSQL("ALTER TABLE `zones` ADD COLUMN `isMain` INTEGER NOT NULL DEFAULT 0")
                 db.execSQL(
                     "UPDATE `zones` SET `isMain` = 1 WHERE `id` = " +
@@ -40,15 +43,6 @@ abstract class PonaroDatabase : RoomDatabase() {
                 db.execSQL(
                     "UPDATE `zones` SET `isMain` = 1 WHERE `id` = (SELECT `id` FROM `zones` ORDER BY `id` LIMIT 1) " +
                         "AND NOT EXISTS (SELECT 1 FROM `zones` WHERE `isMain` = 1)",
-                )
-            }
-        }
-
-        /** Adds the single-row settings table used by the fast mode. */
-        private val MIGRATION_9_10 = object : Migration(9, 10) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
                 )
             }
         }
