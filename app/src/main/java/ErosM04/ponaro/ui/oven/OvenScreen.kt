@@ -368,8 +368,10 @@ private fun OvenCard(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .size(30.dp)
-                                .rotate(arrow)
-                                .padding(7.dp),
+                                .clip(CircleShape)
+                                .clickable(onClick = onToggle)
+                                .padding(7.dp)
+                                .rotate(arrow),
                         )
                     }
                 }
