@@ -14,6 +14,9 @@ data class Zone(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val colorIndex: Int = 0,
+    /** The main zone can't be deleted, even if renamed. */
+    @ColumnInfo(defaultValue = "0")
+    val isMain: Boolean = false,
 )
 
 @Entity(

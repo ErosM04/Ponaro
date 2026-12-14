@@ -116,7 +116,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
 
     /** The main zone can't be deleted. Chickens of a removed zone move to the main zone. */
     suspend fun deleteZone(zone: Zone): Boolean {
-        if (zone.name.equals("Zona principale", ignoreCase = true)) return false
+        if (zone.isMain) return false
         db.withTransaction {
             val target = dao.mainZoneId()?.takeIf { it != zone.id } ?: dao.firstOtherZone(zone.id)
             if (target != null) dao.reassignZone(zone.id, target)

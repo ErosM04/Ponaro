@@ -75,6 +75,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val visibleZones = state.zones.filter { matchesSearch(it.name, query) }
+    val mainZoneName = state.zones.firstOrNull { it.isMain }?.name ?: "Zona principale"
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -133,7 +134,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(visibleZones, key = { it.id }) { zone ->
-                val isMain = zone.name.equals("Zona principale", ignoreCase = true)
+                val isMain = zone.isMain
                 Surface(
                     shape = PonaroShape,
                     color = MaterialTheme.colorScheme.surface,
@@ -199,7 +200,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "Le galline di una zona eliminata vengono spostate nella Zona principale.",
+                        "Le galline di una zona eliminata vengono spostate nella zona principale («$mainZoneName»).",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -222,7 +223,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     toDelete?.let { zone ->
         ConfirmDialog(
             title = "Eliminare ${zone.name}?",
-            text = "Le galline di questa zona passeranno alla Zona principale.",
+            text = "Le galline di questa zona passeranno nella zona principale («$mainZoneName»).",
             onConfirm = { viewModel.delete(zone) },
             onDismiss = { toDelete = null },
         )
@@ -287,7 +288,7 @@ private fun ZoneEditorDialog(
             TextButton(
                 enabled = name.isNotBlank(),
                 onClick = {
-                    onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex))
+                    onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex, isMain = zone.isMain))
                     onDismiss()
                 },
             ) { Text("Salva") }

@@ -55,7 +55,7 @@ interface PonaroDao {
     @Update
     suspend fun updateSettings(settings: AppSettings)
 
-    @Query("SELECT id FROM zones WHERE name = 'Zona principale' LIMIT 1")
+    @Query("SELECT id FROM zones WHERE isMain = 1 LIMIT 1")
     suspend fun mainZoneId(): Long?
 
     @Query("SELECT id FROM zones ORDER BY id LIMIT 1")

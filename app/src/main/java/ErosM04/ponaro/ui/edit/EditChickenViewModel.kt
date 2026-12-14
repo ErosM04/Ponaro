@@ -91,7 +91,7 @@ class EditChickenViewModel(
                     _state.update { s ->
                         s.copy(
                             zones = list,
-                            zoneId = s.zoneId ?: list.firstOrNull { it.name == "Zona principale" }?.id
+                            zoneId = s.zoneId ?: list.firstOrNull { it.isMain }?.id
                                 ?: list.firstOrNull()?.id,
                         )
                     }
