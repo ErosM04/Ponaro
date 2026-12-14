@@ -1,8 +1,10 @@
 package ErosM04.ponaro.ui.update
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -74,14 +76,23 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    if (progress == null) {
-                        CircularProgressIndicator()
-                    } else {
-                        CircularProgressIndicator(progress = { progress })
+                    Box(
+                        modifier = Modifier.size(120.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (progress == null) {
+                            CircularProgressIndicator(modifier = Modifier.fillMaxSize())
+                        } else {
+                            CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize())
+                        }
+                        Text(
+                            progress?.let { "${(it * 100).toInt()}%" } ?: "…",
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
                     }
-                    Text(progress?.let { "${(it * 100).toInt()}%" } ?: "Preparazione…")
                 }
             },
             confirmButton = {},
