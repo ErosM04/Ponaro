@@ -82,9 +82,13 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
                         contentAlignment = Alignment.Center,
                     ) {
                         if (progress == null) {
-                            CircularProgressIndicator(modifier = Modifier.fillMaxSize())
+                            CircularProgressIndicator(modifier = Modifier.fillMaxSize(), strokeWidth = 8.dp)
                         } else {
-                            CircularProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxSize())
+                            CircularProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxSize(),
+                                strokeWidth = 8.dp,
+                            )
                         }
                         Text(
                             progress?.let { "${(it * 100).toInt()}%" } ?: "…",
