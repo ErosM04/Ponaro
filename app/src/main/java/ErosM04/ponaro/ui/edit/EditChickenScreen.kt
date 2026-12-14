@@ -40,6 +40,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,6 +88,7 @@ import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,6 +111,9 @@ fun EditChickenScreen(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val deathDateError = "La data di dipartita deve essere uguale o successiva a quella di nascita"
     var confirmDelete by remember { mutableStateOf(false) }
     var showClutchDialog by remember { mutableStateOf(false) }
     var pendingCamera by remember { mutableStateOf<Uri?>(null) }
@@ -129,6 +136,7 @@ fun EditChickenScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -183,37 +191,39 @@ fun EditChickenScreen(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.size(92.dp).clip(PonaroShape),
                             )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(4.dp)
-                                    .size(24.dp)
-                                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
-                                    .clickable { viewModel.removePhoto(path) },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
-                            }
-                            if (index > 0) {
-                                PhotoMoveButton(
-                                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    description = "Sposta a sinistra",
-                                    modifier = Modifier.align(Alignment.BottomStart),
-                                    onClick = { viewModel.movePhoto(index, -1) },
-                                )
-                            }
-                            if (index < state.photos.lastIndex) {
-                                PhotoMoveButton(
-                                    icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                                    description = "Sposta a destra",
-                                    modifier = Modifier.align(Alignment.BottomEnd),
-                                    onClick = { viewModel.movePhoto(index, 1) },
-                                )
+                            if (!state.inOven) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(4.dp)
+                                        .size(24.dp)
+                                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                                        .clickable { viewModel.removePhoto(path) },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
+                                }
+                                if (index > 0) {
+                                    PhotoMoveButton(
+                                        icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        description = "Sposta a sinistra",
+                                        modifier = Modifier.align(Alignment.BottomStart),
+                                        onClick = { viewModel.movePhoto(index, -1) },
+                                    )
+                                }
+                                if (index < state.photos.lastIndex) {
+                                    PhotoMoveButton(
+                                        icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                                        description = "Sposta a destra",
+                                        modifier = Modifier.align(Alignment.BottomEnd),
+                                        onClick = { viewModel.movePhoto(index, 1) },
+                                    )
+                                }
                             }
                         }
                     }
                 }
-                if (state.photos.size < 3) {
+                if (!state.inOven && state.photos.size < 3) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             shape = PonaroShape,
@@ -263,10 +273,34 @@ fun EditChickenScreen(
                 DateField(
                     label = "Data di nascita",
                     epochDay = state.birthDate,
-                    onPick = { viewModel.setBirthDate(it) },
+                    onPick = { picked ->
+                        val departure = state.deathDate
+                        if (departure != null && picked > departure) {
+                            viewModel.setDeathDate(null)
+                            scope.launch { snackbarHostState.showSnackbar(deathDateError) }
+                        }
+                        viewModel.setBirthDate(picked)
+                    },
                     onClear = { viewModel.setBirthDate(null) },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (state.inOven) {
+                    DateField(
+                        label = "Data di dipartita",
+                        epochDay = state.deathDate,
+                        onPick = { picked ->
+                            val birth = state.birthDate
+                            if (birth != null && picked < birth) {
+                                viewModel.setDeathDate(null)
+                                scope.launch { snackbarHostState.showSnackbar(deathDateError) }
+                            } else {
+                                viewModel.setDeathDate(picked)
+                            }
+                        },
+                        onClear = { viewModel.setDeathDate(null) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Fa uova", style = MaterialTheme.typography.bodyLarge)
@@ -373,7 +407,7 @@ fun EditChickenScreen(
                     },
                 )
                 val clutchOptions = state.allClutches.filter {
-                    state.broodyHenId == null || it.henId == state.broodyHenId
+                    it.henId != state.id && (state.broodyHenId == null || it.henId == state.broodyHenId)
                 }
                 val nameById = state.chickens.associateBy { it.id }
                 val clutchIndex = clutchOptions.indexOfFirst { it.id == state.originClutchId }

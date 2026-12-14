@@ -335,8 +335,7 @@ fun HomeScreen(
         ConfirmDialog(
             title = "Mettere ${chicken.name} in forno?",
             text = "${if (male) "Il gallo" else "La gallina"} sarà ${if (male) "spostato" else "spostata"} " +
-                "nella schermata Forno e non potrà più essere ${if (male) "modificato" else "modificata"}. " +
-                "Verranno eliminate tutte le foto tranne la principale.",
+                "nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.",
             confirmLabel = "In forno",
             onConfirm = {
                 scope.launch {
@@ -599,14 +598,18 @@ private fun ExpandedDetails(
         modifier = Modifier.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(0.9f))
-            Detail(
-                "Aggiunta",
-                formatDate(Instant.ofEpochMilli(chicken.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()),
-                Modifier.weight(1.4f),
-            )
-            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.9f))
+        val addedDay = Instant.ofEpochMilli(chicken.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
+        // In the 2-column grid each value gets a full row so it can't be clipped.
+        if (compact) {
+            Detail("Nascita", formatDate(chicken.birthDate), Modifier.fillMaxWidth())
+            Detail("Aggiunta", formatDate(addedDay), Modifier.fillMaxWidth())
+            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(0.9f))
+                Detail("Aggiunta", formatDate(addedDay), Modifier.weight(1.4f))
+                if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.9f))
+            }
         }
         CharacteristicChips(
             ovaiola = chicken.ovaiola,

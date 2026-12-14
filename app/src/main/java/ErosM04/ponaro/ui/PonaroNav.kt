@@ -235,7 +235,13 @@ fun PonaroRoot() {
                 composable("breeds") { BreedsScreen(repository, onOpenSettings = openSettings) }
                 composable("zones") { ZonesScreen(repository, onOpenSettings = openSettings) }
                 composable("clutches") { ClutchesScreen(repository, onOpenSettings = openSettings) }
-                composable("oven") { OvenScreen(repository, onOpenSettings = openSettings) }
+                composable("oven") {
+                    OvenScreen(
+                        repository = repository,
+                        onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                        onOpenSettings = openSettings,
+                    )
+                }
                 composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
                 composable(
                     route = EDIT_ROUTE,

@@ -25,6 +25,8 @@ data class EditState(
     val name: String = "",
     val sex: Sex? = null,
     val birthDate: Long? = null,
+    val deathDate: Long? = null,
+    val inOven: Boolean = false,
     val laysEggs: Boolean = false,
     val breedId: Long? = null,
     val zoneId: Long? = null,
@@ -114,6 +116,8 @@ class EditChickenViewModel(
                             name = chicken.name,
                             sex = chicken.sex,
                             birthDate = chicken.birthDate,
+                            deathDate = chicken.deathDate,
+                            inOven = chicken.inOven,
                             laysEggs = chicken.laysEggs,
                             breedId = chicken.breedId,
                             zoneId = chicken.zoneId,
@@ -149,6 +153,8 @@ class EditChickenViewModel(
     }
 
     fun setBirthDate(value: Long?) = _state.update { it.copy(birthDate = value) }
+
+    fun setDeathDate(value: Long?) = _state.update { it.copy(deathDate = value) }
 
     fun setLaysEggs(value: Boolean) = _state.update {
         if (it.sex != Sex.FEMALE) it else it.copy(laysEggs = value)
@@ -204,11 +210,15 @@ class EditChickenViewModel(
     }
 
     fun setOriginClutch(id: Long?) = _state.update { s ->
-        s.copy(
-            originClutchId = id,
-            broodyHenId = if (id == null) s.broodyHenId
-            else s.allClutches.find { it.id == id }?.henId ?: s.broodyHenId,
-        )
+        val clutch = s.allClutches.find { it.id == id }
+        if (clutch != null && clutch.henId == s.id) {
+            s
+        } else {
+            s.copy(
+                originClutchId = id,
+                broodyHenId = if (id == null) s.broodyHenId else clutch?.henId ?: s.broodyHenId,
+            )
+        }
     }
 
     fun addPhoto(bitmap: Bitmap) {
@@ -265,6 +275,8 @@ class EditChickenViewModel(
                         name = s.name.trim(),
                         sex = s.sex,
                         birthDate = s.birthDate,
+                        deathDate = s.deathDate,
+                        inOven = s.inOven,
                         addedAt = s.addedAt,
                         laysEggs = if (s.sex == Sex.FEMALE) s.laysEggs else false,
                         breedId = s.breedId,

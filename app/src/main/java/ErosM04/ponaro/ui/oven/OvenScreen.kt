@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -100,14 +101,13 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
-import java.time.Instant
-import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OvenScreen(
     repository: PonaroRepository,
+    onEdit: (Long) -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -164,7 +164,11 @@ fun OvenScreen(
                                 contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
                             )
                         }
-                        SortMenu(state.sortBy, onSort = viewModel::setSort)
+                        SortMenu(
+                            selected = state.sortBy,
+                            options = SortBy.entries.filter { it != SortBy.ADDED },
+                            onSort = viewModel::setSort,
+                        )
                         IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
@@ -224,6 +228,7 @@ fun OvenScreen(
                                     expanded = chicken.id in state.expanded,
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onResurrect = { pendingResurrect = chicken },
+                                    onEdit = { onEdit(chicken.id) },
                                     onOpenPhoto = { viewer = it },
                                 )
                             }
@@ -240,6 +245,7 @@ fun OvenScreen(
                             expanded = chicken.id in state.expanded,
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onResurrect = { pendingResurrect = chicken },
+                            onEdit = { onEdit(chicken.id) },
                             onOpenPhoto = { viewer = it },
                         )
                     }
@@ -277,6 +283,7 @@ fun OvenScreen(
                                     expanded = chicken.id in state.expanded,
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onResurrect = { pendingResurrect = chicken },
+                                    onEdit = { onEdit(chicken.id) },
                                     onOpenPhoto = { viewer = it },
                                 )
                             }
@@ -293,6 +300,7 @@ fun OvenScreen(
                             expanded = chicken.id in state.expanded,
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onResurrect = { pendingResurrect = chicken },
+                            onEdit = { onEdit(chicken.id) },
                             onOpenPhoto = { viewer = it },
                         )
                     }
@@ -309,8 +317,7 @@ fun OvenScreen(
         val male = chicken.sex == Sex.MALE
         ConfirmDialog(
             title = "Riportare ${chicken.name} in vita?",
-            text = "${if (male) "Il gallo" else "La gallina"} tornerà tra quelle vive in Home e potrà di nuovo " +
-                "essere ${if (male) "modificato" else "modificata"}.",
+            text = "${if (male) "Il gallo" else "La gallina"} tornerà tra quelle vive in Home.",
             confirmLabel = "Riporta in vita",
             onConfirm = { scope.launch { repository.resurrect(chicken) } },
             onDismiss = { pendingResurrect = null },
@@ -319,14 +326,14 @@ fun OvenScreen(
 }
 
 @Composable
-private fun SortMenu(selected: SortBy, onSort: (SortBy) -> Unit) {
+private fun SortMenu(selected: SortBy, options: List<SortBy>, onSort: (SortBy) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
             Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "Ordina")
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            SortBy.entries.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option.label, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
                     leadingIcon = {
@@ -353,6 +360,7 @@ private fun OvenCard(
     expanded: Boolean,
     onToggle: () -> Unit,
     onResurrect: () -> Unit,
+    onEdit: () -> Unit,
     onOpenPhoto: (String) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
@@ -391,6 +399,16 @@ private fun OvenCard(
                                 .size(30.dp)
                                 .clip(CircleShape)
                                 .clickable(onClick = onResurrect)
+                                .padding(7.dp),
+                        )
+                        Icon(
+                            Icons.Rounded.Settings,
+                            contentDescription = "Modifica",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .clickable(onClick = onEdit)
                                 .padding(7.dp),
                         )
                         Icon(
@@ -463,6 +481,14 @@ private fun OvenCard(
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
+                            IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
+                                Icon(
+                                    Icons.Rounded.Settings,
+                                    contentDescription = "Modifica",
+                                    modifier = Modifier.size(18.dp),
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -500,7 +526,7 @@ private fun OvenCard(
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    OvenDetails(chicken, clutchCount, onOpenPhoto = onOpenPhoto)
+                    OvenDetails(chicken, clutchCount, grid, onOpenPhoto = onOpenPhoto)
                 }
             }
         }
@@ -512,6 +538,7 @@ private fun OvenCard(
 private fun OvenDetails(
     chicken: Chicken,
     clutchCount: Int,
+    grid: Boolean,
     onOpenPhoto: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -519,15 +546,17 @@ private fun OvenDetails(
         modifier = Modifier.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Detail("Dipartita", formatDate(chicken.deathDate), Modifier.weight(1.1f))
-            Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(1f))
-            Detail(
-                "Aggiunta",
-                formatDate(Instant.ofEpochMilli(chicken.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()),
-                Modifier.weight(1.2f),
-            )
-            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.8f))
+        // In the 2-column grid each value gets a full row so it can't be clipped.
+        if (grid) {
+            Detail("Nascita", formatDate(chicken.birthDate), Modifier.fillMaxWidth())
+            Detail("Dipartita", formatDate(chicken.deathDate), Modifier.fillMaxWidth())
+            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(1f))
+                Detail("Dipartita", formatDate(chicken.deathDate), Modifier.weight(1f))
+                if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.8f))
+            }
         }
         CharacteristicChips(
             ovaiola = chicken.ovaiola,

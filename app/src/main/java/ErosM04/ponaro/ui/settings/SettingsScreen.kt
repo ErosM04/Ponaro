@@ -167,7 +167,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
             FormSection("Ordinamento predefinito", spacing = 2.dp) {
-                SortBy.entries.filter { target == DefaultTarget.OVEN || it != SortBy.DEPARTURE }.forEach { option ->
+                SortBy.entries.filter {
+                    if (target == DefaultTarget.OVEN) it != SortBy.ADDED else it != SortBy.DEPARTURE
+                }.forEach { option ->
                     SettingsRadio(
                         selected = defaults.sortBy == option,
                         title = option.label,

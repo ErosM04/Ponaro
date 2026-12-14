@@ -42,7 +42,8 @@ class OvenViewModel(
     init {
         viewModelScope.launch {
             defaults.collect { value ->
-                sortBy.value = value.sortBy
+                // Old saved defaults can still carry "Data di aggiunta", no longer offered in Forno.
+                sortBy.value = if (value.sortBy == SortBy.ADDED) SortBy.NAME else value.sortBy
                 grid.value = value.grid
                 ascending.value = value.ascending
             }
@@ -77,7 +78,7 @@ class OvenViewModel(
         val sorted = when (sort) {
             SortBy.NAME -> d.chickens.sortedBy { it.name.lowercase() }
             SortBy.BIRTH -> d.chickens.sortedBy { it.birthDate ?: Long.MAX_VALUE }
-            SortBy.ADDED -> d.chickens.sortedBy { it.addedAt }
+            SortBy.ADDED -> d.chickens.sortedBy { it.name.lowercase() } // fallback: no longer offered in Forno
             SortBy.ZONE -> d.chickens.sortedWith(
                 compareBy<Chicken> { d.zones[it.zoneId]?.name?.lowercase() ?: "\uFFFF" }
                     .thenBy { it.name.lowercase() },
