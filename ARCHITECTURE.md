@@ -21,7 +21,7 @@ Caratteristiche principali:
 - Galline con 0-3 foto (galleria o fotocamera), ritagliabili, compresse e salvate nella memoria interna dell'app.
 - Nome automatico `Gallina_X` / `Gallo_X` / `Gallx_X` quando non specificato.
 - Sesso maschio / femmina / sconosciuto; l'uovo e il loro numero di covate sono mostrati e impostabili solo per le femmine.
-- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina.
+- Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina; salvare una razza utente propaga le caratteristiche a tutte le sue galline.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
@@ -243,6 +243,10 @@ Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_
 
 `ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). Le foto archiviate usano `thumbFile` (o `file` a schermo intero); gli asset delle razze predefinite vengono caricati da Coil con URI `file:///android_asset/...` e disk cache disattivata, così usano la memory cache condivisa e il ridimensionamento per composable. `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
+### Modifica di una razza
+
+`PonaroRepository.saveBreed`, aggiornando una razza utente non ibrida, copia `ovaiola`, `carne`, `ornamentale`, `nana`, `gigante` e `particolarita` su tutte le galline con quel `breedId` nella stessa transazione. Le personalizzazioni fatte nella singola gallina vengono quindi sovrascritte al salvataggio della razza; l'editor lo ricorda con una riga di testo. L'ibrido è escluso perché ha caratteristiche sempre `null` e le sue galline le scelgono a mano; le razze predefinite non sono modificabili.
+
 ### Picker con immagine
 
 `PickerField` accetta `optionLeading` / `selectedLeading`: i menu a tendina di razza, ascendenza, zona e gallina covatrice mostrano l'immagine principale accanto al nome. Gli avatar piccoli (`BreedAvatarSmall`, `ChickenAvatarSmall`) sono 34 dp e le voci del menu usano 18 sp.
@@ -364,7 +368,6 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - **Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
-- **Caratteristiche copiate**: modificare una razza non aggiorna le galline già assegnate. È una scelta consapevole, ma va ricordata.
 - **Cambio sesso non pulisce le covate**: una femmina con covate convertita in maschio le mantiene nel DB (nascoste), e la schermata Covate può ancora raggrupparle. Meglio chiedere all'utente se vuole cambiare sesso considerando che le covate andranno eliminate.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
@@ -410,7 +413,6 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 6. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
 7. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
 8. **Albero genealogico** delle ascendenze, utile per la selezione.
-9. **Propagazione opzionale** delle modifiche razza alle galline, con dialogo "aggiornare anche le galline esistenti?".
 
 ---
 

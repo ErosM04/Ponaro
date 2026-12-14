@@ -426,6 +426,14 @@ private fun BreedEditorSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            if (breed.id != 0L) {
+                Text(
+                    "Salvando, caratteristiche e particolarità vengono aggiornate in tutte le galline di questa razza.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             Button(
                 onClick = {
                     onSave(

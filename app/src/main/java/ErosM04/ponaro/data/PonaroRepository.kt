@@ -95,8 +95,21 @@ class PonaroRepository(private val db: PonaroDatabase) {
             ovaiola = null, carne = null, ornamentale = null, nana = null, gigante = null,
             particolarita = null,
         ) else breed
-        return if (value.id == 0L) dao.insertBreed(value) else {
+        if (value.id == 0L) return dao.insertBreed(value)
+        return db.withTransaction {
             dao.updateBreed(value)
+            // Custom breeds push their traits to every chicken of that breed.
+            if (!value.isDefault && !value.isHybrid) {
+                dao.updateBreedTraits(
+                    breedId = value.id,
+                    ovaiola = value.ovaiola,
+                    carne = value.carne,
+                    ornamentale = value.ornamentale,
+                    nana = value.nana,
+                    gigante = value.gigante,
+                    particolarita = value.particolarita,
+                )
+            }
             value.id
         }
     }
