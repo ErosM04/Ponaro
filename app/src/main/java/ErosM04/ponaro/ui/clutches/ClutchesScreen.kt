@@ -114,20 +114,17 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    if (searchActive) {
-                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca covate")
-                    } else {
-                        Column {
-                            Text("Covate", style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                "Totale: $totalClutches",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Column {
+                        Text("Covate", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "Totale: $totalClutches",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
                 actions = {
@@ -150,6 +147,15 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     SettingsIconButton(onOpenSettings)
                 },
             )
+            if (searchActive) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Cerca covate",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(

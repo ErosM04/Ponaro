@@ -113,20 +113,17 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    if (searchActive) {
-                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca razze")
-                    } else {
-                        Column {
-                            Text("Razze", style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                "${catalog.size} ${if (catalog.size == 1) "razza" else "razze"} nel catalogo",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Column {
+                        Text("Razze", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "${catalog.size} ${if (catalog.size == 1) "razza" else "razze"} nel catalogo",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
                 actions = {
@@ -137,6 +134,15 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     SettingsIconButton(onOpenSettings)
                 },
             )
+            if (searchActive) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Cerca razze",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(

@@ -139,20 +139,17 @@ fun OvenScreen(
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 title = {
-                    if (searchActive) {
-                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca galline")
-                    } else {
-                        Column {
-                            Text("Forno", style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} in forno",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Column {
+                        Text("Forno", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} in forno",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
                 actions = {
@@ -178,6 +175,15 @@ fun OvenScreen(
                     SettingsIconButton(onOpenSettings)
                 },
             )
+            if (searchActive) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Cerca galline",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            }
         },
     ) { padding ->
         if (state.chickens.isEmpty()) {

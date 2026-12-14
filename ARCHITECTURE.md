@@ -29,7 +29,7 @@ Caratteristiche principali:
 - Zone con 8 colori fissi e "Zona principale" predefinita.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
-- Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in app bar e X che svuota e annulla il filtro.
+- Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in cima alla schermata, sotto l'app bar, e X che svuota e annulla il filtro.
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto, preferenze (tema e ordinamenti) e manifest.
@@ -357,7 +357,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ### Funzionalità
 
-- **Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca in app bar, ma non ci sono filtri per razza, zona, sesso o caratteristiche. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
+- **Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar, ma non ci sono filtri per razza, zona, sesso o caratteristiche. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un **albero genealogico**.
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Le foto delle razze non si riordinano, non c'è rotazione manuale e non ci sono thumbnail separate, quindi Coil decodifica immagini fino a 1200 px anche nelle liste.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.

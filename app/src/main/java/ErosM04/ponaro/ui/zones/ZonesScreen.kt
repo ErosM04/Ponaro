@@ -80,20 +80,17 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
-                    if (searchActive) {
-                        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Cerca zone")
-                    } else {
-                        Column {
-                            Text("Zone", style = MaterialTheme.typography.headlineMedium)
-                            Text(
-                                "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    Column {
+                        Text("Zone", style = MaterialTheme.typography.headlineMedium)
+                        Text(
+                            "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 },
                 actions = {
@@ -104,6 +101,15 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     SettingsIconButton(onOpenSettings)
                 },
             )
+            if (searchActive) {
+                SearchField(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = "Cerca zone",
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
