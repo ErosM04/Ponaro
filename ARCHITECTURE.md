@@ -61,7 +61,7 @@ app/src/main/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
-│   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts)
+│   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
@@ -72,7 +72,7 @@ app/src/main/
 │   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
 │   │   ├── oven/                    FornoScreen + OvenViewModel (galline mangiate/vendute)
 │   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
-│   │   └── settings/                SettingsScreen (tema, ordinamento default, prestazioni, esporta/importa backup)
+│   │   └── settings/                SettingsScreen (tema, ordinamento default, prestazioni, backup, informazioni sull'app)
 │   ├── update/
 │   │   ├── ReleaseNotes.kt          Parsing del body markdown delle release e confronto versioni
 │   │   └── UpdateViewModel.kt       Controllo aggiornamenti, download APK in cache e installazione

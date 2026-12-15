@@ -1,5 +1,8 @@
 package ErosM04.ponaro.ui.settings
 
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageInfo
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,6 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.FileDownload
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.LogoDev
+import androidx.compose.material.icons.rounded.Report
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
@@ -45,7 +51,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.core.content.pm.PackageInfoCompat
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Backup
 import ErosM04.ponaro.data.DefaultTarget
@@ -55,6 +63,7 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.FormSection
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ThemeMode
 import java.time.LocalDate
@@ -237,6 +246,44 @@ fun SettingsScreen(onBack: () -> Unit) {
                     title = "Importa backup",
                     subtitle = "Ripristina dati e foto da un archivio .zip",
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
+                )
+            }
+            FormSection("Informazioni sull'app", spacing = 2.dp) {
+                val info = remember(context) { loadPackageInfo(context) }
+                InfoRow(
+                    icon = PonaroIcons.Mobile,
+                    label = "Nome app",
+                    value = context.applicationInfo.loadLabel(context.packageManager).toString(),
+                )
+                InfoRow(
+                    icon = PonaroIcons.Steppers,
+                    label = "Versione",
+                    value = "v${info?.versionName ?: "?"}",
+                )
+                InfoRow(
+                    icon = PonaroIcons.Steppers,
+                    label = "Numero di build",
+                    value = info?.let { PackageInfoCompat.getLongVersionCode(it).toString() } ?: "?",
+                )
+                InfoRow(
+                    icon = PonaroIcons.GitHub,
+                    label = "Progetto GitHub",
+                    onClick = { openUrl(context, "https://github.com/ErosM04/Ponaro") },
+                    trailing = Icons.Rounded.Link,
+                )
+                InfoRow(
+                    icon = Icons.Rounded.LogoDev,
+                    label = "Creatore",
+                    value = "ErosM04",
+                    onClick = { openUrl(context, "https://github.com/ErosM04") },
+                    link = true,
+                )
+                InfoRow(
+                    icon = Icons.Rounded.Report,
+                    label = "Segnalazione problemi",
+                    onClick = { openUrl(context, "https://github.com/ErosM04/Ponaro/issues") },
+                    trailing = Icons.Rounded.Link,
+                    trailingTint = MaterialTheme.colorScheme.error,
                 )
             }
             Spacer(Modifier.height(100.dp))
@@ -434,4 +481,53 @@ private fun SettingsAction(
             )
         }
     }
+}
+
+@Composable
+private fun InfoRow(
+    icon: ImageVector,
+    label: String,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    link: Boolean = false,
+    trailing: ImageVector? = null,
+    trailingTint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (value != null) {
+            Text(
+                value,
+                modifier = if (link && onClick != null) Modifier.clip(PonaroShape).clickable(onClick = onClick) else Modifier,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (link) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                textDecoration = if (link) TextDecoration.Underline else null,
+            )
+        }
+        if (trailing != null && onClick != null) {
+            IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
+                Icon(
+                    trailing,
+                    contentDescription = "Apri $label",
+                    tint = trailingTint,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Suppress("DEPRECATION")
+private fun loadPackageInfo(context: Context): PackageInfo? =
+    runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+
+private fun openUrl(context: Context, url: String) {
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
