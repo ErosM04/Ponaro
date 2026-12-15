@@ -296,36 +296,36 @@ class EditChickenViewModel(
         val ancestry2 = if (breed != null && !breed.isHybrid) null else s.ancestry2Id
         viewModelScope.launch {
             try {
+                val chicken = Chicken(
+                    id = s.id,
+                    name = s.name.trim(),
+                    sex = s.sex,
+                    birthDate = s.birthDate,
+                    deathDate = s.deathDate,
+                    inOven = s.inOven,
+                    addedAt = s.addedAt,
+                    laysEggs = if (s.sex == Sex.FEMALE) s.laysEggs else false,
+                    breedId = s.breedId,
+                    zoneId = s.zoneId,
+                    photos = s.photos,
+                    ovaiola = s.ovaiola,
+                    carne = s.carne,
+                    ornamentale = s.ornamentale,
+                    nana = s.nana,
+                    gigante = s.gigante,
+                    particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
+                    broodyHenId = s.broodyHenId,
+                    originClutchId = s.originClutchId,
+                    ancestry1Id = ancestry1,
+                    ancestry2Id = ancestry2,
+                    notes = s.notes.trim(),
+                )
                 // A female turned male/unknown: her clutches and the references to them go away.
                 if (s.id != 0L && originalSex == Sex.FEMALE && s.sex != Sex.FEMALE) {
-                    repository.clearClutchesOf(s.id)
+                    repository.saveChickenClearingClutches(chicken)
+                } else {
+                    repository.saveChicken(chicken)
                 }
-                repository.saveChicken(
-                    Chicken(
-                        id = s.id,
-                        name = s.name.trim(),
-                        sex = s.sex,
-                        birthDate = s.birthDate,
-                        deathDate = s.deathDate,
-                        inOven = s.inOven,
-                        addedAt = s.addedAt,
-                        laysEggs = if (s.sex == Sex.FEMALE) s.laysEggs else false,
-                        breedId = s.breedId,
-                        zoneId = s.zoneId,
-                        photos = s.photos,
-                        ovaiola = s.ovaiola,
-                        carne = s.carne,
-                        ornamentale = s.ornamentale,
-                        nana = s.nana,
-                        gigante = s.gigante,
-                        particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
-                        broodyHenId = s.broodyHenId,
-                        originClutchId = s.originClutchId,
-                        ancestry1Id = ancestry1,
-                        ancestry2Id = ancestry2,
-                        notes = s.notes.trim(),
-                    ),
-                )
                 photoCommitted = true
                 (originalPhotos - s.photos.toSet()).forEach { PhotoStore.delete(getApplication(), it) }
                 withContext(Dispatchers.Main) { onSaved() }

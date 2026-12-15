@@ -289,7 +289,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 - `saveChicken` forza `laysEggs = false` per maschi e sessi sconosciuti.
 - La UI mostra lo switch uova e il badge uovo solo per le femmine; le altre selezioni lo azzerano.
 - Le covate si possono aggiungere solo a galline femmine salvate (dalla schermata Covate o dal form gallina).
-- Cambiare sesso a una femmina con covate da "Femmina" a "Maschio" o "?" mostra un dialog di conferma (Annulla / "Transizione 🏳️‍⚧️"): il nuovo sesso resta solo nello stato del form e al salvataggio `PonaroRepository.clearClutchesOf` cancella in transazione le sue covate, azzera `broodyHenId` delle altre galline che la indicavano come covatrice e `originClutchId` di quelle nate dalle sue covate. Chiudendo il form senza salvare non viene cancellato nulla. Se il sesso torna femmina prima del salvataggio la pulizia non avviene (`originalSex` confrontato in `save`).
+- Cambiare sesso a una femmina con covate da "Femmina" a "Maschio" o "?" mostra un dialog di conferma (Annulla / "Transizione 🏳️‍⚧️"): il nuovo sesso resta solo nello stato del form e al salvataggio `PonaroRepository.saveChickenClearingClutches` salva la gallina e cancella in un'unica transazione le sue covate, azzera `broodyHenId` delle altre galline che la indicavano come covatrice e `originClutchId` di quelle nate dalle sue covate; se il salvataggio fallisce non viene cancellato nulla. Chiudendo il form senza salvare non succede niente. Se il sesso torna femmina prima del salvataggio la pulizia non avviene (`originalSex` confrontato in `save`).
 
 ### Calendario
 
@@ -391,8 +391,8 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - **Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
-- **Cambio sesso non atomico**: `EditChickenViewModel.save` chiama `clearClutchesOf` e poi `saveChicken` in due transazioni separate; se il salvataggio fallisce le covate sono già state cancellate mentre il sesso resta quello vecchio. Inoltre una gallina già maschio con covate pregresse (dati vecchi o import) non passa dal dialog e non viene ripulita.
-- **Pulizia delle covate legata al form**: le covate vengono cancellate solo se il sesso viene cambiato dalla form della gallina; modifiche future al sesso fatte altrove devono chiamare `PonaroRepository.clearClutchesOf` a mano.
+- **Cambio sesso**: la pulizia avviene in un'unica transazione con il salvataggio (`saveChickenClearingClutches`), ma una gallina già non femmina con covate pregresse (dati vecchi o import) non passa dal dialog e non viene ripulita automaticamente.
+- **Pulizia delle covate legata al form**: le covate vengono cancellate solo se il sesso viene cambiato dalla form della gallina; modifiche future al sesso fatte altrove devono chiamare `PonaroRepository.saveChickenClearingClutches` (o `clearClutchesOf`) a mano.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
 ### Funzionalità
@@ -432,7 +432,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Cambio sesso in un'unica transazione**: aggiungere al repository un `saveChickenClearingClutches` che esegue `clearClutchesOf` e `saveChicken` dentro lo stesso `db.withTransaction`, così un salvataggio fallito non lascia la gallina senza covate. Aggiungere anche una pulizia una tantum delle galline già non femmine con covate.
+1. **Pulizia una tantum del sesso**: ripulire le covate delle galline già non femmine (dati vecchi o importati), ad esempio con una query in `Seed.onOpen` o una migrazione che applichi `clearClutchesOf` a chi non è femmina.
 2. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, cambio sesso con covate, crop, espansione tile, aggiunta covata).
 3. **Chiave asset separata** (o nome bloccato) per le razze predefinite.
 4. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).

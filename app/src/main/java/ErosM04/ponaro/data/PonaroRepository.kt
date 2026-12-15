@@ -51,6 +51,15 @@ class PonaroRepository(private val db: PonaroDatabase) {
     }
 
     /**
+     * Saves the chicken and removes its clutches in one transaction: a female turned male/unknown
+     * must not lose the clutches if the save fails.
+     */
+    suspend fun saveChickenClearingClutches(chicken: Chicken): Long = db.withTransaction {
+        clearClutchesOf(chicken.id)
+        saveChicken(chicken)
+    }
+
+    /**
      * Marks a chicken as eaten/sold, keeping only its main photo.
      * Returns the extra photo file names the caller must delete.
      */
