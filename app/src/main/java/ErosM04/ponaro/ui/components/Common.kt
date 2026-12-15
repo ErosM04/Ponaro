@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextDecoration
@@ -511,6 +512,23 @@ fun DateField(
 @Composable
 fun ConfirmDialog(
     title: String,
+    text: String,
+    confirmLabel: String = "Elimina",
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    destructive: Boolean = true,
+) = ConfirmDialog(
+    title = AnnotatedString(title),
+    text = text,
+    confirmLabel = confirmLabel,
+    onConfirm = onConfirm,
+    onDismiss = onDismiss,
+    destructive = destructive,
+)
+
+@Composable
+fun ConfirmDialog(
+    title: AnnotatedString,
     text: String,
     confirmLabel: String = "Elimina",
     onConfirm: () -> Unit,

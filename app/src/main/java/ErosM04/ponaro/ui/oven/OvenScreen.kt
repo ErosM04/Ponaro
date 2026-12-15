@@ -65,8 +65,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -316,7 +319,11 @@ fun OvenScreen(
     pendingResurrect?.let { chicken ->
         val male = chicken.sex == Sex.MALE
         ConfirmDialog(
-            title = "Riportare ${chicken.name} in vita?",
+            title = buildAnnotatedString {
+                append("Riportare ")
+                withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(chicken.name) }
+                append(" in vita?")
+            },
             text = "${if (male) "Il gallo" else "La gallina"} tornerà tra quelle vive in Home.",
             confirmLabel = "Riporta in vita",
             onConfirm = { scope.launch { repository.resurrect(chicken) } },

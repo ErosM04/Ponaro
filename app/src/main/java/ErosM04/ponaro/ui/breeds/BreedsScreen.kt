@@ -32,11 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -76,7 +74,6 @@ import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ConfirmDialog
-import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.ImageCropperDialog
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoImage
@@ -313,9 +310,30 @@ private fun BreedEditorSheet(
     var gigante by remember(breed.id) { mutableStateOf(breed.gigante) }
     var particolarita by remember(breed.id) { mutableStateOf(breed.particolarita.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var showSaveInfo by remember { mutableStateOf(false) }
-    var showDeleteInfo by remember { mutableStateOf(false) }
+    var showSaveConfirm by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
+
+    val saveBreed = {
+        onSave(
+            Breed(
+                id = breed.id,
+                name = name.trim(),
+                photo = photos.firstOrNull(),
+                photos = photos,
+                ovaiola = ovaiola,
+                carne = carne,
+                ornamentale = ornamentale,
+                nana = nana,
+                gigante = gigante,
+                particolarita = particolarita.trim().takeIf { it.isNotBlank() },
+                isHybrid = breed.isHybrid,
+                ancestry1Id = breed.ancestry1Id,
+                ancestry2Id = breed.ancestry2Id,
+                isDefault = breed.isDefault,
+            ),
+        )
+        (breed.photos - photos.toSet()).forEach(onDeletePhoto)
+    }
 
     val photoLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
@@ -437,67 +455,25 @@ private fun BreedEditorSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Button(
-                    onClick = {
-                        onSave(
-                            Breed(
-                                id = breed.id,
-                                name = name.trim(),
-                                photo = photos.firstOrNull(),
-                                photos = photos,
-                                ovaiola = ovaiola,
-                                carne = carne,
-                                ornamentale = ornamentale,
-                                nana = nana,
-                                gigante = gigante,
-                                particolarita = particolarita.trim().takeIf { it.isNotBlank() },
-                                isHybrid = breed.isHybrid,
-                                ancestry1Id = breed.ancestry1Id,
-                                ancestry2Id = breed.ancestry2Id,
-                                isDefault = breed.isDefault,
-                            ),
-                        )
-                        (breed.photos - photos.toSet()).forEach(onDeletePhoto)
-                    },
-                    enabled = name.isNotBlank(),
-                    shape = PonaroShape,
-                    modifier = Modifier.weight(1f),
-                ) { Text(if (breed.id == 0L) "Aggiungi razza" else "Salva razza") }
-                IconButton(onClick = { showSaveInfo = true }) {
-                    Icon(
-                        Icons.Rounded.Info,
-                        contentDescription = "Informazioni sul salvataggio",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Button(
+                onClick = {
+                    if (breed.id == 0L) saveBreed() else showSaveConfirm = true
+                },
+                enabled = name.isNotBlank(),
+                shape = PonaroShape,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (breed.id == 0L) "Aggiungi razza" else "Salva razza") }
 
             if (breed.id != 0L) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    shape = PonaroShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    OutlinedButton(
-                        onClick = { confirmDelete = true },
-                        shape = PonaroShape,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Elimina razza", color = MaterialTheme.colorScheme.error)
-                    }
-                    IconButton(onClick = { showDeleteInfo = true }) {
-                        Icon(
-                            Icons.Rounded.Info,
-                            contentDescription = "Informazioni sull'eliminazione",
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Elimina razza", color = MaterialTheme.colorScheme.error)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -520,7 +496,7 @@ private fun BreedEditorSheet(
     if (confirmDelete) {
         ConfirmDialog(
             title = "Eliminare ${breed.name}?",
-            text = "Le galline e le razze che la usano resteranno senza riferimento.",
+            text = "Le galline di questa razza avranno “Nessuna” come razza.",
             onConfirm = {
                 onDelete(breed)
                 onDismiss()
@@ -529,34 +505,15 @@ private fun BreedEditorSheet(
         )
     }
 
-    if (showSaveInfo) {
-        AlertDialog(
-            onDismissRequest = { showSaveInfo = false },
-            shape = PonaroShape,
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Salva razza") },
-            text = {
-                Text(
-                    "Le caratteristiche aggiornate vengono applicate alle galline che non hanno personalizzazioni. " +
-                        "Le modifiche fatte nella singola gallina restano invariate.",
-                )
-            },
-            confirmButton = {
-                DialogConfirmButton("Ok", onClick = { showSaveInfo = false })
-            },
-        )
-    }
-
-    if (showDeleteInfo) {
-        AlertDialog(
-            onDismissRequest = { showDeleteInfo = false },
-            shape = PonaroShape,
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Elimina razza") },
-            text = { Text("Le galline di questa razza avranno “Nessuna” come razza.") },
-            confirmButton = {
-                DialogConfirmButton("Ok", onClick = { showDeleteInfo = false })
-            },
+    if (showSaveConfirm) {
+        ConfirmDialog(
+            title = "Salvare ${name.trim()}?",
+            text = "Le caratteristiche aggiornate vengono applicate alle galline che non hanno personalizzazioni. " +
+                "Le modifiche fatte nella singola gallina restano invariate.",
+            confirmLabel = "Salva",
+            onConfirm = saveBreed,
+            onDismiss = { showSaveConfirm = false },
+            destructive = false,
         )
     }
 }
