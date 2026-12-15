@@ -31,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -53,6 +52,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.DialogConfirmButton
+import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
@@ -285,14 +286,15 @@ private fun ZoneEditorDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                text = "Salva",
                 enabled = name.isNotBlank(),
                 onClick = {
                     onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex, isMain = zone.isMain))
                     onDismiss()
                 },
-            ) { Text("Salva") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
     )
 }

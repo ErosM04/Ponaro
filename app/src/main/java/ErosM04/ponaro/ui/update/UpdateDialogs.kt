@@ -17,9 +17,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ErosM04.ponaro.ui.components.DialogConfirmButton
+import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.update.NoteSection
@@ -60,7 +60,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             title = { Text("Nuova versione disponibile") },
             text = { UpdateNotes(state) },
             confirmButton = { DialogConfirmButton("Aggiorna", viewModel::update) },
-            dismissButton = { DialogCancelButton("Annulla", viewModel::dismiss) },
+            dismissButton = { DialogDismissButton("Annulla", viewModel::dismiss) },
         )
 
         UpdatePhase.NEED_PERMISSION -> AlertDialog(
@@ -75,7 +75,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
                 )
             },
             confirmButton = { DialogConfirmButton("Apri impostazioni", viewModel::openInstallSettings) },
-            dismissButton = { DialogCancelButton("Annulla", viewModel::dismiss) },
+            dismissButton = { DialogDismissButton("Annulla", viewModel::dismiss) },
         )
 
         UpdatePhase.DOWNLOADING -> AlertDialog(
@@ -141,7 +141,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
                     }
                 },
                 confirmButton = { DialogConfirmButton("Riprova", viewModel::update) },
-                dismissButton = { DialogCancelButton("Chiudi", viewModel::dismiss) },
+                dismissButton = { DialogDismissButton("Chiudi", viewModel::dismiss) },
             )
         }
 
@@ -281,16 +281,3 @@ private fun ErrorBox(text: String) {
     }
 }
 
-@Composable
-private fun DialogConfirmButton(text: String, onClick: () -> Unit) {
-    Button(onClick = onClick, shape = PonaroShape) {
-        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-    }
-}
-
-@Composable
-private fun DialogCancelButton(text: String, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, shape = PonaroShape) {
-        Text(text, style = MaterialTheme.typography.labelLarge)
-    }
-}

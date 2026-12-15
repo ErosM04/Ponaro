@@ -31,6 +31,8 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -38,6 +40,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -488,13 +491,16 @@ fun DateField(
             onDismissRequest = { showPicker = false },
             shape = PonaroShape,
             confirmButton = {
-                TextButton(onClick = {
-                    state.selectedDateMillis?.let { onPick(it / 86_400_000L) }
-                    showPicker = false
-                }) { Text("Conferma") }
+                DialogConfirmButton(
+                    text = "Conferma",
+                    onClick = {
+                        state.selectedDateMillis?.let { onPick(it / 86_400_000L) }
+                        showPicker = false
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text("Annulla") }
+                DialogDismissButton("Annulla", onClick = { showPicker = false })
             },
         ) {
             DatePicker(state = state)
@@ -509,6 +515,7 @@ fun ConfirmDialog(
     confirmLabel: String = "Elimina",
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    destructive: Boolean = true,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -517,13 +524,51 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) { Text(confirmLabel, color = MaterialTheme.colorScheme.error) }
+            DialogConfirmButton(
+                text = confirmLabel,
+                onClick = {
+                    onConfirm()
+                    onDismiss()
+                },
+                destructive = destructive,
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
     )
+}
+
+/** Filled button used by every dialog, so the action always sits on a coloured box. */
+@Composable
+fun DialogConfirmButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    destructive: Boolean = false,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        shape = PonaroShape,
+        colors = if (destructive) {
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.error,
+                contentColor = MaterialTheme.colorScheme.onError,
+            )
+        } else {
+            ButtonDefaults.buttonColors()
+        },
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun DialogDismissButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalButton(onClick = onClick, modifier = modifier, shape = PonaroShape) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
+    }
 }
 
 @Composable

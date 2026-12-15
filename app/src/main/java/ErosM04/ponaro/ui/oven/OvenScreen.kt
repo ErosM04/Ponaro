@@ -321,6 +321,7 @@ fun OvenScreen(
             confirmLabel = "Riporta in vita",
             onConfirm = { scope.launch { repository.resurrect(chicken) } },
             onDismiss = { pendingResurrect = null },
+            destructive = false,
         )
     }
 }

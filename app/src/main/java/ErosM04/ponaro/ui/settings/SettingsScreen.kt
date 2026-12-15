@@ -30,7 +30,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -53,6 +52,8 @@ import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.DialogConfirmButton
+import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ThemeMode
@@ -255,40 +256,43 @@ fun SettingsScreen(onBack: () -> Unit) {
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    showFastModeDialog = false
-                    fastModeBusy = true
-                    optimizing = true
-                    scope.launch {
-                        app.repository.setFastMode(true)
-                        val failures = try {
-                            withContext(Dispatchers.IO) {
-                                PhotoStore.createThumbnails(
-                                    context,
-                                    app.repository.referencedPhotoNames(),
-                                    overwrite = true,
-                                )
+                DialogConfirmButton(
+                    text = "Procedi",
+                    onClick = {
+                        showFastModeDialog = false
+                        fastModeBusy = true
+                        optimizing = true
+                        scope.launch {
+                            app.repository.setFastMode(true)
+                            val failures = try {
+                                withContext(Dispatchers.IO) {
+                                    PhotoStore.createThumbnails(
+                                        context,
+                                        app.repository.referencedPhotoNames(),
+                                        overwrite = true,
+                                    )
+                                }
+                            } catch (_: Exception) {
+                                -1
                             }
-                        } catch (_: Exception) {
-                            -1
+                            fastModeBusy = false
+                            optimizing = false
+                            thumbnailError = when {
+                                failures < 0 -> "Non è stato possibile creare le versioni ridotte delle foto. " +
+                                    "Le foto originali restano intatte."
+                                failures > 0 -> "Non è stato possibile creare $failures thumbnail. " +
+                                    "Le foto originali restano intatte e verranno usate al loro posto."
+                                else -> null
+                            }
+                            if (thumbnailError == null) {
+                                Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                        fastModeBusy = false
-                        optimizing = false
-                        thumbnailError = when {
-                            failures < 0 -> "Non è stato possibile creare le versioni ridotte delle foto. " +
-                                "Le foto originali restano intatte."
-                            failures > 0 -> "Non è stato possibile creare $failures thumbnail. " +
-                                "Le foto originali restano intatte e verranno usate al loro posto."
-                            else -> null
-                        }
-                        if (thumbnailError == null) {
-                            Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }) { Text("Procedi") }
+                    },
+                )
             },
             dismissButton = {
-                TextButton(onClick = { showFastModeDialog = false }) { Text("Annulla") }
+                DialogDismissButton("Annulla", onClick = { showFastModeDialog = false })
             },
         )
     }
@@ -320,7 +324,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             title = { Text("Errore di ottimizzazione") },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { thumbnailError = null }) { Text("OK") }
+                DialogConfirmButton("OK", onClick = { thumbnailError = null })
             },
         )
     }
@@ -338,6 +342,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             },
             onDismiss = { importing = null },
+            destructive = false,
         )
     }
 }

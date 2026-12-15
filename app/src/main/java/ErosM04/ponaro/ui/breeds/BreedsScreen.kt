@@ -50,7 +50,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -77,6 +76,7 @@ import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.ImageCropperDialog
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoImage
@@ -542,7 +542,7 @@ private fun BreedEditorSheet(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showSaveInfo = false }) { Text("Ok") }
+                DialogConfirmButton("Ok", onClick = { showSaveInfo = false })
             },
         )
     }
@@ -555,7 +555,7 @@ private fun BreedEditorSheet(
             title = { Text("Elimina razza") },
             text = { Text("Le galline di questa razza avranno “Nessuna” come razza.") },
             confirmButton = {
-                TextButton(onClick = { showDeleteInfo = false }) { Text("Ok") }
+                DialogConfirmButton("Ok", onClick = { showDeleteInfo = false })
             },
         )
     }

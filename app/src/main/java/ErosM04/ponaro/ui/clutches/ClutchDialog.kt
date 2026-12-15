@@ -13,7 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,6 +29,8 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.CounterField
 import ErosM04.ponaro.ui.components.DateField
+import ErosM04.ponaro.ui.components.DialogConfirmButton
+import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.util.clutchEnd
@@ -158,10 +159,11 @@ fun ClutchDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            DialogConfirmButton(
+                text = "Salva",
                 enabled = henId != null,
                 onClick = {
-                    val id = henId ?: return@TextButton
+                    val id = henId ?: return@DialogConfirmButton
                     onSave(
                         Clutch(
                             id = existing?.id ?: 0,
@@ -174,8 +176,8 @@ fun ClutchDialog(
                     )
                     onDismiss()
                 },
-            ) { Text("Salva") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
+        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
     )
 }
