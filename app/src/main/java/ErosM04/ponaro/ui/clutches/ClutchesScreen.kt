@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -326,9 +328,23 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     }
 }
 
+/** Compact 30dp tile action, the same shape and hit area used by the Home tiles. */
 @Composable
-private fun ClutchCard(
-    clutch: Clutch,
+private fun TileAction(icon: ImageVector, description: String, tint: Color, onClick: () -> Unit) {
+    Icon(
+        icon,
+        contentDescription = description,
+        tint = tint,
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .padding(7.dp),
+    )
+}
+
+@Composable
+private fun ClutchCard(    clutch: Clutch,
     henName: String,
     oven: Boolean,
     chicks: List<Chicken>,
@@ -362,13 +378,34 @@ private fun ClutchCard(
                 ) { Text("🥚", fontSize = 22.sp) }
 
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(
-                        clutchName(henName, clutch.startDay, end),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            clutchName(henName, clutch.startDay, end),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        TileAction(
+                            icon = Icons.Rounded.CalendarMonth,
+                            description = "Aggiungi al calendario",
+                            tint = MaterialTheme.colorScheme.primary,
+                            onClick = onCalendar,
+                        )
+                        TileAction(
+                            icon = Icons.Rounded.Delete,
+                            description = "Elimina covata",
+                            tint = MaterialTheme.colorScheme.error,
+                            onClick = onDelete,
+                        )
+                        TileAction(
+                            icon = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                            description = if (expanded) "Nascondi galline" else "Mostra galline",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            onClick = onToggle,
+                        )
+                    }
                     Text(
                         "${formatDate(clutch.startDay)} → ${formatDate(end)}",
                         style = MaterialTheme.typography.labelMedium,
@@ -385,29 +422,6 @@ private fun ClutchCard(
                         )
                     }
                 }
-
-                IconButton(onClick = onCalendar) {
-                    Icon(
-                        Icons.Rounded.CalendarMonth,
-                        contentDescription = "Aggiungi al calendario",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        Icons.Rounded.Delete,
-                        contentDescription = "Elimina covata",
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-                Icon(
-                    if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Nascondi galline" else "Mostra galline",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
             }
             AnimatedVisibility(visible = expanded) {
                 Column(

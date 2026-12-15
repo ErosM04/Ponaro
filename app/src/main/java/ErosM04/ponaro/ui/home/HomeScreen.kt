@@ -39,7 +39,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.DropdownMenu
@@ -424,7 +424,7 @@ private fun ChickenListCard(
                         }
                         IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                             Icon(
-                                Icons.Rounded.Settings,
+                                Icons.Rounded.Edit,
                                 contentDescription = "Modifica",
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary,
@@ -524,7 +524,7 @@ private fun ChickenGridCard(
                             .padding(7.dp),
                     )
                     Icon(
-                        Icons.Rounded.Settings,
+                        Icons.Rounded.Edit,
                         contentDescription = "Modifica",
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier

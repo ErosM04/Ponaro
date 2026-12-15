@@ -37,7 +37,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -410,7 +410,7 @@ private fun OvenCard(
                                 .padding(7.dp),
                         )
                         Icon(
-                            Icons.Rounded.Settings,
+                            Icons.Rounded.Edit,
                             contentDescription = "Modifica",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
@@ -491,7 +491,7 @@ private fun OvenCard(
                             }
                             IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                                 Icon(
-                                    Icons.Rounded.Settings,
+                                    Icons.Rounded.Edit,
                                     contentDescription = "Modifica",
                                     modifier = Modifier.size(18.dp),
                                     tint = MaterialTheme.colorScheme.primary,

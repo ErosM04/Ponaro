@@ -34,7 +34,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -246,7 +246,7 @@ private fun BreedCard(
                 if (!breed.isDefault) {
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                         Icon(
-                            Icons.Rounded.Settings,
+                            Icons.Rounded.Edit,
                             contentDescription = "Modifica",
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary,
