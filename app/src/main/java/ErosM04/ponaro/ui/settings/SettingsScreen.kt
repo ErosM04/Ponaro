@@ -284,7 +284,6 @@ fun SettingsScreen(onBack: () -> Unit) {
                     label = "Segnalazione problemi",
                     onClick = { openUrl(context, "https://github.com/ErosM04/Ponaro/issues") },
                     trailing = Icons.Rounded.Link,
-                    trailingTint = MaterialTheme.colorScheme.error,
                 )
             }
             Spacer(Modifier.height(100.dp))
@@ -492,7 +491,6 @@ private fun InfoRow(
     onClick: (() -> Unit)? = null,
     link: Boolean = false,
     trailing: ImageVector? = null,
-    trailingTint: Color = MaterialTheme.colorScheme.primary,
 ) {
     Row(
         modifier = Modifier
@@ -526,7 +524,7 @@ private fun InfoRow(
                 Icon(
                     trailing,
                     contentDescription = "Apri $label",
-                    tint = trailingTint,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
             }
