@@ -13,21 +13,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.update.NoteSection
 import ErosM04.ponaro.update.UpdatePhase
@@ -47,8 +55,8 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Nuova versione disponibile") },
             text = { UpdateNotes(state) },
-            confirmButton = { TextButton(onClick = viewModel::update) { Text("Aggiorna") } },
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text("Annulla") } },
+            confirmButton = { DialogConfirmButton("Aggiorna", viewModel::update) },
+            dismissButton = { DialogCancelButton("Annulla", viewModel::dismiss) },
         )
 
         UpdatePhase.NEED_PERMISSION -> AlertDialog(
@@ -57,13 +65,13 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Permesso richiesto") },
             text = {
-                Text(
+                InfoBox(
                     "Per installare l'aggiornamento devi consentire a Ponaro di installare app sconosciute. " +
                         "Concedi il permesso e torna nell'app: il download partirà da solo.",
                 )
             },
-            confirmButton = { TextButton(onClick = viewModel::openInstallSettings) { Text("Apri impostazioni") } },
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text("Annulla") } },
+            confirmButton = { DialogConfirmButton("Apri impostazioni", viewModel::openInstallSettings) },
+            dismissButton = { DialogCancelButton("Annulla", viewModel::dismiss) },
         )
 
         UpdatePhase.DOWNLOADING -> AlertDialog(
@@ -107,9 +115,9 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Aggiornamento non riuscito") },
-            text = { Text(state.error ?: "Download non riuscito") },
-            confirmButton = { TextButton(onClick = viewModel::update) { Text("Riprova") } },
-            dismissButton = { TextButton(onClick = viewModel::dismiss) { Text("Chiudi") } },
+            text = { ErrorBox(state.error ?: "Download non riuscito") },
+            confirmButton = { DialogConfirmButton("Riprova", viewModel::update) },
+            dismissButton = { DialogCancelButton("Chiudi", viewModel::dismiss) },
         )
 
         UpdatePhase.IDLE -> Unit
@@ -118,51 +126,143 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
 
 @Composable
 private fun UpdateNotes(state: UpdateState) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = PonaroShape,
+            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
         ) {
-            Text(state.current, style = MaterialTheme.typography.titleMedium)
-            Icon(
-                Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = "verso",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
-            )
-            Text(
-                state.latest,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            ) {
+                Text(state.current, style = MaterialTheme.typography.titleLarge)
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = "verso",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+                Text(
+                    state.latest,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 320.dp)
+                .heightIn(max = 340.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            state.notes.forEach { NoteSectionBlock(it) }
+            state.notes.forEach { NoteSectionBox(it) }
         }
     }
 }
 
 @Composable
-private fun NoteSectionBlock(section: NoteSection) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            section.title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        section.items.forEach { item ->
-            Row {
-                Text("• ", style = MaterialTheme.typography.bodySmall)
-                Text(item, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 2.dp))
+private fun NoteSectionBox(section: NoteSection) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = PonaroShape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    ) {
+        Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SectionIcon(section.title)
+                Text(
+                    section.title,
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Column(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                section.items.forEach { item ->
+                    Row {
+                        Text("• ", style = MaterialTheme.typography.bodyMedium)
+                        Text(item, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 2.dp))
+                    }
+                }
             }
         }
+    }
+}
+
+private fun sectionIcon(title: String): ImageVector? = when {
+    title.contains("funzional", ignoreCase = true) -> PonaroIcons.FeaturedSeasonalAndGifts
+    title.contains("modific", ignoreCase = true) -> Icons.Rounded.Construction
+    title.contains("bug", ignoreCase = true) -> Icons.Rounded.BugReport
+    else -> null
+}
+
+@Composable
+private fun SectionIcon(title: String) {
+    val icon = sectionIcon(title) ?: return
+    Icon(
+        icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(22.dp),
+    )
+}
+
+@Composable
+private fun InfoBox(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = PonaroShape,
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun ErrorBox(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = PonaroShape,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+        )
+    }
+}
+
+@Composable
+private fun DialogConfirmButton(text: String, onClick: () -> Unit) {
+    Button(onClick = onClick, shape = PonaroShape) {
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DialogCancelButton(text: String, onClick: () -> Unit) {
+    FilledTonalButton(onClick = onClick, shape = PonaroShape) {
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
