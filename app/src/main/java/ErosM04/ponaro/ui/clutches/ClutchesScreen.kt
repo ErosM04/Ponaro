@@ -328,7 +328,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     }
 }
 
-/** Compact 30dp tile action, the same shape and hit area used by the Home tiles. */
+/** Compact tile action; the outer box is the touch target, the padding sets the glyph size. */
 @Composable
 private fun TileAction(icon: ImageVector, description: String, tint: Color, onClick: () -> Unit) {
     Icon(
@@ -336,10 +336,10 @@ private fun TileAction(icon: ImageVector, description: String, tint: Color, onCl
         contentDescription = description,
         tint = tint,
         modifier = Modifier
-            .size(30.dp)
+            .size(34.dp)
             .clip(CircleShape)
             .clickable(onClick = onClick)
-            .padding(7.dp),
+            .padding(6.dp),
     )
 }
 
