@@ -249,14 +249,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                 )
             }
-            FormSection("Informazioni sull'app", spacing = 8.dp) {
+            FormSection("Informazioni sull'app", spacing = 12.dp) {
                 val info = remember(context) { loadPackageInfo(context) }
                 InfoRow(
                     icon = PonaroIcons.Mobile,
                     label = "Nome app",
                     value = context.applicationInfo.loadLabel(context.packageManager).toString(),
-                    // 8dp gap + 2dp here = 10dp between the title and the first row.
-                    modifier = Modifier.padding(top = 2.dp),
+                    // 12dp gap + 3dp here = 15dp between the title and the first row.
+                    modifier = Modifier.padding(top = 3.dp),
                 )
                 InfoRow(
                     icon = PonaroIcons.Steppers,
