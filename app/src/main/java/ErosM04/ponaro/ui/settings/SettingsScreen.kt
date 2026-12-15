@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.RadioButton
@@ -248,7 +249,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                 )
             }
-            FormSection("Informazioni sull'app", spacing = 2.dp) {
+            FormSection("Informazioni sull'app", spacing = 8.dp) {
                 val info = remember(context) { loadPackageInfo(context) }
                 InfoRow(
                     icon = PonaroIcons.Mobile,
@@ -501,7 +502,16 @@ private fun InfoRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        if (value != null || trailing != null) {
+            HorizontalDivider(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 6.dp),
+                thickness = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
+        }
         if (value != null) {
             Text(
                 value,

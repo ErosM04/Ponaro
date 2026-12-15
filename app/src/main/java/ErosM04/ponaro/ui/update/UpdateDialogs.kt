@@ -195,7 +195,7 @@ private fun VersionBox(text: String, highlighted: Boolean) {
             text,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
-            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
     }
