@@ -249,8 +249,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                 )
             }
-            FormSection("Informazioni sull'app", spacing = 8.dp) {
+            FormSection("Informazioni sull'app", spacing = 4.dp) {
                 val info = remember(context) { loadPackageInfo(context) }
+                // 4dp gaps + 2dp here = 10dp between the title and the first row.
+                Spacer(Modifier.height(2.dp))
                 InfoRow(
                     icon = PonaroIcons.Mobile,
                     label = "Nome app",
@@ -493,9 +495,7 @@ private fun InfoRow(
     trailing: ImageVector? = null,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
