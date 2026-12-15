@@ -1,5 +1,6 @@
 package ErosM04.ponaro.ui.update
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,14 +11,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,8 +29,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -56,7 +64,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             onDismissRequest = viewModel::dismiss,
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Nuova versione disponibile") },
+            title = { Text("Nuova versione disponibile \uD83C\uDF89🐔") },
             text = { UpdateNotes(state) },
             confirmButton = { DialogConfirmButton("Aggiorna", viewModel::update) },
             dismissButton = { DialogDismissButton("Annulla", viewModel::dismiss) },
@@ -201,18 +209,24 @@ private fun VersionBox(text: String, highlighted: Boolean) {
     }
 }
 
+private const val VISIBLE_NOTES = 5
+
 @Composable
 private fun NoteSectionBox(section: NoteSection) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = PonaroShape,
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
     ) {
-        Column {
+        Column(
+            modifier = Modifier.padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(start = 6.dp, end = 6.dp, top = 4.dp, bottom = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -223,25 +237,81 @@ private fun NoteSectionBox(section: NoteSection) {
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    "(${section.items.size})",
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                    color = MaterialTheme.colorScheme.primary,
-                )
+                CountBadge(section.items.size)
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Column(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                section.items.forEach { item ->
-                    Row {
-                        Text("• ", style = MaterialTheme.typography.bodyMedium)
-                        Text(item, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 2.dp))
+            val items = if (expanded) section.items else section.items.take(VISIBLE_NOTES)
+            items.forEach { item -> NoteItemBox(item) }
+            if (section.items.size > VISIBLE_NOTES) {
+                Surface(
+                    onClick = { expanded = !expanded },
+                    color = Color.Transparent,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    ) {
+                        Text(
+                            if (expanded) "Mostra meno" else "Mostra tutto (${section.items.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Icon(
+                            if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp),
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+/** Single entry: a darker card over the section, so the rows stand apart. */
+@Composable
+private fun NoteItemBox(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        // A black scrim stays darker than the section in both themes, which no scheme role guarantees.
+        color = Color.Black.copy(alpha = 0.10f),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .padding(top = 7.dp)
+                    .size(7.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape),
+            )
+            Text(
+                text,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CountBadge(count: Int) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+    ) {
+        Text(
+            count.toString(),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
