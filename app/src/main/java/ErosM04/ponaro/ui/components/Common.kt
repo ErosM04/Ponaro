@@ -159,9 +159,15 @@ fun SexBadge(sex: Sex?, modifier: Modifier = Modifier) {
     ) {
         Box(contentAlignment = Alignment.Center) {
             val symbolSize = if (sex == null) 18.sp else 22.sp
+            // The serif glyphs sit slightly low inside the circle.
+            val offsetY = when (sex) {
+                Sex.MALE -> (-4).dp
+                Sex.FEMALE -> (-2).dp
+                null -> 0.dp
+            }
             Text(
                 content,
-                modifier = if (sex == Sex.MALE) Modifier.offset(y = (-2).dp) else Modifier,
+                modifier = Modifier.offset(y = offsetY),
                 style = TextStyle(
                     color = color,
                     fontWeight = FontWeight.Bold,

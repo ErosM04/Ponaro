@@ -53,6 +53,7 @@ app/src/main/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch), enum Sex, Converters
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
+│   │   ├── Migrations.kt            Migrazioni Room 8→9 e 9→10
 │   │   ├── PonaroRepository.kt      Logica di dominio: nomi automatici, cancellazioni a cascata, zone
 │   │   ├── PhotoStore.kt            Import/compressione/crop/cancellazione foto e thumbnail
 │   │   └── Backup.kt                Backup ZIP (database, foto, manifest) con import e riavvio
@@ -200,7 +201,7 @@ Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È n
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0, `isMain = true`) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 10; `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta il flag sulla `Zona principale` esistente (o sulla prima zona). `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 10 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_9_10` senza incrementare la versione.
+Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 10; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta il flag sulla `Zona principale` esistente (o sulla prima zona). `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 10 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_9_10` senza incrementare la versione.
 
 ---
 
@@ -441,7 +442,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - La UI è Compose; lo stato arriva dai ViewModel; il dominio sta nel repository.
 - Non toccare la configurazione Gradle senza motivo: Kotlin è integrato in AGP 9 e KSP richiede il flag in `gradle.properties`.
-- Prima di aggiungere campi, incrementare la versione, scrivere una `Migration` e committare il nuovo schema in `app/schemas/`; da 8 in poi una migrazione mancante blocca l'apertura del DB.
+- Prima di aggiungere campi, incrementare la versione, scrivere una `Migration` in `data/Migrations.kt` e committare il nuovo schema in `app/schemas/`; da 8 in poi una migrazione mancante blocca l'apertura del DB.
 - Le foto orfane vengono ripulite all'avvio; un file importato in un form e non ancora salvato viene eliminato solo se l'app viene riavviata prima del salvataggio.
 - Le thumbnail per “Velocizza app” stanno in `filesDir/thumbnails`, non nel DB né nei backup; `thumbFile` fa fallback sull'originale. Attivare/disattivare l'opzione e l'import cancellano o rigenerano le copie.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
