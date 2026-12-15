@@ -37,7 +37,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,6 +77,7 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PonaroIcons
+import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
@@ -120,7 +120,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { PonaroSnackbarHost(snackbarHostState) },
         topBar = {
             Column {
             TopAppBar(
