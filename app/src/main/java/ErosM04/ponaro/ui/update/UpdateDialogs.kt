@@ -272,7 +272,7 @@ private fun ErrorBox(text: String) {
         Text(
             text,
             modifier = Modifier
-                .heightIn(max = 220.dp)
+                .heightIn(max = 330.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
