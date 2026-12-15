@@ -73,6 +73,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -154,12 +155,12 @@ fun NoSearchResults(message: String, modifier: Modifier = Modifier) {
 
 /** Snackbar themed like the rest of the app, with the launcher icon on the left. */
 @Composable
-fun PonaroSnackbarHost(hostState: SnackbarHostState) {
+fun PonaroSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val icon = remember(context) {
         context.packageManager.getApplicationIcon(context.packageName).toBitmap().asImageBitmap()
     }
-    SnackbarHost(hostState) { data ->
+    SnackbarHost(hostState, modifier) { data ->
         Snackbar(
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -175,7 +176,12 @@ fun PonaroSnackbarHost(hostState: SnackbarHostState) {
                     contentDescription = null,
                     modifier = Modifier.size(28.dp).clip(CircleShape),
                 )
-                Text(data.visuals.message, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    data.visuals.message,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
     }

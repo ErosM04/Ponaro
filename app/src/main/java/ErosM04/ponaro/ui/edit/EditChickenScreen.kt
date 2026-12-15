@@ -136,8 +136,8 @@ fun EditChickenScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { PonaroSnackbarHost(snackbarHostState) },
         topBar = {
+            Column {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
@@ -163,6 +163,8 @@ fun EditChickenScreen(
                     }
                 },
             )
+            PonaroSnackbarHost(snackbarHostState)
+            }
         },
     ) { padding ->
         if (state.loading) {

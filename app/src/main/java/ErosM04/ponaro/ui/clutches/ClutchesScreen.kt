@@ -120,7 +120,6 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { PonaroSnackbarHost(snackbarHostState) },
         topBar = {
             Column {
             TopAppBar(
@@ -175,6 +174,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
+            PonaroSnackbarHost(snackbarHostState)
             }
         },
         floatingActionButton = {
