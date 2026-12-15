@@ -48,6 +48,7 @@ import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.update.NoteSection
 import ErosM04.ponaro.update.UpdatePhase
 import ErosM04.ponaro.update.UpdateState
@@ -277,7 +278,8 @@ private fun NoteItemBox(text: String) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         // A black scrim stays darker than the section in both themes, which no scheme role guarantees.
-        color = Color.Black.copy(alpha = 0.10f),
+        // Dark theme needs more of it: surfaceVariant sits close to the tinted section background.
+        color = Color.Black.copy(alpha = if (ponaroDarkTheme()) 0.35f else 0.10f),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
