@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import androidx.core.net.toUri
 
 private const val RELEASE_URL = "https://api.github.com/repos/ErosM04/Cards-Against-Humanity/releases/latest"
 private const val APK_URL = "https://github.com/ErosM04/Ponaro/releases/latest/download/Ponaro.apk"
@@ -85,7 +86,8 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         val app = getApplication<Application>()
         runCatching {
             app.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${app.packageName}"))
+                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    "package:${app.packageName}".toUri())
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
