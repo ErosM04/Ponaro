@@ -230,6 +230,9 @@ private fun NoteSectionBox(section: NoteSection) {
 }
 
 private fun sectionIcon(title: String): ImageVector? = when {
+    title.contains("problemi noti", ignoreCase = true) ||
+        title.contains("known problem", ignoreCase = true) ||
+        title.contains("known bug", ignoreCase = true) -> PonaroIcons.FrameBug
     title.contains("funzional", ignoreCase = true) -> PonaroIcons.FeaturedSeasonalAndGifts
     title.contains("modific", ignoreCase = true) -> Icons.Rounded.Construction
     title.contains("bug", ignoreCase = true) -> Icons.Rounded.BugReport
