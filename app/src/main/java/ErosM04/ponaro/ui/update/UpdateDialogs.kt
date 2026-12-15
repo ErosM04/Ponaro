@@ -151,19 +151,27 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
 @Composable
 private fun UpdateNotes(state: UpdateState) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Row(
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            shape = PonaroShape,
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         ) {
-            VersionBox("v${state.current}", highlighted = false)
-            Icon(
-                PonaroIcons.LineEndArrowNotch,
-                contentDescription = "verso",
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(24.dp),
-            )
-            VersionBox("v${state.latest}", highlighted = true)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            ) {
+                VersionBox("v${state.current}", highlighted = false)
+                Icon(
+                    PonaroIcons.LineEndArrowNotch,
+                    contentDescription = "verso",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+                VersionBox("v${state.latest}", highlighted = true)
+            }
         }
         Column(
             modifier = Modifier
@@ -186,7 +194,7 @@ private fun VersionBox(text: String, highlighted: Boolean) {
         Text(
             text,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
             fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
