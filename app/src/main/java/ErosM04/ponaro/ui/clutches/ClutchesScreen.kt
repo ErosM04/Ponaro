@@ -174,7 +174,6 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
-            PonaroSnackbarHost(snackbarHostState)
             }
         },
         floatingActionButton = {
@@ -188,6 +187,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
             )
         },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
         if (state.groups.isEmpty()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
@@ -313,6 +313,13 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     }
                 }
             }
+            PonaroSnackbarHost(
+                snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = padding.calculateTopPadding()),
+            )
+        }
     }
 
     if (showAdd) {

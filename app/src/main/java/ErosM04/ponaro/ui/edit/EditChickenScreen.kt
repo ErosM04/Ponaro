@@ -163,16 +163,15 @@ fun EditChickenScreen(
                     }
                 },
             )
-            PonaroSnackbarHost(snackbarHostState)
             }
         },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
         if (state.loading) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
-            return@Scaffold
-        }
+        } else {
 
         Column(
             modifier = Modifier
@@ -556,6 +555,14 @@ fun EditChickenScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
+        }
+        PonaroSnackbarHost(
+            snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = padding.calculateTopPadding()),
+        )
+        }
         }
     }
 
