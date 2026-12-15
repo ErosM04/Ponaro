@@ -2,7 +2,6 @@ package ErosM04.ponaro.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -273,10 +272,10 @@ fun ZoneHeaderTile(
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = container,
+        onClick = onToggle,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp)
-            .clickable(onClick = onToggle),
+            .padding(top = 6.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -391,7 +390,7 @@ fun TriStateField(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.clickable { onChange(option) },
+                    onClick = { onChange(option) },
                 ) {
                     Text(
                         text,
@@ -466,7 +465,8 @@ fun DateField(
         shape = PonaroShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         color = Color.Transparent,
-        modifier = modifier.clickable { showPicker = true },
+        modifier = modifier,
+        onClick = { showPicker = true },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

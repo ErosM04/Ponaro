@@ -197,6 +197,7 @@ fun EditChickenScreen(
                                         .align(Alignment.TopEnd)
                                         .padding(4.dp)
                                         .size(24.dp)
+                                        .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
                                         .clickable { viewModel.removePhoto(path) },
                                     contentAlignment = Alignment.Center,
@@ -602,6 +603,7 @@ private fun PhotoMoveButton(
         modifier = modifier
             .padding(4.dp)
             .size(22.dp)
+            .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

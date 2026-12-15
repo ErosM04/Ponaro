@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -208,16 +207,16 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = headerColor,
+                            onClick = {
+                                hiddenHens = if (group.hen.id in hiddenHens) {
+                                    hiddenHens - group.hen.id
+                                } else {
+                                    hiddenHens + group.hen.id
+                                }
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 6.dp)
-                                .clickable {
-                                    hiddenHens = if (group.hen.id in hiddenHens) {
-                                        hiddenHens - group.hen.id
-                                    } else {
-                                        hiddenHens + group.hen.id
-                                    }
-                                },
+                                .padding(top = 6.dp),
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

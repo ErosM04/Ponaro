@@ -1,6 +1,5 @@
 package ErosM04.ponaro.ui.clutches
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -109,7 +108,7 @@ fun ClutchDialog(
                             shape = RoundedCornerShape(50),
                             color = if (customEnd == isCustom) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier.clickable { customEnd = isCustom },
+                            onClick = { customEnd = isCustom },
                         ) {
                             Text(
                                 label,

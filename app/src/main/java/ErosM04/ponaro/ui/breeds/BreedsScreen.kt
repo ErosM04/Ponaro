@@ -389,6 +389,7 @@ private fun BreedEditorSheet(
                                         .align(Alignment.TopEnd)
                                         .padding(4.dp)
                                         .size(24.dp)
+                                        .clip(CircleShape)
                                         .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
                                         .clickable {
                                             photos = photos - path
