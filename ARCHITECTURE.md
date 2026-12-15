@@ -299,7 +299,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 `update/UpdateViewModel` (creato in `MainActivity`) e `update/ReleaseNotes.kt` gestiscono il self-update; la UI dei dialoghi è `ui/update/UpdateDialogs.kt`.
 
-- **Controllo**: all'avvio `GET https://api.github.com/repos/ErosM04/Cards-Against-Humanity/releases/latest` con `User-Agent` (obbligatorio per GitHub) e `HttpURLConnection`, senza librerie HTTP. Il tag viene confrontato numericamente con `versionName` letto da `PackageManager` (`isNewerVersion`), quindi `0.10.0` risulta maggiore di `0.9.9` e il prefisso `v` è ignorato. Offline, errori HTTP o tag non più recente non mostrano nulla. `/releases/latest` esclude già draft e prerelease; il codice controlla comunque `draft`/`prerelease`.
+- **Controllo**: all'avvio `GET https://api.github.com/repos/ErosM04/Ponaro/releases/latest` con `User-Agent` (obbligatorio per GitHub) e `HttpURLConnection`, senza librerie HTTP. Il tag viene confrontato numericamente con `versionName` letto da `PackageManager` (`isNewerVersion`), quindi `0.10.0` risulta maggiore di `0.9.9` e il prefisso `v` è ignorato. Offline, errori HTTP o tag non più recente non mostrano nulla. `/releases/latest` esclude già draft e prerelease; il codice controlla comunque `draft`/`prerelease`.
 - **Note**: `parseReleaseNotes` legge il `body` markdown della release: i titoli (`#`, `##`, `###` o una riga di solo grassetto) aprono una sezione e solo le voci di elenco (`-`, `*`, `+` o numerate) diventano righe, quindi la prosa prima o dopo un elenco viene ignorata; le sezioni senza voci vengono scartate (così sparisce il titolo `## App - v1.0.0` in testa). Bullet e formattazione inline (grassetto, backtick, link markdown) vengono normalizzati in testo semplice. Ogni sezione è una card tinta con l'icona del titolo, il numero di voci in un badge arrotondato a destra e ogni voce in un box più scuro (scrim nero al 10% in tema chiaro e al 35% in tema scuro sopra la card, così resta più scuro della sezione in entrambi i temi) con pallino `primary`; oltre 5 voci compare "Mostra tutto (N nascoste)" che espande la sezione e diventa "Mostra meno" (`rememberSaveable`). Le icone dipendono dal titolo: Feature Seasonal and Gifts per "funzionalità", Construction per "modifiche" / "cambiamenti" / "changes", Bug Report per "bug fix" e Frame Bug per "problemi noti" / "known problems" / "known bugs" (`PonaroIcons`). Il dialog le mostra in un'area scorrevole, quindi il formato è libero: basta usare titoli e elenchi nel body della release.
 - **Download**: al tocco di "Aggiorna" il file viene scaricato in `cacheDir/update/Ponaro.apk` con progresso determinato da `Content-Length` e dialog non dismissabile. La cartella viene svuotata all'avvio del ViewModel e prima di ogni tentativo; un download fallito cancella il parziale e mostra un dialog di errore con "Riprova". Il download riprende solo dopo che il permesso è concesso.
 - **Permesso e installazione**: `REQUEST_INSTALL_PACKAGES` è dichiarato nel manifest, ma il consenso si chiede solo dopo "Aggiorna": se `canRequestPackageInstalls()` è falso si apre `ACTION_MANAGE_UNKNOWN_APP_SOURCES` per il package e, al ritorno in `onResume`, il download parte da solo se il permesso è stato concesso. A download finito l'APK viene esposto con il `FileProvider` esistente (`cache-path` `update/` in `file_paths.xml`) e aperto con `ACTION_VIEW` + `application/vnd.android.package-archive`, lasciando l'installazione ad Android.
@@ -391,7 +391,8 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - **Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
-- **Cambio sesso non pulisce le covate se non confermato**: il dialog appare solo per le femmine con covate e la pulizia avviene al salvataggio; una gallina resa maschio senza passare dal dialog (sesso già non femminile) non cancella covate pregresse.
+- **Cambio sesso non atomico**: `EditChickenViewModel.save` chiama `clearClutchesOf` e poi `saveChicken` in due transazioni separate; se il salvataggio fallisce le covate sono già state cancellate mentre il sesso resta quello vecchio. Inoltre una gallina già maschio con covate pregresse (dati vecchi o import) non passa dal dialog e non viene ripulita.
+- **Pulizia delle covate legata al form**: le covate vengono cancellate solo se il sesso viene cambiato dalla form della gallina; modifiche future al sesso fatte altrove devono chiamare `PonaroRepository.clearClutchesOf` a mano.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
 ### Funzionalità
@@ -401,6 +402,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.
 - **Ritaglio**: il crop è sempre 4:3 (non scelto dall'utente) e se l'immagine non decodifica resta solo lo spinner, senza messaggio d'errore.
+- **Note di rilascio**: l'elenco delle sezioni è in un'area scorrevole alta al massimo 340 dp; con più sezioni e con “Mostra tutto” attivo si scorre dentro il dialog, su schermi bassi lo spazio è poco.
 
 ### Prestazioni e thumbnail
 
@@ -412,15 +414,17 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 ### UI/UX
 
 - **Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
-- **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano.
-- **File UI grandi**: `HomeScreen.kt` (~496 righe), `EditChickenScreen.kt` (~509), `BreedsScreen.kt` (~403) andrebbero spezzati in componenti.
-- **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack.
+- **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano, compreso il dialog di transizione.
+- **File UI grandi**: `HomeScreen.kt` (~730 righe), `Common.kt` (~720), `OvenScreen.kt` (~680), `EditChickenScreen.kt` (~680), `ClutchesScreen.kt` (~570), `SettingsScreen.kt` (~540): andrebbero spezzati in componenti.
+- **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
 - **Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
 - **Tema**: il colore dinamico di Android non è supportato, per mantenere la palette calda.
+- **Snackbar**: `PonaroSnackbarHost` usa un contenuto custom e ignora azioni e dismiss; galleggia sotto l'app bar e può coprire la prima riga della lista finché resta visibile.
+- **Note di rilascio**: i box delle voci usano uno scrim nero con alpha diversa per tema (10% chiaro, 35% scuro); è una scelta visiva, non un ruolo del tema, quindi va ritoccata a mano se cambiano `surface`/`surfaceVariant`.
 
 ### Test e strumenti
 
-- **Solo test unitari JVM** su logica pura (nomi, covate, età). Non ci sono test di Room, repository o UI Compose; il flusso di ritaglio è stato verificato manualmente su emulatore.
+- **Solo test unitari JVM** su logica pura (nomi, covate, età, versioni, parsing note). Non ci sono test di Room, repository o UI Compose: cancellazioni a cascata, cambio sesso con pulizia delle covate, migrazioni e flussi di ritaglio non sono coperti.
 - **Test su emulatore**: durante lo sviluppo un emulatore headless ha mostrato un ANR della System UI; l'app si avviava e renderizzava correttamente. Non è un problema dell'app, ma va tenuto presente per test automatici.
 - **Lint/CI assenti**: nessun workflow o controllo automatico oltre alla build.
 
@@ -428,14 +432,16 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Chiave asset separata** (o nome bloccato) per le razze predefinite.
-2. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).
-3. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, crop, espansione tile, aggiunta covata).
-4. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
-5. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-6. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
-7. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-8. **Albero genealogico** delle ascendenze, utile per la selezione.
+1. **Cambio sesso in un'unica transazione**: aggiungere al repository un `saveChickenClearingClutches` che esegue `clearClutchesOf` e `saveChicken` dentro lo stesso `db.withTransaction`, così un salvataggio fallito non lascia la gallina senza covate. Aggiungere anche una pulizia una tantum delle galline già non femmine con covate.
+2. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, cambio sesso con covate, crop, espansione tile, aggiunta covata).
+3. **Chiave asset separata** (o nome bloccato) per le razze predefinite.
+4. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).
+5. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
+6. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
+7. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
+8. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+9. **Albero genealogico** delle ascendenze, utile per la selezione.
+10. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
 
 ---
 
