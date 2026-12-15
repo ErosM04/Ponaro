@@ -21,8 +21,10 @@ fun parseReleaseNotes(markdown: String): List<NoteSection> {
             line.length > 4 && line.startsWith("**") && line.endsWith("**") ->
                 sections += RawSection(line.trim('*').trim(), 0)
             line.isNotEmpty() -> {
+                // Only list entries are shown: prose before or after a list is ignored.
+                val marker = listMarker.find(line) ?: return@forEach
                 if (sections.isEmpty()) sections += RawSection("Novità", 0)
-                sections.last().items += cleanNoteItem(line)
+                sections.last().items += cleanNoteItem(line.substring(marker.range.last + 1))
             }
         }
     }
@@ -37,9 +39,10 @@ fun parseReleaseNotes(markdown: String): List<NoteSection> {
         .map { NoteSection(it.title, it.items) }
 }
 
-private fun cleanNoteItem(line: String): String =
-    line.removePrefix("- ").removePrefix("* ").removePrefix("+ ").trim()
-        .replace(Regex("\\[([^]]*)]\\([^)]*\\)"), "\$1")
+private val listMarker = Regex("^([-*+]|\\d+[.)])\\s+")
+
+private fun cleanNoteItem(text: String): String =
+    text.replace(Regex("\\[([^]]*)]\\([^)]*\\)"), "\$1")
         .replace("**", "")
         .replace("`", "")
         .trim()

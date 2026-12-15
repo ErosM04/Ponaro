@@ -83,8 +83,10 @@ class PonaroLogicTest {
             ## Cards Against Humanity - v1.0.0
 
             ### Funzionalità
+            Prosa ignorata prima dell'elenco
             - Riscritto il codice da capo
             - Gestione **interna** dell'apk
+            Prosa ignorata dopo l'elenco
 
             ### Modifiche
             - Ridisegnati tutti gli elementi grafici e i banner
@@ -94,8 +96,7 @@ class PonaroLogicTest {
         """.trimIndent()
         val sections = parseReleaseNotes(body)
         assertEquals(listOf("Funzionalità", "Modifiche", "Bug fixes"), sections.map { it.title })
-        assertEquals("Riscritto il codice da capo", sections[0].items[0])
-        assertEquals("Gestione interna dell'apk", sections[0].items[1])
+        assertEquals(listOf("Riscritto il codice da capo", "Gestione interna dell'apk"), sections[0].items)
         assertEquals("Risolto errore nel calcolo del punteggio", sections[2].items[0])
     }
 

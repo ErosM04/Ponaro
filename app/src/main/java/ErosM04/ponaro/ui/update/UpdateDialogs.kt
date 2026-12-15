@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -152,32 +151,19 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
 @Composable
 private fun UpdateNotes(state: UpdateState) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Surface(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            shape = PonaroShape,
-            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            ) {
-                Text(state.current, style = MaterialTheme.typography.titleLarge)
-                Icon(
-                    Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = "verso",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp),
-                )
-                Text(
-                    state.latest,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            VersionBox("v${state.current}", highlighted = false)
+            Icon(
+                PonaroIcons.LineEndArrowNotch,
+                contentDescription = "verso",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp),
+            )
+            VersionBox("v${state.latest}", highlighted = true)
         }
         Column(
             modifier = Modifier
@@ -188,6 +174,22 @@ private fun UpdateNotes(state: UpdateState) {
         ) {
             state.notes.forEach { NoteSectionBox(it) }
         }
+    }
+}
+
+@Composable
+private fun VersionBox(text: String, highlighted: Boolean) {
+    Surface(
+        shape = PonaroShape,
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (highlighted) 1f else 0.35f),
+    ) {
+        Text(
+            text,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
+            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
     }
 }
 
@@ -209,8 +211,14 @@ private fun NoteSectionBox(section: NoteSection) {
                 SectionIcon(section.title)
                 Text(
                     section.title,
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    "(${section.items.size})",
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
