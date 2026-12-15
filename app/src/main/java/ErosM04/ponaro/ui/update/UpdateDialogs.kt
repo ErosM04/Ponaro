@@ -254,7 +254,11 @@ private fun NoteSectionBox(section: NoteSection) {
                         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                     ) {
                         Text(
-                            if (expanded) "Mostra meno" else "Mostra tutto (${section.items.size})",
+                            if (expanded) {
+                                "Mostra meno"
+                            } else {
+                                "Mostra tutto (${section.items.size - VISIBLE_NOTES})"
+                            },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -322,7 +326,9 @@ private fun sectionIcon(title: String): ImageVector? = when {
         title.contains("known problem", ignoreCase = true) ||
         title.contains("known bug", ignoreCase = true) -> PonaroIcons.FrameBug
     title.contains("funzional", ignoreCase = true) -> PonaroIcons.FeaturedSeasonalAndGifts
-    title.contains("modific", ignoreCase = true) -> Icons.Rounded.Construction
+    title.contains("modific", ignoreCase = true) ||
+        title.contains("cambiament", ignoreCase = true) ||
+        title.contains("changes", ignoreCase = true) -> Icons.Rounded.Construction
     title.contains("bug", ignoreCase = true) -> Icons.Rounded.BugReport
     else -> null
 }
