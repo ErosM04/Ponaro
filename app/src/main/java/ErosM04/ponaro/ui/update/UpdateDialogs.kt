@@ -226,7 +226,7 @@ private fun NoteSectionBox(section: NoteSection) {
                 Text(
                     "(${section.items.size})",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
