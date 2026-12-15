@@ -289,6 +289,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 - `saveChicken` forza `laysEggs = false` per maschi e sessi sconosciuti.
 - La UI mostra lo switch uova e il badge uovo solo per le femmine; le altre selezioni lo azzerano.
 - Le covate si possono aggiungere solo a galline femmine salvate (dalla schermata Covate o dal form gallina).
+- Cambiare sesso a una femmina con covate da "Femmina" a "Maschio" o "?" mostra un dialog di conferma (Annulla / "Transizione 🏳️‍⚧️"): il nuovo sesso resta solo nello stato del form e al salvataggio `PonaroRepository.clearClutchesOf` cancella in transazione le sue covate, azzera `broodyHenId` delle altre galline che la indicavano come covatrice e `originClutchId` di quelle nate dalle sue covate. Chiudendo il form senza salvare non viene cancellato nulla. Se il sesso torna femmina prima del salvataggio la pulizia non avviene (`originalSex` confrontato in `save`).
 
 ### Calendario
 
@@ -390,7 +391,7 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 - **Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
-- **Cambio sesso non pulisce le covate**: una femmina con covate convertita in maschio le mantiene nel DB (nascoste), e la schermata Covate può ancora raggrupparle. Meglio chiedere all'utente se vuole cambiare sesso considerando che le covate andranno eliminate.
+- **Cambio sesso non pulisce le covate se non confermato**: il dialog appare solo per le femmine con covate e la pulizia avviene al salvataggio; una gallina resa maschio senza passare dal dialog (sesso già non femminile) non cancella covate pregresse.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
 ### Funzionalità

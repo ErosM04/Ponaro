@@ -85,6 +85,13 @@ class PonaroRepository(private val db: PonaroDatabase) {
         }
     }
 
+    /** Removes every clutch of [henId] and the references other chickens keep to her and to them. */
+    suspend fun clearClutchesOf(henId: Long) = db.withTransaction {
+        dao.clearOriginClutchesOf(henId)
+        dao.clearBroodyHen(henId)
+        dao.deleteClutchesOf(henId)
+    }
+
     suspend fun deleteClutch(clutch: Clutch) = db.withTransaction {
         dao.clearOriginClutch(clutch.id)
         dao.deleteClutch(clutch)

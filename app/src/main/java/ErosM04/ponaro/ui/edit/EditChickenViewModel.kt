@@ -47,6 +47,8 @@ data class EditState(
     val chickens: List<Chicken> = emptyList(),
     val ownClutches: List<Clutch> = emptyList(),
     val allClutches: List<Clutch> = emptyList(),
+    /** A female with clutches asked to become male or unknown: wait for the confirmation. */
+    val askSexChange: Boolean = false,
     val saving: Boolean = false,
     val error: String? = null,
 ) {
@@ -62,6 +64,8 @@ class EditChickenViewModel(
     private val _state = MutableStateFlow(EditState(loading = chickenId != 0L))
     val state = _state.asStateFlow()
     private var originalPhotos: List<String> = emptyList()
+    private var originalSex: Sex? = null
+    private var pendingSex: Sex? = null
     private var breedTouched = false
     private var photoCommitted = false
 
@@ -108,6 +112,7 @@ class EditChickenViewModel(
             if (chickenId != 0L) {
                 repository.chickenOnce(chickenId)?.let { chicken ->
                     originalPhotos = chicken.photos
+                    originalSex = chicken.sex
                     _state.update {
                         it.copy(
                             loading = false,
@@ -148,7 +153,29 @@ class EditChickenViewModel(
 
     fun setName(value: String) = _state.update { it.copy(name = value) }
 
-    fun setSex(value: Sex?) = _state.update {
+    fun setSex(value: Sex?) {
+        val s = _state.value
+        if (s.sex == Sex.FEMALE && value != Sex.FEMALE && s.ownClutches.isNotEmpty()) {
+            pendingSex = value
+            _state.update { it.copy(askSexChange = true) }
+            return
+        }
+        applySex(value)
+    }
+
+    /** Confirms the change: the clutches are cleared when saving, so cancelling the form keeps them. */
+    fun confirmSexChange() {
+        applySex(pendingSex)
+        pendingSex = null
+        _state.update { it.copy(askSexChange = false) }
+    }
+
+    fun cancelSexChange() {
+        pendingSex = null
+        _state.update { it.copy(askSexChange = false) }
+    }
+
+    private fun applySex(value: Sex?) = _state.update {
         it.copy(sex = value, laysEggs = if (value == Sex.FEMALE) it.laysEggs else false)
     }
 
@@ -269,6 +296,10 @@ class EditChickenViewModel(
         val ancestry2 = if (breed != null && !breed.isHybrid) null else s.ancestry2Id
         viewModelScope.launch {
             try {
+                // A female turned male/unknown: her clutches and the references to them go away.
+                if (s.id != 0L && originalSex == Sex.FEMALE && s.sex != Sex.FEMALE) {
+                    repository.clearClutchesOf(s.id)
+                }
                 repository.saveChicken(
                     Chicken(
                         id = s.id,

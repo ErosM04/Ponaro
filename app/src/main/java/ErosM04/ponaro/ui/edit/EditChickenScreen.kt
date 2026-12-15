@@ -575,6 +575,19 @@ fun EditChickenScreen(
         )
     }
 
+    if (state.askSexChange) {
+        ConfirmDialog(
+            title = "Cambiare sesso a ${state.name.ifBlank { "questa gallina" }}?",
+            text = "Se prosegui, le covate associate a questa gallina verranno eliminate. " +
+                "Nelle altre galline verranno rimossi i riferimenti a lei come gallina covatrice " +
+                "e alle sue covate come covata di origine.",
+            confirmLabel = "Transizione 🏳️‍⚧️",
+            onConfirm = viewModel::confirmSexChange,
+            onDismiss = viewModel::cancelSexChange,
+            destructive = false,
+        )
+    }
+
     cropQueue.firstOrNull()?.let { uri ->
         ImageCropperDialog(
             uri = uri,

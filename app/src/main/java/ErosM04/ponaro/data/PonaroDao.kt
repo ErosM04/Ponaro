@@ -126,4 +126,7 @@ interface PonaroDao {
 
     @Query("DELETE FROM clutches WHERE henId = :henId")
     suspend fun deleteClutchesOf(henId: Long)
+
+    @Query("UPDATE chickens SET originClutchId = NULL WHERE originClutchId IN (SELECT id FROM clutches WHERE henId = :henId)")
+    suspend fun clearOriginClutchesOf(henId: Long)
 }
