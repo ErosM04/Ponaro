@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Construction
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -24,11 +25,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -110,15 +114,36 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             confirmButton = {},
         )
 
-        UpdatePhase.ERROR -> AlertDialog(
-            onDismissRequest = viewModel::dismiss,
-            shape = PonaroShape,
-            containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Aggiornamento non riuscito") },
-            text = { ErrorBox(state.error ?: "Download non riuscito") },
-            confirmButton = { DialogConfirmButton("Riprova", viewModel::update) },
-            dismissButton = { DialogCancelButton("Chiudi", viewModel::dismiss) },
-        )
+        UpdatePhase.ERROR -> {
+            val message = state.error ?: "Download non riuscito"
+            val clipboard = LocalClipboardManager.current
+            AlertDialog(
+                onDismissRequest = viewModel::dismiss,
+                shape = PonaroShape,
+                containerColor = MaterialTheme.colorScheme.surface,
+                title = { Text("Aggiornamento non riuscito") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ErrorBox(message)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(onClick = { clipboard.setText(AnnotatedString(message)) }) {
+                                Icon(
+                                    Icons.Rounded.ContentCopy,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text("Copia", modifier = Modifier.padding(start = 6.dp))
+                            }
+                        }
+                    }
+                },
+                confirmButton = { DialogConfirmButton("Riprova", viewModel::update) },
+                dismissButton = { DialogCancelButton("Chiudi", viewModel::dismiss) },
+            )
+        }
 
         UpdatePhase.IDLE -> Unit
     }
@@ -246,7 +271,10 @@ private fun ErrorBox(text: String) {
     ) {
         Text(
             text,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            modifier = Modifier
+                .heightIn(max = 220.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 12.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onErrorContainer,
         )
