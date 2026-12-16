@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,6 +87,41 @@ private val topLevel = listOf(
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"
+
+/** Horizontal drag needed to move to the next tab. */
+private const val SWIPE_DP = 72
+
+/** Wraps a top-level screen so a horizontal swipe moves to the previous/next tab. */
+@Composable
+private fun SwipeScreen(
+    route: String,
+    onNavigate: (String) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val index = topLevel.indexOfFirst { it.route == route }
+    val threshold = with(LocalDensity.current) { SWIPE_DP.dp.toPx() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(index, threshold) {
+                var total = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { total = 0f },
+                    onDragEnd = {
+                        val target = when {
+                            total > threshold -> index - 1
+                            total < -threshold -> index + 1
+                            else -> index
+                        }
+                        if (target in topLevel.indices) onNavigate(topLevel[target].route)
+                    },
+                    onHorizontalDrag = { _, dragAmount -> total += dragAmount },
+                )
+            },
+    ) {
+        content()
+    }
+}
 
 /** Navigation labels stay on one line; when clipped they shrink until they fit and end with a dot. */
 @Composable
@@ -156,6 +194,16 @@ fun PonaroRoot() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = topLevel.any { it.route == currentRoute }
+    // Tabs share one stateful stack, so re-visiting a tab restores its scroll and view state.
+    val openTopLevel: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     Scaffold(
         modifier = Modifier
@@ -194,15 +242,7 @@ fun PonaroRoot() {
                             NavItem(
                                 destination = destination,
                                 selected = currentRoute == destination.route,
-                                onClick = {
-                                    navController.navigate(destination.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
+                                onClick = { openTopLevel(destination.route) },
                             )
                         }
                     }
@@ -225,22 +265,38 @@ fun PonaroRoot() {
             ) {
                 val openSettings = { navController.navigate("settings") }
                 composable("home") {
-                    HomeScreen(
-                        repository = repository,
-                        onAdd = { navController.navigate("edit?chickenId=0") },
-                        onEdit = { id -> navController.navigate("edit?chickenId=$id") },
-                        onOpenSettings = openSettings,
-                    )
+                    SwipeScreen("home", openTopLevel) {
+                        HomeScreen(
+                            repository = repository,
+                            onAdd = { navController.navigate("edit?chickenId=0") },
+                            onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                            onOpenSettings = openSettings,
+                        )
+                    }
                 }
-                composable("breeds") { BreedsScreen(repository, onOpenSettings = openSettings) }
-                composable("zones") { ZonesScreen(repository, onOpenSettings = openSettings) }
-                composable("clutches") { ClutchesScreen(repository, onOpenSettings = openSettings) }
+                composable("breeds") {
+                    SwipeScreen("breeds", openTopLevel) {
+                        BreedsScreen(repository, onOpenSettings = openSettings)
+                    }
+                }
+                composable("zones") {
+                    SwipeScreen("zones", openTopLevel) {
+                        ZonesScreen(repository, onOpenSettings = openSettings)
+                    }
+                }
+                composable("clutches") {
+                    SwipeScreen("clutches", openTopLevel) {
+                        ClutchesScreen(repository, onOpenSettings = openSettings)
+                    }
+                }
                 composable("oven") {
-                    OvenScreen(
-                        repository = repository,
-                        onEdit = { id -> navController.navigate("edit?chickenId=$id") },
-                        onOpenSettings = openSettings,
-                    )
+                    SwipeScreen("oven", openTopLevel) {
+                        OvenScreen(
+                            repository = repository,
+                            onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                            onOpenSettings = openSettings,
+                        )
+                    }
                 }
                 composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
                 composable(
