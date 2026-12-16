@@ -28,7 +28,8 @@ Caratteristiche principali:
 - Note libere per ogni gallina.
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
-- Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate.
+- Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
+- Swipe orizzontale tra le schermate principali (Home, Razze, Zone, Covate, Forno).
 - Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in cima alla schermata, sotto l'app bar, focus e tastiera automatici all'apertura e X che svuota e annulla il filtro.
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
@@ -61,6 +62,7 @@ app/src/main/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
+│   │   ├── components/Snackbars.kt  PonaroSnackbar (show con dismiss della precedente) e host con l'icona dell'app
 │   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
@@ -142,6 +144,8 @@ Nella bottom bar le etichette restano su una riga con font serif bold da 11 sp (
 
 I FAB di Home, Razze, Zone e Covate condividono `ponaroFabColors()` (`ui/theme/Theme.kt`): in tema chiaro `primary`/`onPrimary`, in tema scuro `primaryContainer`/`onPrimaryContainer`. Il tema scuro è esposto alle schermate con il `CompositionLocal` privato `LocalPonaroDark`.
 
+Le schermate di primo livello sono avvolte in `SwipeScreen` (`PonaroNav.kt`): uno swipe orizzontale oltre 72 dp passa alla scheda precedente o successiva con la stessa navigazione `saveState`/`restoreState` della bottom bar. La gesture usa `detectHorizontalDragGestures`, quindi lascia scorrere normalmente le liste verticali.
+
 ---
 
 ## 4. Modello dati
@@ -187,7 +191,7 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 ### `Zone` — tabella `zones`
 
-`name` + `colorIndex` (0-7), mappato sulla palette `ZoneColors` in `ui/theme/Theme.kt`, più `isMain`: identifica la zona principale, che non può essere cancellata nemmeno se rinominata. Il flag non è esposto nell'editor, che lo conserva al salvataggio; ne esiste una sola e il seed la crea con `isMain = true`.
+`name` + `colorIndex` (0-7), mappato sulla palette `ZoneColors` in `ui/theme/Theme.kt`, più `isMain`: identifica la zona principale, che non può essere cancellata nemmeno se rinominata. Il flag non è esposto nell'editor, che lo conserva al salvataggio; ne esiste una sola e il seed la crea con `isMain = true`. `pinned` dice se la zona è fissata e `pinOrder` (millisecondi del momento del pin, 0 se non fissata) l'ordine nella lista: in Home e Forno le zone fissate stanno in cima in quell'ordine, le altre seguono. Anche `pinned`/`pinOrder` non sono nell'editor e vengono conservati al salvataggio; `PonaroRepository.toggleZonePin` li aggiorna e un nuovo pin finisce in fondo ai fissati.
 
 ### `Clutch` — tabella `clutches`
 
@@ -199,9 +203,9 @@ Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È n
 
 ### Seed e versioning
 
-`PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0, `isMain = true`) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
+`PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0, `isMain = true`, fissata con `pinned = true`, `pinOrder = 1`) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 10; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta il flag sulla `Zona principale` esistente (o sulla prima zona). `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 10 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_9_10` senza incrementare la versione.
+Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 10; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings`, `zones.isMain`, `zones.pinned` e `zones.pinOrder`, imposta `isMain` sulla `Zona principale` esistente (o sulla prima zona) e fissa quella zona (`pinned = 1`, `pinOrder = 1`), così un database vecchio parte con la zona principale pinnata. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 10 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_9_10` senza incrementare la versione.
 
 ---
 
@@ -217,11 +221,11 @@ Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`ex
 
 ### Covata di origine
 
-Nel form gallina "Covata di origine" elenca tutte le covate tranne quelle della gallina stessa, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Finché la covatrice non è scelta, ogni voce mostra la foto principale della gallina che ha fatto la covata; poi le immagini spariscono. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice.
+Nel form gallina "Covata di origine" elenca tutte le covate tranne quelle della gallina stessa, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Finché la covatrice non è scelta, ogni voce mostra la foto principale della gallina che ha fatto la covata; poi le immagini spariscono. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice. Scegliere una covata imposta anche la data di nascita alla fine della covata (`clutchEnd`, quindi 21 giorni di default) e mostra la snackbar "Data di nascita impostata a <data>"; la data resta modificabile a mano.
 
 ### Forno
 
-Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse. Ogni tile ha l'icona Edit che apre la stessa schermata di modifica della Home: le foto sono in sola lettura e sotto la data di nascita compare la data di dipartita, con snackbar e azzeramento della selezione se è precedente alla nascita. Il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma chiama `resurrect`, che azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è quello della Home più `DEPARTURE` e senza `ADDED` (un default salvato con `ADDED` ripiega su `NAME`); con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
+Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse; la tile espansa non mostra foto, la principale resta solo come miniatura della tile chiusa. Ogni tile ha l'icona Edit che apre la stessa schermata di modifica della Home: le foto sono in sola lettura e sotto la data di nascita compare la data di dipartita, con snackbar e azzeramento della selezione se è precedente alla nascita. Il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma chiama `resurrect`, che azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è quello della Home più `DEPARTURE` e senza `ADDED` (un default salvato con `ADDED` ripiega su `NAME`); con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
 
 ### Foto e ritaglio
 
@@ -261,7 +265,7 @@ Nana e gigante sono mutuamente esclusivi: scegliere Sì su uno imposta No sull'a
 
 ### Home e raggruppamento per zona
 
-Con `SortBy.ZONE` Home e Forno costruiscono `zoneGroups` (zona + galline) dalla lista già ordinata; entrambe rendono la stessa `ZoneHeaderTile` condivisa (`ui/components/Common.kt`), colorata col colore della zona, con nome, conteggio e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`). In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
+Con `SortBy.ZONE` Home e Forno costruiscono `zoneGroups` (zona + galline) dalla lista già ordinata; entrambe rendono la stessa `ZoneHeaderTile` condivisa (`ui/components/Common.kt`), colorata col colore della zona, con nome, conteggio, pin e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`, salvato con `rememberSaveable` quindi mantenuto cambiando schermata). Le zone con `pinned = true` stanno in cima, ordinate per `pinOrder` (`pinnedZonesFirst` in `data/Models.kt`); le altre seguono l'ordine derivato dalle galline. Il pin del header è outlined quando la zona non è fissata e filled quando lo è: toccarlo chiama `PonaroRepository.toggleZonePin` senza chiudere il gruppo. In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro, senza pin. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
 
 Nella tile espansa in griglia (2 colonne) Nascita, Aggiunta (Dipartita nel Forno) e Covate occupano una riga ciascuna, così i valori non vengono troncati; in elenco restano affiancati.
 
@@ -291,6 +295,10 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 - Le covate si possono aggiungere solo a galline femmine salvate (dalla schermata Covate o dal form gallina).
 - Cambiare sesso a una femmina con covate da "Femmina" a "Maschio" o "?" mostra un dialog di conferma (Annulla / "Transizione 🏳️‍⚧️"): il nuovo sesso resta solo nello stato del form e al salvataggio `PonaroRepository.saveChickenClearingClutches` salva la gallina e cancella in un'unica transazione le sue covate, azzera `broodyHenId` delle altre galline che la indicavano come covatrice e `originClutchId` di quelle nate dalle sue covate; se il salvataggio fallisce non viene cancellato nulla. Chiudendo il form senza salvare non succede niente. Se il sesso torna femmina prima del salvataggio la pulizia non avviene (`originalSex` confrontato in `save`).
 
+### Snackbar
+
+`ui/components/Snackbars.kt` espone `rememberPonaroSnackbar()`, che restituisce un `PonaroSnackbar` con `show(message, long = false)`: dismissa l'eventuale snackbar visibile e ne mostra una nuova, senza accodare. `PonaroSnackbarHost(snackbar.hostState, modifier)` è l'host grafico: card con `secondaryContainer`, icona dell'app a sinistra e testo centrato. Le schermate lo mettono in un `Box` allineato in alto con `padding(top = calcolo della top bar)`, così la snackbar galleggia sotto l'app bar senza spostare il contenuto. La usano Covate (toggle "galline in forno") e il form gallina (data di dipartita non valida, data di nascita impostata dalla covata).
+
 ### Calendario
 
 `addClutchToCalendar` apre il calendario con `Intent.ACTION_INSERT` su `CalendarContract.Events.CONTENT_URI`, evento all-day dal giorno di inizio alla fine inclusa. Non serve il permesso calendario perché l'inserimento è delegato all'app calendario. Errori/assenza di app vengono ignorati con `runCatching`.
@@ -309,7 +317,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), confronto versioni e parsing delle note di rilascio.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -415,7 +423,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 - 🟢**Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
 - **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano, compreso il dialog di transizione.
-- **File UI grandi**: `HomeScreen.kt` (~730 righe), `Common.kt` (~720), `OvenScreen.kt` (~680), `EditChickenScreen.kt` (~680), `ClutchesScreen.kt` (~570), `SettingsScreen.kt` (~540): andrebbero spezzati in componenti.
+- **File UI grandi**: `HomeScreen.kt` (~740 righe), `Common.kt` (~700), `EditChickenScreen.kt` (~680), `OvenScreen.kt` (~660), `ClutchesScreen.kt` (~560), `SettingsScreen.kt` (~540): andrebbero spezzati in componenti.
 - **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
 - 🟢**Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
 - **Tema**: il colore dinamico di Android non è supportato, per mantenere la palette calda.
