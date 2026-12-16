@@ -70,6 +70,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.BREED_PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
@@ -79,12 +80,15 @@ import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoImage
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.TriStateField
 import ErosM04.ponaro.ui.components.matchesSearch
+import ErosM04.ponaro.ui.components.limitText
 import ErosM04.ponaro.ui.components.rememberBreedPhotos
+import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.breedAssetFolder
@@ -312,6 +316,7 @@ private fun BreedEditorSheet(
     var confirmDelete by remember { mutableStateOf(false) }
     var showSaveConfirm by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    val snackbar = rememberPonaroSnackbar()
 
     val saveBreed = {
         onSave(
@@ -348,6 +353,7 @@ private fun BreedEditorSheet(
         containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
     ) {
+        Box(Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -449,7 +455,13 @@ private fun BreedEditorSheet(
             Spacer(Modifier.height(2.dp))
             OutlinedTextField(
                 value = particolarita,
-                onValueChange = { particolarita = it },
+                onValueChange = {
+                    limitText(
+                        it,
+                        BREED_PARTICOLARITA_MAX_CHARS,
+                        { value -> particolarita = value },
+                    ) { snackbar.show("Raggiunto il limite di $BREED_PARTICOLARITA_MAX_CHARS caratteri") }
+                },
                 label = { Text("Particolarità") },
                 singleLine = true,
                 shape = PonaroShape,
@@ -478,6 +490,8 @@ private fun BreedEditorSheet(
                 }
             }
             Spacer(Modifier.height(8.dp))
+        }
+        PonaroSnackbarHost(snackbar.hostState, Modifier.align(Alignment.BottomCenter))
         }
     }
 

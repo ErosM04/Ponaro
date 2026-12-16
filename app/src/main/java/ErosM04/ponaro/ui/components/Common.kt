@@ -259,6 +259,16 @@ fun ZoneBadge(zone: Zone?, modifier: Modifier = Modifier) {
     }
 }
 
+/** Caps [value] to [limit] characters and calls [onLimit] when something was dropped. */
+fun limitText(value: String, limit: Int, onChange: (String) -> Unit, onLimit: () -> Unit) {
+    if (value.length > limit) {
+        onLimit()
+        onChange(value.take(limit))
+    } else {
+        onChange(value)
+    }
+}
+
 /** Coloured zone header used by Home and Forno when sorting by zone. */
 @Composable
 fun ZoneHeaderTile(

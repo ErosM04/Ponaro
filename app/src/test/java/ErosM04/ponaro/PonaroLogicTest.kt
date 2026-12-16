@@ -4,6 +4,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.pinnedZonesFirst
+import ErosM04.ponaro.ui.components.limitText
 import ErosM04.ponaro.ui.edit.withItemMoved
 import ErosM04.ponaro.update.isNewerVersion
 import ErosM04.ponaro.update.parseReleaseNotes
@@ -93,6 +94,18 @@ class PonaroLogicTest {
             listOf(pinnedLater, unpinned, null),
             listOf<Zone?>(unpinned, null, pinnedLater).sortedWith(pinnedZonesFirst { it }),
         )
+    }
+
+    @Test
+    fun limitTextCapsInputAndReportsTheLimit() {
+        var value = ""
+        var hits = 0
+        limitText("abc", 5, { value = it }) { hits++ }
+        assertEquals("abc", value)
+        assertEquals(0, hits)
+        limitText("abcdef", 5, { value = it }) { hits++ }
+        assertEquals("abcde", value)
+        assertEquals(1, hits)
     }
 
     @Test

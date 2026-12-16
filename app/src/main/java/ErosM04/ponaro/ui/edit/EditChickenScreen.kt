@@ -66,6 +66,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
+import ErosM04.ponaro.data.CHICKEN_NAME_MAX_CHARS
+import ErosM04.ponaro.data.CHICKEN_NOTES_MAX_CHARS
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
@@ -80,6 +82,7 @@ import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.components.TriStateField
+import ErosM04.ponaro.ui.components.limitText
 import ErosM04.ponaro.ui.theme.FemaleRose
 import ErosM04.ponaro.ui.theme.MaleBlue
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -256,7 +259,13 @@ fun EditChickenScreen(
             FormSection("Caratteristiche", spacing = 16.dp) {
                 OutlinedTextField(
                     value = state.name,
-                    onValueChange = viewModel::setName,
+                    onValueChange = {
+                        limitText(
+                            it,
+                            CHICKEN_NAME_MAX_CHARS,
+                            viewModel::setName,
+                        ) { snackbar.show("Raggiunto il limite di $CHICKEN_NAME_MAX_CHARS caratteri") }
+                    },
                     label = { Text("Nome") },
                     placeholder = { Text("Automatico se vuoto") },
                     singleLine = true,
@@ -337,7 +346,13 @@ fun EditChickenScreen(
                 )
                 OutlinedTextField(
                     value = state.notes,
-                    onValueChange = viewModel::setNotes,
+                    onValueChange = {
+                        limitText(
+                            it,
+                            CHICKEN_NOTES_MAX_CHARS,
+                            viewModel::setNotes,
+                        ) { snackbar.show("Raggiunto il limite di $CHICKEN_NOTES_MAX_CHARS caratteri") }
+                    },
                     label = { Text("Note") },
                     placeholder = { Text("Note sulla gallina") },
                     minLines = 3,

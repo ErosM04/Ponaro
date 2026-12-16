@@ -9,6 +9,11 @@ import androidx.room.ColumnInfo
 
 enum class Sex { MALE, FEMALE }
 
+/** Editor input limits. Values already in the database are never truncated. */
+const val CHICKEN_NAME_MAX_CHARS = 50
+const val CHICKEN_NOTES_MAX_CHARS = 500
+const val BREED_PARTICOLARITA_MAX_CHARS = 80
+
 @Entity(tableName = "zones")
 data class Zone(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
