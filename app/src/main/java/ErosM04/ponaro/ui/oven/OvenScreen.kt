@@ -135,9 +135,15 @@ fun OvenScreen(
             ?.let { group.copy(chickens = it) }
     }
 
-    LaunchedEffect(state.ascending, state.sortBy) {
-        listState.scrollToItem(0)
-        gridState.scrollToItem(0)
+    // Sort and order are restored with the screen, so only a real change scrolls back to the top.
+    var lastOrder by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.sortBy, state.ascending) {
+        val order = "${state.sortBy}-${state.ascending}"
+        if (lastOrder != null && lastOrder != order) {
+            listState.scrollToItem(0)
+            gridState.scrollToItem(0)
+        }
+        lastOrder = order
     }
 
     Scaffold(
