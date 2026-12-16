@@ -292,7 +292,7 @@ private fun ZoneEditorDialog(
                 text = "Salva",
                 enabled = name.isNotBlank(),
                 onClick = {
-                    onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex, isMain = zone.isMain))
+                    onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex, isMain = zone.isMain, pinned = zone.pinned, pinOrder = zone.pinOrder))
                     onDismiss()
                 },
             )

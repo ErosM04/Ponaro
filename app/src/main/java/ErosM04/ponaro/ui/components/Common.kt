@@ -3,6 +3,7 @@ package ErosM04.ponaro.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PushPin as OutlinedPushPin
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Cake
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.AlertDialog
@@ -305,6 +308,8 @@ fun ZoneHeaderTile(
     count: Int,
     hidden: Boolean,
     onToggle: () -> Unit,
+    pinned: Boolean = false,
+    onTogglePin: (() -> Unit)? = null,
 ) {
     val container = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.surfaceVariant
     val content = when {
@@ -325,6 +330,22 @@ fun ZoneHeaderTile(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (onTogglePin != null) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onTogglePin),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (pinned) Icons.Rounded.PushPin else Icons.Outlined.OutlinedPushPin,
+                        contentDescription = if (pinned) "Togli il pin dalla zona" else "Fissa la zona in cima",
+                        tint = content,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
             Text(
                 zone?.name ?: "Senza zona",
                 style = MaterialTheme.typography.titleMedium,

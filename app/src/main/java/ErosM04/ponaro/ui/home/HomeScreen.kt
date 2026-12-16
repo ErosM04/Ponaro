@@ -232,6 +232,8 @@ fun HomeScreen(
                                 zone = group.zone,
                                 count = group.chickens.size,
                                 hidden = zoneKey in hiddenZones,
+                                pinned = group.zone?.pinned == true,
+                                onTogglePin = group.zone?.let { zone -> { viewModel.toggleZonePin(zone) } },
                                 onToggle = {
                                     hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
                                     else hiddenZones + zoneKey
@@ -285,6 +287,8 @@ fun HomeScreen(
                                 zone = group.zone,
                                 count = group.chickens.size,
                                 hidden = zoneKey in hiddenZones,
+                                pinned = group.zone?.pinned == true,
+                                onTogglePin = group.zone?.let { zone -> { viewModel.toggleZonePin(zone) } },
                                 onToggle = {
                                     hiddenZones = if (zoneKey in hiddenZones) hiddenZones - zoneKey
                                     else hiddenZones + zoneKey

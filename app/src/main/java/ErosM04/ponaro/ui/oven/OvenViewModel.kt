@@ -8,6 +8,7 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.pinnedZonesFirst
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,7 +32,7 @@ data class OvenState(
 )
 
 class OvenViewModel(
-    repository: PonaroRepository,
+    private val repository: PonaroRepository,
     private val defaults: StateFlow<AppDefaults> = MutableStateFlow(AppDefaults()),
 ) : ViewModel() {
     private val sortBy = MutableStateFlow(defaults.value.sortBy)
@@ -92,7 +93,9 @@ class OvenViewModel(
             zones = d.zones,
             clutchCounts = d.clutchCounts,
             zoneGroups = if (sort == SortBy.ZONE) {
-                ordered.groupBy { it.zoneId }.map { (zoneId, list) -> OvenZoneGroup(d.zones[zoneId], list) }
+                ordered.groupBy { it.zoneId }
+                    .map { (zoneId, list) -> OvenZoneGroup(d.zones[zoneId], list) }
+                    .sortedWith(pinnedZonesFirst { it.zone })
             } else {
                 emptyList()
             },
@@ -110,4 +113,8 @@ class OvenViewModel(
     fun toggleOrder() = ascending.update { !it }
 
     fun toggleExpanded(id: Long) = expanded.update { if (id in it) it - id else it + id }
+
+    fun toggleZonePin(zone: Zone) {
+        viewModelScope.launch { repository.toggleZonePin(zone) }
+    }
 }

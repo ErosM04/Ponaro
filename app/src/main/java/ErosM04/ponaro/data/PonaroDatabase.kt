@@ -85,7 +85,7 @@ abstract class PonaroDatabase : RoomDatabase() {
 
     private object Seed : Callback() {
         override fun onCreate(db: SupportSQLiteDatabase) {
-            db.execSQL("INSERT INTO zones (name, colorIndex, isMain) VALUES ('Zona principale', 0, 1)")
+            db.execSQL("INSERT INTO zones (name, colorIndex, isMain, pinned, pinOrder) VALUES ('Zona principale', 0, 1, 1, 1)")
             insertDefaultBreeds(db)
         }
 
@@ -93,7 +93,7 @@ abstract class PonaroDatabase : RoomDatabase() {
         override fun onOpen(db: SupportSQLiteDatabase) {
             val hasZone = db.query("SELECT COUNT(*) FROM zones").use { it.moveToFirst() && it.getInt(0) > 0 }
             if (!hasZone) {
-                db.execSQL("INSERT INTO zones (name, colorIndex, isMain) VALUES ('Zona principale', 0, 1)")
+                db.execSQL("INSERT INTO zones (name, colorIndex, isMain, pinned, pinOrder) VALUES ('Zona principale', 0, 1, 1, 1)")
             }
             insertDefaultBreeds(db)
         }

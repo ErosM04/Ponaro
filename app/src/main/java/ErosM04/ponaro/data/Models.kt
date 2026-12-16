@@ -17,6 +17,11 @@ data class Zone(
     /** The main zone can't be deleted, even if renamed. */
     @ColumnInfo(defaultValue = "0")
     val isMain: Boolean = false,
+    /** Pinned zones are listed before the others; [pinOrder] keeps the order they were pinned in. */
+    @ColumnInfo(defaultValue = "0")
+    val pinned: Boolean = false,
+    @ColumnInfo(defaultValue = "0")
+    val pinOrder: Long = 0,
 )
 
 @Entity(
@@ -169,6 +174,10 @@ data class AppSettings(
     @ColumnInfo(defaultValue = "0")
     val fastMode: Boolean = false,
 )
+
+/** Pinned zones first, in the order they were pinned; the others keep the order they already have. */
+fun <T> pinnedZonesFirst(zoneOf: (T) -> Zone?): Comparator<T> =
+    compareBy({ zoneOf(it)?.pinned != true }, { zoneOf(it)?.pinOrder ?: 0L })
 
 class Converters {
     @TypeConverter

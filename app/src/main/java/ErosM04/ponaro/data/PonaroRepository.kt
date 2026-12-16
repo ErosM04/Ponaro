@@ -153,6 +153,15 @@ class PonaroRepository(private val db: PonaroDatabase) {
             zone.id
         }
 
+    /** Pinned zones move to the bottom of the pinned list when pinned again. */
+    suspend fun toggleZonePin(zone: Zone) = dao.updateZone(
+        if (zone.pinned) {
+            zone.copy(pinned = false, pinOrder = 0)
+        } else {
+            zone.copy(pinned = true, pinOrder = System.currentTimeMillis())
+        },
+    )
+
     /** The main zone can't be deleted. Chickens of a removed zone move to the main zone. */
     suspend fun deleteZone(zone: Zone): Boolean {
         if (zone.isMain) return false

@@ -2,6 +2,8 @@ package ErosM04.ponaro
 
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.pinnedZonesFirst
 import ErosM04.ponaro.ui.edit.withItemMoved
 import ErosM04.ponaro.update.isNewerVersion
 import ErosM04.ponaro.update.parseReleaseNotes
@@ -75,6 +77,22 @@ class PonaroLogicTest {
         assertTrue(isNewerVersion("0.10.0", "0.9.9"))
         assertFalse(isNewerVersion("v0.1.0", "0.1.0"))
         assertFalse(isNewerVersion("1.0.0-beta", "1.0.0"))
+    }
+
+    @Test
+    fun pinnedZonesComeFirstInPinOrderAndTheOthersKeepTheirOrder() {
+        val unpinned = Zone(id = 1, name = "A")
+        val pinnedLater = Zone(id = 2, name = "B", pinned = true, pinOrder = 5)
+        val pinnedFirst = Zone(id = 3, name = "C", pinned = true, pinOrder = 2)
+        assertEquals(
+            listOf(pinnedFirst, pinnedLater, unpinned),
+            listOf(pinnedLater, unpinned, pinnedFirst).sortedWith(pinnedZonesFirst { it }),
+        )
+        // "Senza zona" can't be pinned and stays after the real zones.
+        assertEquals(
+            listOf(pinnedLater, unpinned, null),
+            listOf<Zone?>(unpinned, null, pinnedLater).sortedWith(pinnedZonesFirst { it }),
+        )
     }
 
     @Test
