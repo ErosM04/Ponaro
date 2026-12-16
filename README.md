@@ -11,10 +11,10 @@ App Android in Kotlin + Jetpack Compose, architettura MVVM con Room.
 
 
 ## Indice
-1. [🐓Funzionalità](#funzionalità)
-2. [📥Installare l'app](#installare-lapp)
-3. [🚧Problemi e feature aggiuntive](#problemi-e-feature-aggiuntive)
-4. [🏗️Build](#build)
+1. 🐓[Funzionalità](#funzionalità)
+2. 📥[Installare l'app](#installare-lapp)
+3. 🚧[Problemi e feature aggiuntive](#problemi-e-feature-aggiuntive)
+4. 🏗️[Build](#build)
 
 
 ## 🐓Funzionalità
@@ -30,7 +30,7 @@ Le funzioni principali fornite dall'applicazione sono:
 
 - ♨️Schermata **Forno** per galline mangiate o vendute, con data di dipartita e possibilità di riportarle in vita.
 
-- 𝄜 Disposizione a elenco o a griglia a 2 colonne, ordinamento e verso configurabili dalle Impostazioni.
+- ⫶☰ Disposizione a elenco o a griglia a 2 colonne, ordinamento e verso configurabili dalle Impostazioni.
 
 - 🗺️**Zone** del pollaio con 8 colori fissi; `"Zona principale"` predefinita.
 
