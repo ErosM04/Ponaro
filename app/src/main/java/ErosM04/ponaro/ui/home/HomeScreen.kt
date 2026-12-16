@@ -128,7 +128,8 @@ fun HomeScreen(
     val gridState = rememberLazyGridState()
     var viewer by remember { mutableStateOf<String?>(null) }
     var pendingOven by remember { mutableStateOf<Chicken?>(null) }
-    var hiddenZones by remember { mutableStateOf(setOf<Long>()) }
+    // rememberSaveable: collapsing a zone survives switching tabs.
+    var hiddenZones by rememberSaveable { mutableStateOf(listOf<Long>()) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val visibleChickens = state.chickens.filter { matchesSearch(it.name, query) }
