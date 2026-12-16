@@ -386,12 +386,12 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 ---
 
 ## 8. Problemi noti e limiti attuali
+L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che per tale motivo potrebbe anche non vernir sistemato.
 
 ### Dati e persistenza
 
-- **Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
+- 🟢**Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
-- **Cambio sesso**: la pulizia avviene in un'unica transazione con il salvataggio (`saveChickenClearingClutches`), ma una gallina già non femmina con covate pregresse (dati vecchi o import) non passa dal dialog e non viene ripulita automaticamente.
 - **Pulizia delle covate legata al form**: le covate vengono cancellate solo se il sesso viene cambiato dalla form della gallina; modifiche future al sesso fatte altrove devono chiamare `PonaroRepository.saveChickenClearingClutches` (o `clearClutchesOf`) a mano.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
@@ -406,20 +406,20 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ### Prestazioni e thumbnail
 
-- **Dimensione fissata alla creazione**: una thumbnail non viene rigenerata se cambia la dimensione dello schermo o la densità; per aggiornarla bisogna disattivare e riattivare “Velocizza app”.
-- **Generazione solo in momenti precisi**: all'attivazione, dopo il crop e all'avvio se il flag è attivo. Se una thumbnail manca o fallisce, la UI usa l'originale senza accorgersene; durante l'attivazione un dialog di caricamento blocca la schermata e un eventuale fallimento viene mostrato con un dialog di errore. Il batch è serializzato con un lock, quindi un salvataggio foto concorrente aspetta.
-- **Spazio**: su 11 foto campione (2,0 MB di originali) le thumbnail occupano 0,79 MB, cioè circa **+39%**. Il rapporto varia molto per foto: ~20-40% per immagini grandi, fino al 60-77% per foto già piccole o molto dettagliate; il dialog di conferma indica 20-60%.
-- **Backup**: le thumbnail non sono incluse; dopo un import vengono cancellate e ricreate all'avvio solo se l'opzione nel DB è attiva, con il costo iniziale della rigenerazione.
+- **Dimensione fissata alla creazione**: una thumbnail non viene rigenerata se cambia la dimensione dello schermo o la densità (es. foldable smartphones o rotazione); per aggiornarla bisogna disattivare e riattivare “Velocizza app”.
+- **Generazione thumbnail solo in momenti precisi**: all'attivazione, dopo il crop e all'avvio se il flag è attivo. Se una thumbnail manca o fallisce, la UI usa l'originale senza accorgersene; durante l'attivazione un dialog di caricamento blocca la schermata e un eventuale fallimento viene mostrato con un dialog di errore. Il batch è serializzato con un lock, quindi un salvataggio foto concorrente aspetta.
+- **Spazio**: su 11 foto campione (2,0 MB di originali) le thumbnail occupano 0,79 MB, cioè circa **+39%**. Il rapporto varia molto per foto: ~20-40% per immagini grandi, fino al 60-77% per foto già piccole o molto dettagliate; il dialog di conferma indica 20-60%. Necessario eseguire più test in contesti reali.
+- 🟢**Backup**: le thumbnail non sono incluse; dopo un import vengono cancellate e ricreate all'avvio solo se l'opzione nel DB è attiva, con il costo iniziale della rigenerazione.
 
 ### UI/UX
 
-- **Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
+- 🟢**Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
 - **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano, compreso il dialog di transizione.
 - **File UI grandi**: `HomeScreen.kt` (~730 righe), `Common.kt` (~720), `OvenScreen.kt` (~680), `EditChickenScreen.kt` (~680), `ClutchesScreen.kt` (~570), `SettingsScreen.kt` (~540): andrebbero spezzati in componenti.
 - **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
-- **Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
+- 🟢**Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
 - **Tema**: il colore dinamico di Android non è supportato, per mantenere la palette calda.
-- **Snackbar**: `PonaroSnackbarHost` usa un contenuto custom e ignora azioni e dismiss; galleggia sotto l'app bar e può coprire la prima riga della lista finché resta visibile.
+- 🟢**Snackbar**: `PonaroSnackbarHost` usa un contenuto custom e ignora azioni e dismiss; galleggia sotto l'app bar e può coprire la prima riga della lista finché resta visibile.
 - **Note di rilascio**: i box delle voci usano uno scrim nero con alpha diversa per tema (10% chiaro, 35% scuro); è una scelta visiva, non un ruolo del tema, quindi va ritoccata a mano se cambiano `surface`/`surfaceVariant`.
 
 ### Test e strumenti
@@ -432,16 +432,14 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Pulizia una tantum del sesso**: ripulire le covate delle galline già non femmine (dati vecchi o importati), ad esempio con una query in `Seed.onOpen` o una migrazione che applichi `clearClutchesOf` a chi non è femmina.
-2. **Test di repository** con Room in-memory, test di migrazione e test Compose per i flussi principali (creazione gallina, cambio sesso con covate, crop, espansione tile, aggiunta covata).
-3. **Chiave asset separata** (o nome bloccato) per le razze predefinite.
-4. **Filtri** in Home oltre alla ricerca per nome (razza, zona, solo ovaiole, solo maschi).
-5. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
-6. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-7. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
-8. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-9. **Albero genealogico** delle ascendenze, utile per la selezione.
-10. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
+2. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
+3. **Filtri** in Home oltre alla ricerca per nome (razza, zona, sesso, solo ovaiole).
+4. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
+5. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
+6. **Backup incrementale/merge** e manifest più ricco (versione app, hash dei file, cifratura opzionale).
+7. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+8. **Albero genealogico** delle ascendenze, utile per la selezione.
+9. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
 
 ---
 
