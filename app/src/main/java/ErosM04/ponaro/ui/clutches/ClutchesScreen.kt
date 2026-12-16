@@ -37,7 +37,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -46,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +75,7 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PonaroIcons
+
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
@@ -84,6 +83,7 @@ import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.components.matchesSearch
+import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -92,7 +92,6 @@ import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
 import ErosM04.ponaro.util.shortAgeLabel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,8 +109,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var hideOven by remember { mutableStateOf(false) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
+    val snackbar = rememberPonaroSnackbar()
     val hasOven = state.groups.any { it.hen.inOven }
     val groups = (if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups)
         .filter { matchesSearch(it.hen.name, query) }
@@ -144,12 +142,9 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                             onClick = {
                                 val hiding = !hideOven
                                 hideOven = hiding
-                                scope.launch {
-                                    snackbarHostState.currentSnackbarData?.dismiss()
-                                    snackbarHostState.showSnackbar(
-                                        if (hiding) "Nascoste galline in forno" else "Mostrate galline in forno",
-                                    )
-                                }
+                                snackbar.show(
+                                    if (hiding) "Nascoste galline in forno" else "Mostrate galline in forno",
+                                )
                             },
                             modifier = Modifier.size(40.dp),
                         ) {
@@ -314,7 +309,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 }
             }
             PonaroSnackbarHost(
-                snackbarHostState,
+                snackbar.hostState,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = padding.calculateTopPadding()),

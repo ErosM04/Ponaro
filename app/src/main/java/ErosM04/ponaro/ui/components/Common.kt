@@ -1,7 +1,6 @@
 package ErosM04.ponaro.ui.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,9 +48,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,16 +63,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -90,7 +83,6 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import ErosM04.ponaro.util.shortAgeLabel
-import androidx.core.graphics.drawable.toBitmap
 import java.time.LocalDate
 
 /** Settings entry point shown in every main screen's app bar. */
@@ -153,40 +145,6 @@ fun matchesSearch(name: String, query: String): Boolean =
 fun NoSearchResults(message: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** Snackbar themed like the rest of the app, with the launcher icon on the left. */
-@Composable
-fun PonaroSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val icon = remember(context) {
-        context.packageManager.getApplicationIcon(context.packageName).toBitmap().asImageBitmap()
-    }
-    SnackbarHost(hostState, modifier) { data ->
-        Snackbar(
-            shape = PonaroShape,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Image(
-                    bitmap = icon,
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp).clip(CircleShape),
-                )
-                Text(
-                    data.visuals.message,
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
     }
 }
 

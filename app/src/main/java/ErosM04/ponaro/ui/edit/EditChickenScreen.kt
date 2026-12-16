@@ -40,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -50,7 +49,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,6 +78,7 @@ import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.ImageCropperDialog
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
+import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.components.TriStateField
 import ErosM04.ponaro.ui.theme.FemaleRose
 import ErosM04.ponaro.ui.theme.MaleBlue
@@ -111,8 +110,7 @@ fun EditChickenScreen(
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbar = rememberPonaroSnackbar()
     val deathDateError = "La data di dipartita deve essere uguale o successiva a quella di nascita"
     var confirmDelete by remember { mutableStateOf(false) }
     var showClutchDialog by remember { mutableStateOf(false) }
@@ -279,7 +277,7 @@ fun EditChickenScreen(
                         val departure = state.deathDate
                         if (departure != null && picked > departure) {
                             viewModel.setDeathDate(null)
-                            scope.launch { snackbarHostState.showSnackbar(deathDateError) }
+                            snackbar.show(deathDateError, long = true)
                         }
                         viewModel.setBirthDate(picked)
                     },
@@ -294,7 +292,7 @@ fun EditChickenScreen(
                             val birth = state.birthDate
                             if (birth != null && picked < birth) {
                                 viewModel.setDeathDate(null)
-                                scope.launch { snackbarHostState.showSnackbar(deathDateError) }
+                                snackbar.show(deathDateError, long = true)
                             } else {
                                 viewModel.setDeathDate(picked)
                             }
@@ -424,6 +422,13 @@ fun EditChickenScreen(
                     },
                     onSelect = { index ->
                         viewModel.setOriginClutch(if (index == 0) null else clutchOptions[index - 1].id)
+                        if (index > 0) {
+                            val clutch = clutchOptions[index - 1]
+                            snackbar.show(
+                                "Data di nascita impostata a " +
+                                    formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
+                            )
+                        }
                     },
                     enabled = clutchOptions.isNotEmpty(),
                     optionLeading = if (state.broodyHenId == null) {
@@ -557,7 +562,7 @@ fun EditChickenScreen(
             Spacer(Modifier.height(24.dp))
         }
         PonaroSnackbarHost(
-            snackbarHostState,
+            snackbar.hostState,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = padding.calculateTopPadding()),

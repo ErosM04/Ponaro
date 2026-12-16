@@ -11,6 +11,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.util.clutchEnd
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -244,6 +245,8 @@ class EditChickenViewModel(
             s.copy(
                 originClutchId = id,
                 broodyHenId = if (id == null) s.broodyHenId else clutch?.henId ?: s.broodyHenId,
+                // The chick is born when its clutch ended.
+                birthDate = clutch?.let { clutchEnd(it.startDay, it.endDay) } ?: s.birthDate,
             )
         }
     }
