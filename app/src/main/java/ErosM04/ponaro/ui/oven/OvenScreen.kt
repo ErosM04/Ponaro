@@ -534,22 +534,19 @@ private fun OvenCard(
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    OvenDetails(chicken, clutchCount, grid, onOpenPhoto = onOpenPhoto)
+                    OvenDetails(chicken, clutchCount, grid)
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OvenDetails(
     chicken: Chicken,
     clutchCount: Int,
     grid: Boolean,
-    onOpenPhoto: (String) -> Unit,
 ) {
-    val context = LocalContext.current
     Column(
         modifier = Modifier.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -581,24 +578,6 @@ private fun OvenDetails(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        }
-        if (chicken.photos.isNotEmpty()) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                chicken.photos.forEach { path ->
-                    AsyncImage(
-                        model = PhotoStore.thumbFile(context, path),
-                        contentDescription = chicken.name,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(82.dp)
-                            .clip(PonaroShape)
-                            .clickable { onOpenPhoto(path) },
-                    )
-                }
-            }
         }
     }
 }
