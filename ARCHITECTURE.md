@@ -25,7 +25,7 @@ Caratteristiche principali:
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
-- Note libere per ogni gallina.
+- Note libere per ogni gallina (massimo 500 caratteri); il nome è limitato a 50 caratteri e la particolarità di una razza a 80.
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
@@ -269,7 +269,11 @@ Con `SortBy.ZONE` Home e Forno costruiscono `zoneGroups` (zona + galline) dalla 
 
 Nella tile espansa in griglia (2 colonne) Nascita, Aggiunta (Dipartita nel Forno) e Covate occupano una riga ciascuna, così i valori non vengono troncati; in elenco restano affiancati.
 
-La Home riporta la lista in cima quando cambiano il criterio o il verso dell'ordinamento (`LaunchedEffect(state.ascending, state.sortBy)`).
+La Home riporta la lista in cima quando cambiano criterio o verso dell'ordinamento, non quando si torna da un form o da un dialogo: la posizione (`rememberLazyListState`/`rememberLazyGridState`) e l'ultimo ordinamento sono in `rememberSaveable`, e l'effetto confronta la chiave corrente con quella salvata prima di chiamare `scrollToItem(0)`. Lo stesso vale per la Forno.
+
+### Limiti di input
+
+`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `BREED_PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/Common.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Il form gallina usa la snackbar del form; l'editor razza ne ha una propria in fondo al `ModalBottomSheet`.
 
 ### Backup e ripristino
 
@@ -317,7 +321,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), confronto versioni e parsing delle note di rilascio.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
