@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "2e5a33468436077f836966af70871200",
+    "identityHash": "45d3c3dd254ae5c71b490c796591daf7",
     "entities": [
       {
         "tableName": "chickens",
@@ -394,7 +394,7 @@
       },
       {
         "tableName": "zones",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL, `isMain` INTEGER NOT NULL DEFAULT 0, `pinned` INTEGER NOT NULL DEFAULT 0, `pinOrder` INTEGER NOT NULL DEFAULT 0)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `colorIndex` INTEGER NOT NULL, `isMain` INTEGER NOT NULL DEFAULT 0)",
         "fields": [
           {
             "fieldPath": "id",
@@ -417,20 +417,6 @@
           {
             "fieldPath": "isMain",
             "columnName": "isMain",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "pinned",
-            "columnName": "pinned",
-            "affinity": "INTEGER",
-            "notNull": true,
-            "defaultValue": "0"
-          },
-          {
-            "fieldPath": "pinOrder",
-            "columnName": "pinOrder",
             "affinity": "INTEGER",
             "notNull": true,
             "defaultValue": "0"
@@ -540,7 +526,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '2e5a33468436077f836966af70871200')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '45d3c3dd254ae5c71b490c796591daf7')"
     ]
   }
 }

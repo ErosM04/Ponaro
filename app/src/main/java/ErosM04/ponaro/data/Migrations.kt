@@ -74,8 +74,6 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
             "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
         )
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `isMain` INTEGER NOT NULL DEFAULT 0")
-        db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinned` INTEGER NOT NULL DEFAULT 0")
-        db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinOrder` INTEGER NOT NULL DEFAULT 0")
         db.execSQL(
             "UPDATE `zones` SET `isMain` = 1 WHERE `id` = " +
                 "(SELECT `id` FROM `zones` WHERE `name` = 'Zona principale' ORDER BY `id` LIMIT 1)",
@@ -84,7 +82,14 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
             "UPDATE `zones` SET `isMain` = 1 WHERE `id` = (SELECT `id` FROM `zones` ORDER BY `id` LIMIT 1) " +
                 "AND NOT EXISTS (SELECT 1 FROM `zones` WHERE `isMain` = 1)",
         )
-        // Old databases start with the main zone pinned, as if it had always been.
+    }
+}
+
+/** Adds the zone pin columns; old databases start with the main zone pinned. */
+internal val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinned` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinOrder` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("UPDATE `zones` SET `pinned` = 1, `pinOrder` = 1 WHERE `isMain` = 1")
     }
 }

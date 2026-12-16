@@ -9,9 +9,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class],
-    version = 10,
+    version = 11,
     exportSchema = true,
-)
+) 
 @TypeConverters(Converters::class)
 abstract class PonaroDatabase : RoomDatabase() {
     abstract fun dao(): PonaroDao
@@ -22,9 +22,9 @@ abstract class PonaroDatabase : RoomDatabase() {
         // Testing phase: schema changes reset the database instead of migrating old installs.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                // Only pre-8 test installs are reset; 8→9 and 9→10 must migrate.
+                // Only pre-8 test installs are reset; 8→9, 9→10 and 10→11 must migrate.
                 .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7)
-                .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                 .addCallback(Seed)
                 .build()
 
