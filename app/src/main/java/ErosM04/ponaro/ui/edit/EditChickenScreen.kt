@@ -68,6 +68,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.CHICKEN_NAME_MAX_CHARS
 import ErosM04.ponaro.data.CHICKEN_NOTES_MAX_CHARS
+import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
@@ -389,7 +390,13 @@ fun EditChickenScreen(
                 Spacer(Modifier.height(2.dp))
                 OutlinedTextField(
                     value = state.particolarita,
-                    onValueChange = viewModel::setParticolarita,
+                    onValueChange = {
+                        limitText(
+                            it,
+                            PARTICOLARITA_MAX_CHARS,
+                            viewModel::setParticolarita,
+                        ) { snackbar.show("Raggiunto il limite di $PARTICOLARITA_MAX_CHARS caratteri") }
+                    },
                     label = { Text("Particolarità razza") },
                     placeholder = { Text("es. Cresta a farfalla") },
                     singleLine = true,

@@ -70,7 +70,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.data.Breed
-import ErosM04.ponaro.data.BREED_PARTICOLARITA_MAX_CHARS
+import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
@@ -458,9 +458,9 @@ private fun BreedEditorSheet(
                 onValueChange = {
                     limitText(
                         it,
-                        BREED_PARTICOLARITA_MAX_CHARS,
+                        PARTICOLARITA_MAX_CHARS,
                         { value -> particolarita = value },
-                    ) { snackbar.show("Raggiunto il limite di $BREED_PARTICOLARITA_MAX_CHARS caratteri") }
+                    ) { snackbar.show("Raggiunto il limite di $PARTICOLARITA_MAX_CHARS caratteri") }
                 },
                 label = { Text("Particolarità") },
                 singleLine = true,

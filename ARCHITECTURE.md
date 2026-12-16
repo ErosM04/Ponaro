@@ -25,7 +25,7 @@ Caratteristiche principali:
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
-- Note libere per ogni gallina (massimo 500 caratteri); il nome è limitato a 50 caratteri e la particolarità di una razza a 80.
+- Note libere per ogni gallina (massimo 500 caratteri); il nome è limitato a 50 caratteri e la particolarità (razza o singola gallina) a 80.
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
@@ -273,7 +273,7 @@ La Home riporta la lista in cima quando cambiano criterio o verso dell'ordinamen
 
 ### Limiti di input
 
-`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `BREED_PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/Common.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Il form gallina usa la snackbar del form; l'editor razza ne ha una propria in fondo al `ModalBottomSheet`.
+`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/Common.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata) e nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata.
 
 ### Backup e ripristino
 
