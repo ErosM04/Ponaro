@@ -49,3 +49,4 @@ local.properties
 *.keystore
 keystore
 keystore.properties
+key.properties
