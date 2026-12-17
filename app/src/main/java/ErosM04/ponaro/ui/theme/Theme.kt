@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 
 val WarmOrange = Color(0xFFB4551F)
 val WarmBrown = Color(0xFF7A5230)
-val WarmHoney = Color(0xFFD9A441)
 val Cream = Color(0xFFFFF8F0)
 
 /** Stondatura condivisa da tile, campi, pulsanti e dialoghi. */
@@ -115,9 +114,6 @@ fun ponaroDarkTheme(): Boolean = LocalPonaroDark.current
 /** Forno tiles: light grey in light theme, a lighter brown than the surface in dark theme. */
 @Composable
 fun ovenTileColor(): Color = if (LocalPonaroDark.current) Color(0xFF44332A) else Color(0xFFE6E4E2)
-
-@Composable
-fun ovenTileContent(): Color = if (LocalPonaroDark.current) Color(0xFFF2E0D3) else Color(0xFF2A2A2A)
 
 /** FAB colours shared by every screen: solid primary in light, primaryContainer in dark. */
 @Composable

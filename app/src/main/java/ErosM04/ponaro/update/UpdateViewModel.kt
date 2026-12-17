@@ -2,7 +2,6 @@ package ErosM04.ponaro.update
 
 import android.app.Application
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel

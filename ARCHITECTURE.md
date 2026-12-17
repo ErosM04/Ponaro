@@ -54,6 +54,7 @@ app/src/main/
 │   ├── data/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch), enum Sex, Converters
 │   │   ├── ChickenFilters.kt        Modello e motore puro dei filtri galline (range, normalizzazione)
+│   │   ├── ChickenSorting.kt        Ordinamento condiviso Home/Forno, ZoneGroup e raggruppamento per zona
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
 │   │   ├── Migrations.kt            Migrazioni Room 8→9, 9→10 e 10→11
@@ -63,21 +64,28 @@ app/src/main/
 │   ├── ui/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
-│   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
-│   │   ├── components/ChickenFilterSheet.kt Tasto filtri, pannello filtri, RangeSlider e campi data con limiti
+│   │   ├── components/SearchComponents.kt  SettingsIconButton, SearchIconButton, SearchField, matchesSearch, NoSearchResults
+│   │   ├── components/Badges.kt     SexBadge, AgeBadge, EggBadge, ZoneBadge, ZoneSwatch (condiviso da editor e filtri)
+│   │   ├── components/CharacteristicComponents.kt  ZoneHeaderTile, CharacteristicChip/Chips, TriStateField
+│   │   ├── components/FormFields.kt limitText, PickerField, DateField, CounterField, FormSection, FormRow, MiniLabel, SpacerHorizontal
+│   │   ├── components/Dialogs.kt    ConfirmDialog, ErrorMessage, DialogConfirmButton, DialogDismissButton
+│   │   ├── components/ChickenCardParts.kt  SortMenu, Detail, ChickenPhoto (condivisi Home/Forno/Covate) e filterZoneGroups
+│   │   ├── components/ChickenFilterSheet.kt Tasto filtri, pannello filtri e RangeSlider età
+│   │   ├── components/ChickenFilterFields.kt  FilterSection, ChoiceChip, TriFilterRow
+│   │   ├── components/ChickenFilterDateFields.kt  Campi data "Da"/"A" e calendari con limiti
 │   │   ├── components/Snackbars.kt  PonaroSnackbar (show con dismiss della precedente) e host con l'icona dell'app
 │   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
-│   │   ├── home/                    HomeScreen + HomeViewModel
-│   │   ├── edit/                    EditChickenScreen + EditChickenViewModel
-│   │   ├── breeds/                  BreedsScreen + BreedsViewModel
+│   │   ├── home/                    HomeScreen + HomeCards (tile elenco/griglia, dettagli, stato vuoto) + HomeViewModel
+│   │   ├── edit/                    EditChickenScreen + EditChickenComponents + EditChickenPhotoSection + EditChickenFormSections + EditChickenViewModel
+│   │   ├── breeds/                  BreedsScreen + BreedCard + BreedEditorSheet + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
-│   │   ├── clutches/                ClutchesScreen + ClutchesViewModel + ClutchDialog
-│   │   ├── oven/                    FornoScreen + OvenViewModel (galline mangiate/vendute)
+│   │   ├── clutches/                ClutchesScreen + ClutchCards + ClutchesViewModel + ClutchDialog
+│   │   ├── oven/                    OvenScreen + OvenCards (tile Forno, dettagli, stato vuoto) + OvenViewModel (galline mangiate/vendute)
 │   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
-│   │   └── settings/                SettingsScreen (tema, ordinamento default, prestazioni, backup, informazioni sull'app)
+│   │   └── settings/                SettingsScreen + SettingsComponents (righe impostazioni) + SettingsDialogs (conferme/errori) + backup/info
 │   ├── update/
 │   │   ├── ReleaseNotes.kt          Parsing del body markdown delle release e confronto versioni
 │   │   └── UpdateViewModel.kt       Controllo aggiornamenti, download APK in cache e installazione
@@ -270,7 +278,7 @@ Nana e gigante sono mutuamente esclusivi: scegliere Sì su uno imposta No sull'a
 
 ### Home e raggruppamento per zona
 
-Con `SortBy.ZONE` Home e Forno costruiscono `zoneGroups` (zona + galline) dalla lista già ordinata; entrambe rendono la stessa `ZoneHeaderTile` condivisa (`ui/components/Common.kt`), colorata col colore della zona, con nome, conteggio, pin e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`, salvato con `rememberSaveable` quindi mantenuto cambiando schermata). Le zone con `pinned = true` stanno in cima, ordinate per `pinOrder` (`pinnedZonesFirst` in `data/Models.kt`); le altre seguono l'ordine derivato dalle galline. Il pin del header è outlined quando la zona non è fissata e filled quando lo è: toccarlo chiama `PonaroRepository.toggleZonePin` senza chiudere il gruppo. In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro, senza pin. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
+Con `SortBy.ZONE` Home e Forno costruiscono `zoneGroups` (zona + galline) dalla lista già ordinata tramite `sortChickens` e `zoneGroupsOf` (`data/ChickenSorting.kt`); entrambe rendono la stessa `ZoneHeaderTile` condivisa (`ui/components/CharacteristicComponents.kt`), colorata col colore della zona, con nome, conteggio, pin e freccia per nascondere/mostrare le galline del gruppo (stato locale `hiddenZones`, salvato con `rememberSaveable` quindi mantenuto cambiando schermata). Le zone con `pinned = true` stanno in cima, ordinate per `pinOrder` (`pinnedZonesFirst` in `data/Models.kt`); le altre seguono l'ordine derivato dalle galline. Il pin del header è outlined quando la zona non è fissata e filled quando lo è: toccarlo chiama `PonaroRepository.toggleZonePin` senza chiudere il gruppo. In griglia la tile occupa entrambe le colonne (`GridItemSpan(maxLineSpan)`). Le galline senza zona finiscono in un gruppo "Senza zona" con colore neutro, senza pin. Negli altri ordinamenti `zoneGroups` è vuoto e si usa la lista piatta.
 
 Nella tile espansa in griglia (2 colonne) Nascita, Aggiunta (Dipartita nel Forno) e Covate occupano una riga ciascuna, così i valori non vengono troncati; in elenco restano affiancati.
 
@@ -301,7 +309,7 @@ Il calcolo si ripete fino a stabilizzarsi (max 8 passaggi) perché i range si in
 
 ### Limiti di input
 
-`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/Common.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata) e nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata.
+`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/FormFields.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata) e nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata.
 
 ### Backup e ripristino
 
@@ -309,7 +317,7 @@ Il calcolo si ripete fino a stabilizzarsi (max 8 passaggi) perché i range si in
 
 - Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, appVersion, createdAt, photos, settings}`. `appVersion` è il `versionName` dell'app che ha creato il backup. `settings` contiene `theme`, `home` e `oven`, ognuno con `sortBy`, `ascending` e `grid` (da `PonaroApp.exportSettings()`). Le thumbnail non vengono incluse: sono ricostruibili dal DB (`app_settings` è dentro `ponaro.db`).
 - Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente; se coincide con la versione corrente si confronta anche l'`identity_hash` di `room_master_table`, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio, si eliminano tutte le thumbnail e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Al riavvio, se il DB importato ha `app_settings.fastMode = true`, le thumbnail vengono ricreate subito. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali. Un backup con schema 8, 9 o 10 viene migrato a 11; quelli con schema 1-7 vengono ancora azzerati dal reset distruttivo, quindi conviene importare backup da 8 in su.
-- Import non compatibile: se il formato o la versione del database non sono supportati, `Backup.import` fallisce con `BackupImportException(backupAppVersion, ...)` senza chiudere né toccare il DB corrente. `SettingsScreen` intercetta il fallimento e mostra un `AlertDialog` con titolo "Errore nell'import del backup": se il manifest riporta `appVersion` X diversa da quella corrente Y, spiega che il backup è specificato per X, che l'app attuale è alla Y e consiglia di installare X, ri-effettuare l'export e riprovare con Y; se `appVersion` manca (backup vecchi), dice di provare ad aprire il backup con una versione differente dell'app. Altri errori di import mostrano lo stesso titolo con `ErrorMessage(message)` (`ui/components/Common.kt`), lo stesso box rosso con messaggio scorrevole e pulsante "Copia" (negli appunti) usato dal dialog di errore di aggiornamento in `UpdateDialogs.kt`.
+- Import non compatibile: se il formato o la versione del database non sono supportati, `Backup.import` fallisce con `BackupImportException(backupAppVersion, ...)` senza chiudere né toccare il DB corrente. `SettingsScreen` intercetta il fallimento e mostra un `AlertDialog` con titolo "Errore nell'import del backup": se il manifest riporta `appVersion` X diversa da quella corrente Y, spiega che il backup è specificato per X, che l'app attuale è alla Y e consiglia di installare X, ri-effettuare l'export e riprovare con Y; se `appVersion` manca (backup vecchi), dice di provare ad aprire il backup con una versione differente dell'app. Altri errori di import mostrano lo stesso titolo con `ErrorMessage(message)` (`ui/components/Dialogs.kt`), lo stesso box rosso con messaggio scorrevole e pulsante "Copia" (negli appunti) usato dal dialog di errore di aggiornamento in `UpdateDialogs.kt`.
 - `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
 
 ### Cancellazioni e integrità
@@ -408,7 +416,7 @@ Perché l'aggiornamento in-app funzioni, ad ogni release vanno aumentati **sia**
 1. Creare `ui/nome/NomeScreen.kt` e `NomeViewModel.kt`.
 2. Aggiungere la route in `PonaroNav.kt`; se è di primo livello, aggiungerla a `topLevel` per la bottom bar.
 3. Usare `viewModelFactory { initializer { NomeViewModel(repository) } }`.
-4. Riusare i componenti in `ui/components/Common.kt` prima di crearne di nuovi.
+4. Riusare i componenti in `ui/components/` prima di crearne di nuovi; i componenti usati da una sola schermata restano nella sua cartella.
 5. Le stringhe visibili sono in italiano e attualmente hardcoded: mantenere lo stesso stile.
 
 ### Aggiungere una razza di default
@@ -456,7 +464,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 - 🟢**Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
 - **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano, compreso il dialog di transizione.
-- **File UI grandi**: `HomeScreen.kt` (~740 righe), `Common.kt` (~700), `EditChickenScreen.kt` (~680), `OvenScreen.kt` (~660), `ClutchesScreen.kt` (~560), `SettingsScreen.kt` (~540): andrebbero spezzati in componenti.
+- **File UI**: i file oltre ~400 righe sono stati spezzati in componenti nella stessa cartella (`HomeCards`, `OvenCards`, `ClutchCards`, `BreedCard`, `BreedEditorSheet`, `SettingsComponents`/`SettingsDialogs`, `EditChicken*` section) e i componenti condivisi stanno in `ui/components`; `Common.kt` è stato diviso in `SearchComponents`, `Badges`, `CharacteristicComponents`, `FormFields` e `Dialogs`. La logica comune di ordinamento/raggruppamento è in `data/ChickenSorting.kt`, quella di filtro dei gruppi in `filterZoneGroups`.
 - **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
 - 🟢**Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
 - **Tema**: il colore dinamico di Android non è supportato, per mantenere la palette calda.
@@ -475,7 +483,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 2. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
 3. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
-4. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
+4. **Test di sorteggio/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
 5. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
 6. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
 7. **Albero genealogico** delle ascendenze, utile per la selezione.

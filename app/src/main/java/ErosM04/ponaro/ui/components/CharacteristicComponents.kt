@@ -1,0 +1,203 @@
+package ErosM04.ponaro.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.PushPin as OutlinedPushPin
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.ui.theme.zoneColor
+
+/** Coloured zone header used by Home and Forno when sorting by zone. */
+@Composable
+fun ZoneHeaderTile(
+    zone: Zone?,
+    count: Int,
+    hidden: Boolean,
+    onToggle: () -> Unit,
+    pinned: Boolean = false,
+    onTogglePin: (() -> Unit)? = null,
+) {
+    val container = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.surfaceVariant
+    val content = when {
+        zone == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        container.luminance() > 0.3f -> Color(0xFF2A1B12)
+        else -> Color.White
+    }
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = container,
+        onClick = onToggle,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (onTogglePin != null) {
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable(onClick = onTogglePin),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (pinned) Icons.Rounded.PushPin else Icons.Outlined.OutlinedPushPin,
+                        contentDescription = if (pinned) "Togli il pin dalla zona" else "Fissa la zona in cima",
+                        tint = content,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            Text(
+                zone?.name ?: "Senza zona",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "$count ${if (count == 1) "gallina" else "galline"}",
+                style = MaterialTheme.typography.labelSmall,
+                color = content,
+            )
+            Icon(
+                if (hidden) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
+                contentDescription = if (hidden) "Mostra galline della zona" else "Nascondi galline della zona",
+                tint = content,
+            )
+        }
+    }
+}
+
+/** A characteristic value shown as a small chip: true, false or unknown. */
+@Composable
+fun CharacteristicChip(label: String, value: Boolean?) {
+    val (bg, fg) = when (value) {
+        true -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        false -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
+        null -> Color.Transparent to MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = bg,
+        border = if (value == null) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null,
+    ) {
+        Text(
+            text = label + if (value == null) " ?" else "",
+            modifier = Modifier
+                .padding(horizontal = 10.dp, vertical = 4.dp)
+                .alpha(if (value == false) 0.7f else 1f),
+            style = MaterialTheme.typography.labelSmall,
+            color = fg,
+            textDecoration = if (value == false) TextDecoration.LineThrough else null,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CharacteristicChips(
+    ovaiola: Boolean?,
+    carne: Boolean?,
+    ornamentale: Boolean?,
+    nana: Boolean?,
+    particolarita: String?,
+    modifier: Modifier = Modifier,
+    onlyActive: Boolean = false,
+    gigante: Boolean? = null,
+) {
+    val values = listOf(
+        "Ovaiola" to ovaiola,
+        "Da carne" to carne,
+        "Ornamentale" to ornamentale,
+        "Nana" to nana,
+        "Gigante" to gigante,
+    ).filter { !onlyActive || it.second == true }
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (values.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                values.forEach { (label, value) -> CharacteristicChip(label, value) }
+            }
+        }
+        if (!particolarita.isNullOrBlank()) {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+            ) {
+                Text(
+                    particolarita,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun TriStateField(
+    label: String,
+    value: Boolean?,
+    onChange: (Boolean?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(true to "Sì", false to "No", null to "?").forEach { (option, text) ->
+                val selected = value == option
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                    onClick = { onChange(option) },
+                ) {
+                    Text(
+                        text,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}

@@ -8,7 +8,9 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
-import ErosM04.ponaro.data.pinnedZonesFirst
+import ErosM04.ponaro.data.ZoneGroup
+import ErosM04.ponaro.data.sortChickens
+import ErosM04.ponaro.data.zoneGroupsOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,14 +19,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-data class OvenZoneGroup(val zone: Zone?, val chickens: List<Chicken>)
-
 data class OvenState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
-    val zoneGroups: List<OvenZoneGroup> = emptyList(),
+    val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.DEPARTURE,
     val grid: Boolean = false,
     val expanded: Set<Long> = emptySet(),
@@ -76,26 +76,21 @@ class OvenViewModel(
         Triple(s, g, e) to a
     }) { d, (options, isAscending) ->
         val (sort, isGrid, expandedIds) = options
-        val sorted = when (sort) {
-            SortBy.NAME -> d.chickens.sortedBy { it.name.lowercase() }
-            SortBy.BIRTH -> d.chickens.sortedBy { it.birthDate ?: Long.MAX_VALUE }
-            SortBy.ADDED -> d.chickens.sortedBy { it.name.lowercase() } // fallback: no longer offered in Forno
-            SortBy.ZONE -> d.chickens.sortedWith(
-                compareBy<Chicken> { d.zones[it.zoneId]?.name?.lowercase() ?: "\uFFFF" }
-                    .thenBy { it.name.lowercase() },
-            )
-            SortBy.DEPARTURE -> d.chickens.sortedBy { it.deathDate ?: Long.MAX_VALUE }
-        }
-        val ordered = if (isAscending) sorted else sorted.reversed()
+        // Old saved defaults can still carry "Data di aggiunta", sorted by name as a fallback.
+        val ordered = sortChickens(
+            d.chickens,
+            sort,
+            isAscending,
+            d.zones,
+            addedSortsByName = true,
+        )
         OvenState(
             chickens = ordered,
             breeds = d.breeds,
             zones = d.zones,
             clutchCounts = d.clutchCounts,
             zoneGroups = if (sort == SortBy.ZONE) {
-                ordered.groupBy { it.zoneId }
-                    .map { (zoneId, list) -> OvenZoneGroup(d.zones[zoneId], list) }
-                    .sortedWith(pinnedZonesFirst { it.zone })
+                zoneGroupsOf(ordered, d.zones)
             } else {
                 emptyList()
             },
