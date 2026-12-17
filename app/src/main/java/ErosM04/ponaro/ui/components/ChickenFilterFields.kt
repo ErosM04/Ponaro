@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Sezione del pannello filtri con titolo e contenuto. */
 @Composable
 internal fun FilterSection(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -25,6 +26,7 @@ internal fun FilterSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
+/** Chip selezionabile con spunta quando attiva. */
 @Composable
 internal fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
@@ -46,6 +48,7 @@ internal fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
     )
 }
 
+/** Riga di chip per un filtro tri-stato (tutti, sì, no, sconosciuto). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TriFilterRow(label: String, value: TriFilter, onChange: (TriFilter) -> Unit) {

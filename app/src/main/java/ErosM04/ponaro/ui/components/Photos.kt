@@ -32,7 +32,9 @@ import ErosM04.ponaro.util.defaultBreedAssetPaths
 
 /** A photo stored in app files (file name only) or shipped inside assets/breeds. */
 sealed interface PhotoSource {
+    /** Foto salvata nei file dell'app, identificata dal nome. */
     data class Stored(val name: String) : PhotoSource
+    /** Foto inclusa negli asset dell'app, identificata dal percorso. */
     data class Asset(val path: String) : PhotoSource
 }
 
@@ -50,6 +52,7 @@ fun rememberBreedPhotos(breed: Breed, photos: List<String> = breed.photos): List
     return if (breed.isDefault) assets else photos.map { PhotoSource.Stored(it) }
 }
 
+/** Mostra una foto da file salvato o dagli asset. */
 @Composable
 fun PhotoImage(
     source: PhotoSource,
@@ -102,6 +105,7 @@ fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier) {
     }
 }
 
+/** Dialogo a schermo intero per visualizzare una foto. */
 @Composable
 fun PhotoViewerDialog(source: PhotoSource, onDismiss: () -> Unit) {
     Dialog(

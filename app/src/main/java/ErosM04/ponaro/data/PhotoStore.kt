@@ -24,12 +24,16 @@ object PhotoStore {
     private const val THUMB_QUALITY = 80
     private const val MIN_THUMB_SIDE = 600
 
+    /** Cartella delle foto originali. */
     fun directory(context: Context): File = File(context.filesDir, DIR)
 
+    /** File di una foto originale dato il nome. */
     fun file(context: Context, name: String): File = File(directory(context), name)
 
+    /** Cartella delle miniature. */
     private fun thumbnailDirectory(context: Context): File = File(context.filesDir, THUMB_DIR)
 
+    /** File della miniatura dato il nome della foto. */
     private fun thumbnailFile(context: Context, name: String): File = File(thumbnailDirectory(context), name)
 
     /** The smaller copy when it exists, otherwise the original. Use [file] for full screen and crop. */
@@ -41,6 +45,7 @@ object PhotoStore {
     /** Longest side for thumbnails: half the screen width, at least 600 px and no more than the original. */
     fun thumbnailSidePx(screenWidthPx: Int): Int = (screenWidthPx / 2).coerceIn(MIN_THUMB_SIDE, MAX_SIDE)
 
+    /** Lato massimo delle miniature in base alla larghezza dello schermo. */
     fun thumbnailSide(context: Context): Int = thumbnailSidePx(context.resources.displayMetrics.widthPixels)
 
     /** Builds (or refreshes) the thumbnail of a stored photo. Returns false if the original is missing. */
@@ -85,11 +90,13 @@ object PhotoStore {
         return failures
     }
 
+    /** Elimina tutte le miniature memorizzate. */
     @Synchronized
     fun deleteAllThumbnails(context: Context) {
         runCatching { thumbnailDirectory(context).listFiles()?.forEach { it.delete() } }
     }
 
+    /** Importa un'immagine da URI e la salva nello storage interno. */
     fun import(context: Context, uri: Uri): String? = runCatching {
         val bitmap = decode(context, uri, MAX_SIDE) ?: return null
         saveBitmap(context, bitmap)
@@ -100,6 +107,7 @@ object PhotoStore {
         decode(context, uri, PREVIEW_SIDE)
     }.getOrNull()
 
+    /** Salva un bitmap ridimensionato come JPEG e restituisce il nome file. */
     fun saveBitmap(context: Context, bitmap: Bitmap, withThumbnail: Boolean = false): String? = runCatching {
         val maxSide = max(bitmap.width, bitmap.height)
         val value = if (maxSide > MAX_SIDE) {
@@ -119,12 +127,14 @@ object PhotoStore {
         file.name
     }.getOrNull()
 
+    /** Crea un URI temporaneo per scattare una foto dalla fotocamera. */
     fun newCameraUri(context: Context): Uri? = runCatching {
         val dir = File(context.cacheDir, "camera").apply { mkdirs() }
         val file = File(dir, "shot_${System.currentTimeMillis()}.jpg")
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }.getOrNull()
 
+    /** Elimina una foto e la relativa miniatura. */
     fun delete(context: Context, name: String?) {
         if (!name.isNullOrBlank()) runCatching {
             file(context, name).delete()
@@ -147,6 +157,7 @@ object PhotoStore {
         }
     }
 
+    /** Decodifica un'immagine da URI ridimensionandola e correggendone l'orientamento. */
     private fun decode(context: Context, uri: Uri, maxSide: Int): Bitmap? {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

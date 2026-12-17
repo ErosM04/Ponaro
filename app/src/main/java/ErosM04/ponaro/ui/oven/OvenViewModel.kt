@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Stato UI della schermata Forno. */
 data class OvenState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
@@ -31,6 +32,7 @@ data class OvenState(
     val ascending: Boolean = true,
 )
 
+/** ViewModel del Forno: compone lo stato delle galline in forno e gestisce ordinamento e vista. */
 class OvenViewModel(
     private val repository: PonaroRepository,
     private val defaults: StateFlow<AppDefaults> = MutableStateFlow(AppDefaults()),
@@ -51,6 +53,7 @@ class OvenViewModel(
         }
     }
 
+    /** Dati grezzi combinati dai flussi del repository. */
     private data class Data(
         val chickens: List<Chicken>,
         val breeds: Map<Long, Breed>,
@@ -101,14 +104,19 @@ class OvenViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OvenState())
 
+    /** Imposta il criterio di ordinamento. */
     fun setSort(value: SortBy) = sortBy.update { value }
 
+    /** Alterna la vista tra griglia ed elenco. */
     fun toggleGrid() = grid.update { !it }
 
+    /** Alterna l'ordine crescente e decrescente. */
     fun toggleOrder() = ascending.update { !it }
 
+    /** Espande o comprime la scheda della gallina indicata. */
     fun toggleExpanded(id: Long) = expanded.update { if (id in it) it - id else it + id }
 
+    /** Fissa o sblocca la zona. */
     fun toggleZonePin(zone: Zone) {
         viewModelScope.launch { repository.toggleZonePin(zone) }
     }

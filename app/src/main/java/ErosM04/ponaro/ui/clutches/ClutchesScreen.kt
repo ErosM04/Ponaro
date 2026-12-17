@@ -68,6 +68,7 @@ import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.shortAgeLabel
 
+/** Schermata delle covate raggruppate per gallina. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {

@@ -129,6 +129,7 @@ fun CharacteristicChip(label: String, value: Boolean?) {
     }
 }
 
+/** Insieme di chip con le caratteristiche della gallina e le particolarità. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CharacteristicChips(
@@ -173,6 +174,7 @@ fun CharacteristicChips(
     }
 }
 
+/** Campo a tre stati (Sì, No, sconosciuto) per una caratteristica. */
 @Composable
 fun TriStateField(
     label: String,

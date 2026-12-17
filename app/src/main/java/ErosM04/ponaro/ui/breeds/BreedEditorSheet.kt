@@ -60,6 +60,7 @@ import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.util.breedAssetFolder
 
+/** Sheet per creare o modificare una razza con foto e caratteristiche. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun BreedEditorSheet(

@@ -1,7 +1,9 @@
 package ErosM04.ponaro.update
 
+/** Sezione delle note di rilascio con titolo ed elementi. */
 data class NoteSection(val title: String, val items: List<String>)
 
+/** Sezione temporanea usata durante l'analisi delle note. */
 private class RawSection(val title: String, val level: Int) {
     val items = mutableListOf<String>()
 }
@@ -41,6 +43,7 @@ fun parseReleaseNotes(markdown: String): List<NoteSection> {
 
 private val listMarker = Regex("^([-*+]|\\d+[.)])\\s+")
 
+/** Pulisce un elemento delle note da link e formattazione Markdown. */
 private fun cleanNoteItem(text: String): String =
     text.replace(Regex("\\[([^]]*)]\\([^)]*\\)"), "\$1")
         .replace("**", "")
@@ -59,6 +62,7 @@ fun isNewerVersion(latest: String, current: String): Boolean {
     return false
 }
 
+/** Estrae le componenti numeriche di una versione. */
 private fun versionParts(version: String): List<Int> =
     version.trim().removePrefix("v").substringBefore('-').substringBefore('+')
         .split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }

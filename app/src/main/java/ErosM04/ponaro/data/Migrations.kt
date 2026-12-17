@@ -5,6 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** Adds foreign keys and their indices; SQLite needs the tables recreated. */
 internal val MIGRATION_8_9 = object : Migration(8, 9) {
+    /** Ricrea le tabelle con foreign key e indici e ripulisce i riferimenti orfani. */
     override fun migrate(db: SupportSQLiteDatabase) {
         // Keep FK checks until the replaced tables are back in place.
         db.execSQL("PRAGMA defer_foreign_keys = ON")
@@ -69,6 +70,7 @@ internal val MIGRATION_8_9 = object : Migration(8, 9) {
 
 /** Adds the single-row settings table, the fast mode and the main-zone flag. */
 internal val MIGRATION_9_10 = object : Migration(9, 10) {
+    /** Aggiunge le impostazioni e il flag della zona principale. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
@@ -87,6 +89,7 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
 
 /** Adds the zone pin columns; old databases start with the main zone pinned. */
 internal val MIGRATION_10_11 = object : Migration(10, 11) {
+    /** Aggiunge i campi pin delle zone e fissa la zona principale. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinned` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinOrder` INTEGER NOT NULL DEFAULT 0")

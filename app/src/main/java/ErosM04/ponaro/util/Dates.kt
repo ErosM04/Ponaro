@@ -14,6 +14,7 @@ import java.util.Locale
 private val italian = Locale.ITALIAN
 private val shortDate = DateTimeFormatter.ofPattern("d MMM yyyy", italian)
 
+/** Formatta un giorno epoch come data italiana, oppure "?". */
 fun formatDate(epochDay: Long?): String =
     epochDay?.let { LocalDate.ofEpochDay(it).format(shortDate) } ?: "?"
 
@@ -38,6 +39,7 @@ fun shortAgeLabel(birthDay: Long?, today: LocalDate = LocalDate.now()): String {
     }
 }
 
+/** Restituisce il giorno di fine covata o 20 giorni dopo l'inizio. */
 fun clutchEnd(start: Long, endDay: Long?): Long = endDay ?: start + 20
 
 /** Name is the broody hen plus the month with the most days, ties go to the later month. */

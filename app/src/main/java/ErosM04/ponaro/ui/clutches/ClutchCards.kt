@@ -69,6 +69,7 @@ private fun TileAction(icon: ImageVector, description: String, tint: Color, onCl
     )
 }
 
+/** Scheda espandibile di una covata con azioni e pulcini associati. */
 @Composable
 internal fun ClutchCard(
     clutch: Clutch,

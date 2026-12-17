@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import androidx.room.ColumnInfo
 
+/** Sesso di una gallina. */
 enum class Sex { MALE, FEMALE }
 
 /** Editor input limits. Values already in the database are never truncated. */
@@ -14,6 +15,7 @@ const val CHICKEN_NAME_MAX_CHARS = 50
 const val CHICKEN_NOTES_MAX_CHARS = 500
 const val PARTICOLARITA_MAX_CHARS = 80
 
+/** Zona in cui vivono le galline. */
 @Entity(tableName = "zones")
 data class Zone(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -47,6 +49,7 @@ data class Zone(
     ],
     indices = [Index("ancestry1Id"), Index("ancestry2Id")],
 )
+/** Razza di gallina, con tratti e foto. */
 data class Breed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -118,6 +121,7 @@ data class Breed(
         Index("ancestry2Id"),
     ],
 )
+/** Gallina registrata nell'app. */
 data class Chicken(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -161,6 +165,7 @@ data class Chicken(
     ],
     indices = [Index("henId")],
 )
+/** Covata di una gallina. */
 data class Clutch(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val henId: Long,
@@ -172,6 +177,7 @@ data class Clutch(
     val chicks: Int? = null,
 )
 
+/** Impostazioni globali salvate nel database. */
 @Entity(tableName = "app_settings")
 data class AppSettings(
     @PrimaryKey val id: Int = 1,
@@ -184,10 +190,13 @@ data class AppSettings(
 fun <T> pinnedZonesFirst(zoneOf: (T) -> Zone?): Comparator<T> =
     compareBy({ zoneOf(it)?.pinned != true }, { zoneOf(it)?.pinOrder ?: 0L })
 
+/** Convertitori Room per le liste di percorsi foto. */
 class Converters {
+    /** Converte una lista di percorsi in una stringa separata da newline. */
     @TypeConverter
     fun pathsToString(paths: List<String>?): String? = paths?.joinToString("\n")
 
+    /** Converte una stringa separata da newline in una lista di percorsi. */
     @TypeConverter
     fun stringToPaths(value: String?): List<String> =
         value?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()

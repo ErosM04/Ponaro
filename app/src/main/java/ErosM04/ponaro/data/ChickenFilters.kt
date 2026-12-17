@@ -3,8 +3,10 @@ package ErosM04.ponaro.data
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+/** Filtro sul sesso delle galline. */
 enum class SexFilter { ANY, MALE, FEMALE, UNKNOWN }
 
+/** Filtro tri-stato per i tratti booleani. */
 enum class TriFilter { ANY, YES, NO, UNKNOWN }
 
 /** Sentinel for the "no zone" / "no breed" filter choices. */
@@ -14,6 +16,7 @@ const val FILTER_NO_ID = -1L
 const val FILTER_FOLLOW_MIN_DAY = Long.MIN_VALUE
 const val FILTER_FOLLOW_MAX_DAY = Long.MAX_VALUE
 
+/** Insieme dei filtri applicabili all'elenco delle galline. */
 data class ChickenFilters(
     val sex: SexFilter = SexFilter.ANY,
     val laysEggs: Boolean? = null,
@@ -65,6 +68,7 @@ data class FilterBounds(
     val maxClutches: Int = 0,
 )
 
+/** Risultato del filtraggio con filtri normalizzati e limiti correnti. */
 data class FilterResult(
     val chickens: List<Chicken>,
     /** Filters after clamping range values to the bounds of the current list. */
@@ -80,6 +84,7 @@ fun ageInMonths(birthDay: Long?, today: LocalDate): Int {
     return ChronoUnit.MONTHS.between(birth, today).toInt().coerceAtLeast(0)
 }
 
+/** Formatta i mesi in anni e mesi, ad esempio "2A 4M". */
 fun monthsLabel(months: Int): String {
     val safe = months.coerceAtLeast(0)
     val years = safe / 12
@@ -91,6 +96,7 @@ fun monthsLabel(months: Int): String {
     }
 }
 
+/** Serializza i filtri in una stringa per la persistenza. */
 fun ChickenFilters.encode(): String = listOf(
     sex.name,
     laysEggs?.let { if (it) "1" else "0" } ?: "",
@@ -110,11 +116,16 @@ fun ChickenFilters.encode(): String = listOf(
     deathTo?.toString() ?: "",
 ).joinToString(";")
 
+/** Ricostruisce i filtri da una stringa serializzata, con valori predefiniti. */
 fun decodeChickenFilters(value: String): ChickenFilters {
     val parts = value.split(";")
+    /** Restituisce la parte all'indice dato o stringa vuota. */
     fun part(index: Int): String = parts.getOrNull(index).orEmpty()
+    /** Restituisce la parte all'indice dato se non vuota. */
     fun text(index: Int): String? = part(index).takeIf { it.isNotEmpty() }
+    /** Restituisce la parte all'indice dato convertita in Long, se valida. */
     fun long(index: Int): Long? = text(index)?.toLongOrNull()
+    /** Converte la parte all'indice dato in un TriFilter, con fallback ANY. */
     fun tri(index: Int): TriFilter =
         TriFilter.entries.firstOrNull { it.name == part(index) } ?: TriFilter.ANY
     return ChickenFilters(
@@ -141,6 +152,7 @@ fun decodeChickenFilters(value: String): ChickenFilters {
     )
 }
 
+/** Verifica se un tratto booleano soddisfa il filtro tri-stato. */
 private fun TriFilter.matches(value: Boolean?): Boolean = when (this) {
     TriFilter.ANY -> true
     TriFilter.YES -> value == true
@@ -148,6 +160,7 @@ private fun TriFilter.matches(value: Boolean?): Boolean = when (this) {
     TriFilter.UNKNOWN -> value == null
 }
 
+/** Verifica i filtri base e i tratti di una gallina. */
 private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Boolean {
     val sexMatches = when (sex) {
         SexFilter.ANY -> true
@@ -177,17 +190,20 @@ private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Bool
         gigante.matches(chicken.gigante)
 }
 
+/** Verifica se l'età della gallina rientra nell'intervallo di mesi. */
 private fun ChickenFilters.matchesAge(chicken: Chicken, today: LocalDate): Boolean {
     val months = ageInMonths(chicken.birthDate, today)
     return months >= (ageMinMonths ?: 0) && (ageMaxMonths == null || months <= ageMaxMonths)
 }
 
+/** Risolve i valori sentinella dei limiti data con i limiti correnti. */
 private fun resolveFollowDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
     FILTER_FOLLOW_MIN_DAY -> min
     FILTER_FOLLOW_MAX_DAY -> max
     else -> value
 }
 
+/** Normalizza il limite iniziale di dipartita entro i limiti correnti. */
 private fun normalizeDeathFrom(value: Long?, min: Long?, max: Long?): Long? {
     if (min == null || max == null || value == null) return null
     if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
@@ -195,6 +211,7 @@ private fun normalizeDeathFrom(value: Long?, min: Long?, max: Long?): Long? {
     return if (clamped == min) FILTER_FOLLOW_MIN_DAY else clamped
 }
 
+/** Normalizza il limite finale di dipartita entro i limiti correnti. */
 private fun normalizeDeathTo(value: Long?, min: Long?, max: Long?): Long? {
     if (min == null || max == null || value == null) return null
     if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
@@ -202,18 +219,22 @@ private fun normalizeDeathTo(value: Long?, min: Long?, max: Long?): Long? {
     return if (clamped == max) FILTER_FOLLOW_MAX_DAY else clamped
 }
 
+/** Verifica se una data rientra nell'intervallo indicato. */
 private fun matchesDateRange(value: Long?, from: Long?, to: Long?): Boolean {
     if (from == null && to == null) return true
     if (value == null) return false
     return (from == null || value >= from) && (to == null || value <= to)
 }
 
+/** Verifica se la data di nascita rientra nel filtro. */
 private fun ChickenFilters.matchesBirth(chicken: Chicken): Boolean =
     matchesDateRange(chicken.birthDate, birthFrom, birthTo)
 
+/** Verifica se la data di dipartita rientra nel filtro. */
 private fun ChickenFilters.matchesDeath(chicken: Chicken): Boolean =
     matchesDateRange(chicken.deathDate, deathFrom, deathTo)
 
+/** Calcola l'età massima in mesi tra le galline compatibili con i filtri. */
 private fun ageMaxFor(
     base: List<Chicken>,
     filters: ChickenFilters,
@@ -226,6 +247,7 @@ private fun ageMaxFor(
         (!includeDeath || filters.matchesDeath(chicken))
 }.maxOfOrNull { ageInMonths(it.birthDate, today) } ?: 0
 
+/** Calcola i limiti minimo e massimo delle date di nascita compatibili. */
 private fun birthBoundsFor(
     base: List<Chicken>,
     filters: ChickenFilters,
@@ -241,6 +263,7 @@ private fun birthBoundsFor(
     return dates.minOrNull() to dates.maxOrNull()
 }
 
+/** Calcola i limiti minimo e massimo delle date di dipartita compatibili. */
 private fun deathBoundsFor(
     base: List<Chicken>,
     filters: ChickenFilters,
@@ -257,6 +280,7 @@ private fun deathBoundsFor(
     return dates.minOrNull() to dates.maxOrNull()
 }
 
+/** Calcola il numero massimo di covate tra le galline compatibili. */
 private fun maxClutchesFor(
     base: List<Chicken>,
     filters: ChickenFilters,

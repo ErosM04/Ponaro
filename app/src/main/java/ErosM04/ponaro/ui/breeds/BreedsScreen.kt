@@ -44,6 +44,7 @@ import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 
+/** Schermata del catalogo razze con ricerca, modifica e creazione. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {

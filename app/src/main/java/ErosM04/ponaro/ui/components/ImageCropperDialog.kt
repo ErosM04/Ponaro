@@ -79,6 +79,7 @@ fun ImageCropperDialog(
         }
     }
 
+    /** Conferma il ritaglio e restituisce il bitmap selezionato. */
     fun confirm() {
         val bmp = bitmap ?: return
         if (frameSize == IntSize.Zero) return
@@ -197,6 +198,7 @@ fun ImageCropperDialog(
     }
 }
 
+/** Limita lo spostamento dell'immagine così da non scoprire mai la cornice. */
 private fun clampOffset(offset: Offset, frame: IntSize, bitmap: Bitmap, scale: Float): Offset {
     if (frame == IntSize.Zero) return offset
     val base = max(frame.width / bitmap.width.toFloat(), frame.height / bitmap.height.toFloat())

@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /** Material Symbols used by Ponaro that are not in material-icons-extended. */
 object PonaroIcons {
+    /** Icona cuore con più. */
     val HeartPlus: ImageVector by lazy {
         materialSymbol(
             "HeartPlus",
@@ -24,6 +25,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona regalo in evidenza. */
     val FeaturedSeasonalAndGifts: ImageVector by lazy {
         materialSymbol(
             "FeaturedSeasonalAndGifts",
@@ -38,6 +40,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona riquadro con insetto. */
     val FrameBug: ImageVector by lazy {
         materialSymbol(
             "FrameBug",
@@ -58,6 +61,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona freccia con tacca finale. */
     val LineEndArrowNotch: ImageVector by lazy {
         materialSymbol(
             "LineEndArrowNotch",
@@ -66,6 +70,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona telefono mobile. */
     val Mobile: ImageVector by lazy {
         materialSymbol(
             "Mobile",
@@ -75,6 +80,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona di controlli a incremento. */
     val Steppers: ImageVector by lazy {
         materialSymbol(
             "Steppers",
@@ -85,6 +91,7 @@ object PonaroIcons {
         )
     }
 
+    /** Logo GitHub. */
     val GitHub: ImageVector by lazy {
         brandIcon(
             "GitHub",
@@ -98,6 +105,7 @@ object PonaroIcons {
         )
     }
 
+    /** Icona forno. */
     val OvenGen: ImageVector by lazy {
         materialSymbol(
             "OvenGen",
@@ -112,6 +120,7 @@ object PonaroIcons {
     }
 }
 
+/** Costruisce un'icona Material Symbols dalla sua path SVG. */
 private fun materialSymbol(name: String, pathData: String): ImageVector =
     ImageVector.Builder(
         name = name,

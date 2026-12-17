@@ -50,6 +50,7 @@ fun limitText(value: String, limit: Int, onChange: (String) -> Unit, onLimit: ()
     }
 }
 
+/** Menu a tendina per scegliere una voce da una lista. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerField(
@@ -97,6 +98,7 @@ fun PickerField(
     }
 }
 
+/** Campo data con date picker e cancellazione opzionale. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateField(
@@ -161,6 +163,7 @@ fun DateField(
     }
 }
 
+/** Contatore numerico con pulsanti meno e più. */
 @Composable
 fun CounterField(
     label: String,
@@ -196,6 +199,7 @@ fun CounterField(
     }
 }
 
+/** Riquadro di sezione del form con titolo e contenuto. */
 @Composable
 fun FormSection(
     title: String,

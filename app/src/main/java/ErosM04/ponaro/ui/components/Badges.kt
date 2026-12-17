@@ -32,6 +32,7 @@ import ErosM04.ponaro.ui.theme.MaleBlue
 import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.shortAgeLabel
 
+/** Badge circolare che mostra il simbolo del sesso. */
 @Composable
 fun SexBadge(sex: Sex?, modifier: Modifier = Modifier) {
     val (color, content) = when (sex) {
@@ -68,6 +69,7 @@ fun SexBadge(sex: Sex?, modifier: Modifier = Modifier) {
     }
 }
 
+/** Badge che mostra l'età in forma breve. */
 @Composable
 fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
     val label = shortAgeLabel(birthDay)
@@ -101,6 +103,7 @@ fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
     }
 }
 
+/** Badge che indica se la gallina fa uova. */
 @Composable
 fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier) {
     val color = if (laysEggs) {
@@ -119,6 +122,7 @@ fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+/** Badge colorato con il nome della zona. */
 @Composable
 fun ZoneBadge(zone: Zone?, modifier: Modifier = Modifier) {
     val color = zone?.let { zoneColor(it.colorIndex) } ?: MaterialTheme.colorScheme.outline

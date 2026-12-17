@@ -1,5 +1,6 @@
 package ErosM04.ponaro.data
 
+/** Criteri di ordinamento disponibili per gli elenchi di galline. */
 enum class SortBy(val label: String) {
     NAME("Nome"),
     BIRTH("Data di nascita"),

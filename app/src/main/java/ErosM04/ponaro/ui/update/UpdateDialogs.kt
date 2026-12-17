@@ -51,6 +51,7 @@ import ErosM04.ponaro.update.UpdatePhase
 import ErosM04.ponaro.update.UpdateState
 import ErosM04.ponaro.update.UpdateViewModel
 
+/** Mostra i dialoghi di aggiornamento in base alla fase corrente. */
 @Composable
 fun UpdateDialogs(viewModel: UpdateViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -136,6 +137,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
     }
 }
 
+/** Mostra il confronto tra versioni e le note di rilascio con sezioni espandibili. */
 @Composable
 private fun UpdateNotes(state: UpdateState) {
     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -173,6 +175,7 @@ private fun UpdateNotes(state: UpdateState) {
     }
 }
 
+/** Etichetta che mostra un numero di versione, evidenziabile. */
 @Composable
 private fun VersionBox(text: String, highlighted: Boolean) {
     Surface(
@@ -191,6 +194,7 @@ private fun VersionBox(text: String, highlighted: Boolean) {
 
 private const val VISIBLE_NOTES = 5
 
+/** Sezione delle note di rilascio con elenco limitato ed espandibile. */
 @Composable
 private fun NoteSectionBox(section: NoteSection) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -285,6 +289,7 @@ private fun NoteItemBox(text: String) {
     }
 }
 
+/** Badge circolare con il numero di elementi di una sezione. */
 @Composable
 private fun CountBadge(count: Int) {
     Surface(
@@ -301,6 +306,7 @@ private fun CountBadge(count: Int) {
     }
 }
 
+/** Restituisce l'icona adatta al titolo di una sezione delle note. */
 private fun sectionIcon(title: String): ImageVector? = when {
     title.contains("problemi noti", ignoreCase = true) ||
         title.contains("known problem", ignoreCase = true) ||
@@ -313,6 +319,7 @@ private fun sectionIcon(title: String): ImageVector? = when {
     else -> null
 }
 
+/** Mostra l'icona associata al titolo della sezione, se esiste. */
 @Composable
 private fun SectionIcon(title: String) {
     val icon = sectionIcon(title) ?: return
@@ -324,6 +331,7 @@ private fun SectionIcon(title: String) {
     )
 }
 
+/** Riquadro informativo con testo su sfondo attenuato. */
 @Composable
 private fun InfoBox(text: String) {
     Surface(

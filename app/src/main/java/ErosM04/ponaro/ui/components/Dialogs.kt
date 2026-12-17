@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Dialogo di conferma che accetta un titolo come testo semplice. */
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -45,6 +46,7 @@ fun ConfirmDialog(
     destructive = destructive,
 )
 
+/** Dialogo di conferma che accetta un titolo formattato. */
 @Composable
 fun ConfirmDialog(
     title: AnnotatedString,
@@ -137,6 +139,7 @@ fun DialogConfirmButton(
     }
 }
 
+/** Pulsante tonale di annullamento usato dai dialoghi. */
 @Composable
 fun DialogDismissButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FilledTonalButton(onClick = onClick, modifier = modifier, shape = PonaroShape) {

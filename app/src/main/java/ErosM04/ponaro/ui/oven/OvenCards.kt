@@ -55,6 +55,7 @@ import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
 
+/** Scheda di una gallina nel forno, in vista griglia o elenco. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OvenCard(
@@ -242,6 +243,7 @@ internal fun OvenCard(
     }
 }
 
+/** Dettagli espansi di una gallina nel forno. */
 @Composable
 private fun OvenDetails(
     chicken: Chicken,
@@ -283,6 +285,7 @@ private fun OvenDetails(
     }
 }
 
+/** Stato vuoto della schermata Forno. */
 @Composable
 internal fun EmptyOven(modifier: Modifier = Modifier) {
     Column(

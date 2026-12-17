@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
+/** Classe Application che inizializza database, repository e impostazioni. */
 class PonaroApp : Application() {
     lateinit var database: PonaroDatabase
         private set
@@ -40,6 +41,7 @@ class PonaroApp : Application() {
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    /** Inizializza tema, impostazioni predefinite, repository e pulizia foto. */
     override fun onCreate() {
         super.onCreate()
         theme = MutableStateFlow(
@@ -73,34 +75,40 @@ class PonaroApp : Application() {
         }
     }
 
+    /** Salva e applica il tema scelto. */
     fun setTheme(mode: ThemeMode) {
         theme.value = mode
         prefs.edit { putString("theme", mode.name) }
     }
 
+    /** Salva il criterio di ordinamento predefinito per la schermata indicata. */
     fun setDefaultSort(target: DefaultTarget, value: SortBy) {
         if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(sortBy = value)
         else _ovenDefaults.value = _ovenDefaults.value.copy(sortBy = value)
         prefs.edit { putString(if (target == DefaultTarget.HOME) "sortBy" else "sortByOven", value.name) }
     }
 
+    /** Salva l'ordine predefinito per la schermata indicata. */
     fun setDefaultOrder(target: DefaultTarget, ascending: Boolean) {
         if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(ascending = ascending)
         else _ovenDefaults.value = _ovenDefaults.value.copy(ascending = ascending)
         prefs.edit { putBoolean(if (target == DefaultTarget.HOME) "ascending" else "ascendingOven", ascending) }
     }
 
+    /** Salva la disposizione predefinita per la schermata indicata. */
     fun setDefaultLayout(target: DefaultTarget, grid: Boolean) {
         if (target == DefaultTarget.HOME) _homeDefaults.value = _homeDefaults.value.copy(grid = grid)
         else _ovenDefaults.value = _ovenDefaults.value.copy(grid = grid)
         prefs.edit { putBoolean(if (target == DefaultTarget.HOME) "grid" else "gridOven", grid) }
     }
 
+    /** Legge un criterio di ordinamento dalle preferenze. */
     private fun readSort(key: String): SortBy =
         runCatching { SortBy.valueOf(prefs.getString(key, null) ?: SortBy.NAME.name) }.getOrDefault(SortBy.NAME)
 
     /** Settings included in the backup manifest. */
     fun exportSettings(): JSONObject {
+        /** Costruisce il JSON delle preferenze predefinite. */
         fun defaults(d: AppDefaults) = JSONObject()
             .put("sortBy", d.sortBy.name)
             .put("ascending", d.ascending)
@@ -132,6 +140,7 @@ class PonaroApp : Application() {
         }
     }
 
+    /** Legge le preferenze predefinite da un oggetto JSON. */
     private fun readDefaults(json: JSONObject?, fallback: AppDefaults): AppDefaults {
         if (json == null) return fallback
         return AppDefaults(

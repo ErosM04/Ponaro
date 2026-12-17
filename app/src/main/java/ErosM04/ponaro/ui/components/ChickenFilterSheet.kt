@@ -47,6 +47,7 @@ import ErosM04.ponaro.data.monthsLabel
 import ErosM04.ponaro.ui.theme.PonaroShape
 import kotlin.math.roundToInt
 
+/** Salva e ripristina i filtri codificandoli in una stringa. */
 val ChickenFiltersSaver: Saver<ChickenFilters, String> = Saver(
     save = { it.encode() },
     restore = { decodeChickenFilters(it) },
@@ -79,6 +80,7 @@ fun ChickenFilterButton(active: Boolean, onClick: () -> Unit, modifier: Modifier
     }
 }
 
+/** Bottom sheet con tutti i filtri applicabili all'elenco delle galline. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ChickenFilterSheet(

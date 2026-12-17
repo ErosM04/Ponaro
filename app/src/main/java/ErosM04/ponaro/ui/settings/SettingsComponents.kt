@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Riga di impostazione con pulsante radio, titolo e sottotitolo. */
 @Composable
 internal fun SettingsRadio(
     selected: Boolean,
@@ -57,6 +58,7 @@ internal fun SettingsRadio(
     }
 }
 
+/** Riga di impostazione con interruttore, titolo e sottotitolo. */
 @Composable
 internal fun SettingsSwitch(
     selected: Boolean,
@@ -88,6 +90,7 @@ internal fun SettingsSwitch(
     }
 }
 
+/** Riga cliccabile con icona, titolo e sottotitolo per un'azione rapida. */
 @Composable
 internal fun SettingsAction(
     icon: ImageVector,
@@ -116,6 +119,7 @@ internal fun SettingsAction(
     }
 }
 
+/** Riga informativa con icona, etichetta, valore e azione facoltativa. */
 @Composable
 internal fun InfoRow(
     icon: ImageVector,
@@ -164,10 +168,12 @@ internal fun InfoRow(
     }
 }
 
+/** Restituisce le informazioni del pacchetto dell'app, o null in caso di errore. */
 @Suppress("DEPRECATION")
 internal fun loadPackageInfo(context: Context): PackageInfo? =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
 
+/** Apre un URL esterno nel browser, ignorando eventuali errori. */
 internal fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }

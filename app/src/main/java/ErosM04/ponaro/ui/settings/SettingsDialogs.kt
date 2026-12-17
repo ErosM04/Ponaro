@@ -17,6 +17,7 @@ import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.ErrorMessage
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Dialogo di conferma per attivare la modalità veloce con le miniature. */
 @Composable
 internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
@@ -35,6 +36,7 @@ internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit)
     )
 }
 
+/** Dialogo di attesa mostrato durante la creazione delle miniature. */
 @Composable
 internal fun OptimizingDialog() {
     AlertDialog(
@@ -55,6 +57,7 @@ internal fun OptimizingDialog() {
     )
 }
 
+/** Dialogo di errore per la creazione delle miniature. */
 @Composable
 internal fun ThumbnailErrorDialog(message: String, onDismiss: () -> Unit) {
     AlertDialog(
@@ -67,6 +70,7 @@ internal fun ThumbnailErrorDialog(message: String, onDismiss: () -> Unit) {
     )
 }
 
+/** Dialogo di errore per l'importazione di un backup non compatibile. */
 @Composable
 internal fun ImportErrorDialog(
     error: Throwable,

@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+/** Database Room dell'app. */
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class],
     version = 11,
@@ -14,8 +15,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 ) 
 @TypeConverters(Converters::class)
 abstract class PonaroDatabase : RoomDatabase() {
+    /** Restituisce il DAO di accesso ai dati. */
     abstract fun dao(): PonaroDao
 
+    /** Costruzione del database e dati iniziali. */
     companion object {
         const val NAME = "ponaro.db"
 
@@ -28,6 +31,7 @@ abstract class PonaroDatabase : RoomDatabase() {
                 .addCallback(Seed)
                 .build()
 
+        /** Dati iniziali di una razza predefinita. */
         private data class SeedBreed(
             val name: String,
             val ovaiola: Boolean?,
@@ -56,7 +60,9 @@ abstract class PonaroDatabase : RoomDatabase() {
             SeedBreed("Ibrido", null, null, null, null, null, null, hybrid = true),
         )
 
+        /** Inserisce nel database le razze predefinite mancanti. */
         private fun insertDefaultBreeds(db: SupportSQLiteDatabase) {
+            /** Converte un flag booleano nullable in valore SQL. */
             fun flag(value: Boolean?): Any? = value?.let { if (it) 1 else 0 }
             seedBreeds.forEach { breed ->
                 db.execSQL(
@@ -83,7 +89,9 @@ abstract class PonaroDatabase : RoomDatabase() {
         }
     }
 
+    /** Callback Room che popola zone e razze predefinite. */
     private object Seed : Callback() {
+        /** Crea la zona principale e inserisce le razze predefinite. */
         override fun onCreate(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO zones (name, colorIndex, isMain, pinned, pinOrder) VALUES ('Zona principale', 0, 1, 1, 1)")
             insertDefaultBreeds(db)

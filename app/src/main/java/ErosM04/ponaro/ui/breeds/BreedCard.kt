@@ -39,6 +39,7 @@ import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.rememberBreedPhotos
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Scheda espandibile di una razza con foto e caratteristiche. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun BreedCard(

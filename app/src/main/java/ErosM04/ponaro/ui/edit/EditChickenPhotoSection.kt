@@ -31,6 +31,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Sezione per gestire le foto della gallina: rimozione, riordino e aggiunta. */
 @Composable
 internal fun ChickenPhotoSection(
     photos: List<String>,

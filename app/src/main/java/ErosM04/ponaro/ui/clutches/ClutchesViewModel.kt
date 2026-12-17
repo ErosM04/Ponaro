@@ -13,8 +13,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+/** Gruppo di covate appartenenti alla stessa gallina. */
 data class ClutchGroup(val hen: Chicken, val clutches: List<Clutch>)
 
+/** Stato UI della schermata covate. */
 data class ClutchesState(
     val groups: List<ClutchGroup> = emptyList(),
     val hens: List<Chicken> = emptyList(),
@@ -24,6 +26,7 @@ data class ClutchesState(
     val chicksByClutch: Map<Long, List<Chicken>> = emptyMap(),
 )
 
+/** ViewModel delle covate: compone lo stato e gestisce salvataggio ed eliminazione. */
 class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() {
     val state = combine(
         repository.clutches(),
@@ -53,10 +56,12 @@ class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() 
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ClutchesState())
 
+    /** Salva la covata. */
     fun save(clutch: Clutch) {
         viewModelScope.launch { repository.saveClutch(clutch) }
     }
 
+    /** Elimina la covata. */
     fun delete(clutch: Clutch) {
         viewModelScope.launch { repository.deleteClutch(clutch) }
     }

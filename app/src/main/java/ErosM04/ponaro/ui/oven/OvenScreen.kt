@@ -74,6 +74,7 @@ import ErosM04.ponaro.ui.components.matchesSearch
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+/** Schermata delle galline in forno con ricerca, filtri e ordinamento. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OvenScreen(

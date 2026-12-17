@@ -12,7 +12,9 @@ import ErosM04.ponaro.ui.theme.PonaroTheme
 import ErosM04.ponaro.ui.update.UpdateDialogs
 import ErosM04.ponaro.update.UpdateViewModel
 
+/** Attività principale che ospita l'interfaccia Compose dell'app. */
 class MainActivity : ComponentActivity() {
+    /** Inizializza l'interfaccia, il tema e la finestra di aggiornamento. */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
