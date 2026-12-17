@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Backup
+import ErosM04.ponaro.data.BackupImportException
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
@@ -84,6 +85,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val defaults = if (target == DefaultTarget.HOME) homeDefaults else ovenDefaults
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf<Uri?>(null) }
+    var importError by remember { mutableStateOf<Throwable?>(null) }
     val settings by app.repository.settings().collectAsState(initial = null)
     val fastMode = settings?.fastMode == true
     var showFastModeDialog by remember { mutableStateOf(false) }
@@ -386,12 +388,35 @@ fun SettingsScreen(onBack: () -> Unit) {
             onConfirm = {
                 scope.launch {
                     Backup.import(context, app.database, uri, app::importSettings).onFailure {
-                        Toast.makeText(context, "Importazione non riuscita: ${it.message}", Toast.LENGTH_LONG).show()
+                        importError = it
                     }
                 }
             },
             onDismiss = { importing = null },
             destructive = false,
+        )
+    }
+
+    importError?.let { error ->
+        val currentVersion = loadPackageInfo(context)?.versionName ?: "sconosciuta"
+        val message = when {
+            error !is BackupImportException -> error.message ?: "Impossibile importare il backup."
+            error.backupAppVersion != null && error.backupAppVersion != currentVersion ->
+                "Il backup importato è specificato per la versione ${error.backupAppVersion} dell'app, mentre l'app attuale è alla versione $currentVersion. Installa la versione ${error.backupAppVersion} dell'app per leggere il backup, ri-effettua l'export e poi riprova con l'app in versione $currentVersion."
+            error.backupAppVersion != null ->
+                "Il backup importato non è compatibile con l'app attuale (versione $currentVersion). Prova ad aprire il backup con una versione differente dell'app."
+            else ->
+                "Il backup importato non è compatibile con l'app attuale (versione $currentVersion). Il backup non indica la versione dell'app con cui è stato creato: prova ad aprire il backup con una versione differente dell'app."
+        }
+        AlertDialog(
+            onDismissRequest = { importError = null },
+            shape = PonaroShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text("Errore nell'import del backup") },
+            text = { Text(message) },
+            confirmButton = {
+                DialogConfirmButton("OK", onClick = { importError = null })
+            },
         )
     }
 }

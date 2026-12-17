@@ -3,6 +3,7 @@ package ErosM04.ponaro.data
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
+import androidx.sqlite.db.SupportSQLiteDatabase
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -12,6 +13,12 @@ import kotlin.system.exitProcess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+
+/** Thrown when an imported backup cannot be read by the current app version. */
+class BackupImportException(
+    val backupAppVersion: String?,
+    message: String,
+) : Exception(message)
 
 /**
  * Full backup: a ZIP with the Room database, the referenced photos and a manifest.
@@ -56,6 +63,7 @@ object Backup {
                             val manifest = JSONObject()
                                 .put("format", FORMAT)
                                 .put("dbVersion", database.openHelper.readableDatabase.version)
+                                .put("appVersion", appVersion(context))
                                 .put("createdAt", System.currentTimeMillis())
                                 .put("photos", names.size)
                                 .put("settings", settings)
@@ -88,7 +96,7 @@ object Backup {
                     } ?: error("Impossibile leggere il file scelto")
                     val content = extract(raw, staging)
                     val dbFile = File(staging, DB_ENTRY)
-                    validate(database, dbFile)
+                    validate(database, dbFile, content.appVersion)
 
                     // Photos first: if this fails, the current database is still untouched.
                     val photosDir = PhotoStore.directory(context).apply { mkdirs() }
@@ -115,7 +123,11 @@ object Backup {
             }
         }
 
-    private data class Content(val photos: Set<String>, val settings: JSONObject?)
+    private data class Content(
+        val photos: Set<String>,
+        val settings: JSONObject?,
+        val appVersion: String?,
+    )
 
     private fun extract(zipFile: File, dir: File): Content {
         val photos = linkedSetOf<String>()
@@ -142,9 +154,12 @@ object Backup {
                 zip.closeEntry()
             }
         }
-        require(manifest?.optInt("format", 0) == FORMAT) { "Formato di backup non supportato" }
+        val backupAppVersion = manifest?.optString("appVersion")?.takeIf { it.isNotBlank() }
+        if (manifest?.optInt("format", 0) != FORMAT) {
+            throw BackupImportException(backupAppVersion, "Formato di backup non supportato")
+        }
         require(File(dir, DB_ENTRY).isFile) { "Archivio senza database" }
-        return Content(photos, manifest?.optJSONObject("settings"))
+        return Content(photos, manifest?.optJSONObject("settings"), backupAppVersion)
     }
 
     private fun ZipInputStream.writeEntry(dest: File): Long {
@@ -183,10 +198,16 @@ object Backup {
         return names.toList()
     }
 
-    private fun validate(database: PonaroDatabase, file: File) {
+    private fun validate(database: PonaroDatabase, file: File, backupAppVersion: String?) {
         val currentVersion = database.openHelper.readableDatabase.version
+        val currentHash = identityHash(database.openHelper.readableDatabase)
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            require(db.version in 1..currentVersion) { "Versione del database non supportata" }
+            if (db.version !in 1..currentVersion) {
+                throw BackupImportException(backupAppVersion, "Versione del database non supportata")
+            }
+            if (db.version == currentVersion && identityHash(db) != currentHash) {
+                throw BackupImportException(backupAppVersion, "Database non compatibile")
+            }
             val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null)
                 .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
             require(tables.containsAll(listOf("chickens", "breeds", "zones", "clutches"))) {
@@ -194,6 +215,23 @@ object Backup {
             }
         }
     }
+
+    private fun identityHash(db: SQLiteDatabase): String? = runCatching {
+        db.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    }.getOrNull()
+
+    private fun identityHash(db: SupportSQLiteDatabase): String? = runCatching {
+        db.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    }.getOrNull()
+
+    @Suppress("DEPRECATION")
+    private fun appVersion(context: Context): String? = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }.getOrNull()
 
     private fun restart(context: Context) {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
