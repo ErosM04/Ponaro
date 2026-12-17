@@ -274,8 +274,6 @@
     <string name="breed_edit_title">Modifica razza</string>
     <string name="breed_default_images">Immagini predefinite (assets/breeds/%1$s/)</string>
     <string name="breed_remove_photo_cd">Rimuovi foto</string>
-    <string name="breed_add_photo">Aggiungi foto</string>
-    <string name="breed_add_photo_count">Aggiungi foto (%1$d/3)</string>
     <string name="breed_photo_max">Hai raggiunto il massimo di 3 foto.</string>
     <string name="breed_name_label">Nome della razza</string>
     <string name="breed_name_duplicate">Il nome della razza coincide con un nome già esistente</string>

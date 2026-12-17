@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +53,7 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.ImageCropperDialog
@@ -86,6 +89,8 @@ internal fun BreedEditorSheet(
     var confirmDelete by remember { mutableStateOf(false) }
     var showSaveConfirm by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var pendingCamera by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
     val snackbar = rememberPonaroSnackbar()
     val nameLimitMessage = stringResource(R.string.edit_limit_chars, BREED_NAME_MAX_CHARS)
     val duplicateNameMessage = stringResource(R.string.breed_name_duplicate)
@@ -123,6 +128,17 @@ internal fun BreedEditorSheet(
     ) { uris ->
         val free = (3 - photos.size).coerceAtLeast(0)
         cropQueue = cropQueue + uris.take(free)
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture(),
+    ) { success ->
+        val uri = pendingCamera
+        pendingCamera = null
+        if (success && uri != null) {
+            val free = (3 - photos.size).coerceAtLeast(0)
+            if (free > 0) cropQueue = cropQueue + uri
+        }
     }
 
     ModalBottomSheet(
@@ -189,7 +205,7 @@ internal fun BreedEditorSheet(
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     if (photos.size < 3) {
                         OutlinedButton(
@@ -198,7 +214,20 @@ internal fun BreedEditorSheet(
                         ) {
                             Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (photos.isEmpty()) stringResource(R.string.breed_add_photo) else stringResource(R.string.breed_add_photo_count, photos.size))
+                            Text(stringResource(R.string.edit_gallery))
+                        }
+                        OutlinedButton(
+                            shape = PonaroShape,
+                            onClick = {
+                                PhotoStore.newCameraUri(context)?.let { uri ->
+                                    pendingCamera = uri
+                                    cameraLauncher.launch(uri)
+                                }
+                            },
+                        ) {
+                            Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.edit_camera))
                         }
                     } else {
                         Text(

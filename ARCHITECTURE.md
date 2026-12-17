@@ -23,7 +23,7 @@ Caratteristiche principali:
 - Sesso maschio / femmina / sconosciuto; l'uovo e il loro numero di covate sono mostrati e impostabili solo per le femmine.
 - Razze con caratteristiche predefinite tri-stato (`ovaiola`, `da carne`, `ornamentale`, `nana`, `gigante`) più `particolarità`, e possibilità di sovrascriverle per la singola gallina; salvare una razza utente propaga le caratteristiche alle sue galline, lasciando intatte quelle personalizzate.
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
-- Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
+- Razze con 0-3 foto (solo razze utente, da galleria o fotocamera); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
 - Note libere per ogni gallina (massimo 500 caratteri); il nome della gallina e quello della razza sono limitati a 50 caratteri e la particolarità (razza o singola gallina) a 80. Il nome delle razze predefinite è bloccato e i nomi delle razze sono unici: un nome già usato (predefinito o custom) blocca il salvataggio mostrando la snackbar dedicata.
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
@@ -263,7 +263,7 @@ Dall’elenco espanso il pulsante “Modifica covata” riapre `ClutchDialog(exi
 
 ### Razze predefinite e asset
 
-Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura e il loro nome è bloccato (anche nell'editor e in `PonaroRepository.saveBreed`). Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
+Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura e il loro nome è bloccato (anche nell'editor e in `PonaroRepository.saveBreed`). Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, aggiungibili da galleria (`OpenMultipleDocuments`) o fotocamera (`TakePicture` con URI temporaneo in `cacheDir/camera`), con la prima come miniatura.
 
 `ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). Le foto archiviate usano `thumbFile` (o `file` a schermo intero); gli asset delle razze predefinite vengono caricati da Coil con URI `file:///android_asset/...` e disk cache disattivata, così usano la memory cache condivisa e il ridimensionamento per composable. `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
