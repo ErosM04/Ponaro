@@ -31,6 +31,7 @@ Caratteristiche principali:
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
 - Swipe orizzontale tra le schermate principali (Home, Razze, Zone, Covate, Forno).
 - Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in cima alla schermata, sotto l'app bar, focus e tastiera automatici all'apertura e X che svuota e annulla il filtro.
+- Filtri strutturati per le galline in Home e Forno: tasto a destra del campo di ricerca che apre un pannello con sesso, fa uova, zona, covate minime, razza, caratteristiche (senza particolarità), range di età con slider a due estremità e range delle date di nascita (più dipartita nel Forno), con limiti aggiornati sulla lista corrente.
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
 - Tema Material 3 caldo (arancio/marrone), chiaro e scuro, con scelta manuale in Impostazioni (Dispositivo/Chiaro/Scuro). I FAB usano `primary` in tema chiaro e `primaryContainer` in tema scuro.
 - Esportazione e importazione complete dalle Impostazioni: un archivio ZIP con database, foto, preferenze (tema e ordinamenti) e manifest.
@@ -52,6 +53,7 @@ app/src/main/
 │   ├── PonaroApp.kt                 Application: database, repository e preferenza del tema
 │   ├── data/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch), enum Sex, Converters
+│   │   ├── ChickenFilters.kt        Modello e motore puro dei filtri galline (range, normalizzazione)
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
 │   │   ├── Migrations.kt            Migrazioni Room 8→9, 9→10 e 10→11
@@ -62,6 +64,7 @@ app/src/main/
 │   │   ├── PonaroNav.kt             NavHost, route, bottom bar
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/Common.kt     Componenti riusabili (badge, chip, picker, date field, dialoghi)
+│   │   ├── components/ChickenFilterSheet.kt Tasto filtri, pannello filtri, RangeSlider e campi data con limiti
 │   │   ├── components/Snackbars.kt  PonaroSnackbar (show con dismiss della precedente) e host con l'icona dell'app
 │   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
@@ -143,6 +146,8 @@ Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha 
 Nella bottom bar le etichette restano su una riga con font serif bold da 11 sp (lo stesso carattere dei titoli): `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). Le voci sono componenti custom (`NavItem`) invece di `NavigationBarItem`: icone da 24 dp, box selezionato 52×30 dp e ripple del click limitato a quel box.
 
 I FAB di Home, Razze, Zone e Covate condividono `ponaroFabColors()` (`ui/theme/Theme.kt`): in tema chiaro `primary`/`onPrimary`, in tema scuro `primaryContainer`/`onPrimaryContainer`. Il tema scuro è esposto alle schermate con il `CompositionLocal` privato `LocalPonaroDark`.
+
+Quando la ricerca è attiva, Home e Forno mostrano una `Row` con `SearchField` a sinistra e `ChickenFilterButton` a destra, fuori dal campo di testo; il tasto usa `FilledTonalIconButton` con `primaryContainer` e icona `FilterList` quando ci sono filtri attivi. Il pannello è un `ModalBottomSheet` (`ChickenFilterSheet`) con sezioni, `FilterChip` e `RangeSlider` Material 3.
 
 Le schermate di primo livello sono avvolte in `SwipeScreen` (`PonaroNav.kt`): uno swipe orizzontale oltre 72 dp passa alla scheda precedente o successiva con la stessa navigazione `saveState`/`restoreState` della bottom bar. La gesture usa `detectHorizontalDragGestures`, quindi lascia scorrere normalmente le liste verticali.
 
@@ -271,6 +276,23 @@ Nella tile espansa in griglia (2 colonne) Nascita, Aggiunta (Dipartita nel Forno
 
 La Home riporta la lista in cima quando cambiano criterio o verso dell'ordinamento, non quando si torna da un form o da un dialogo: la posizione (`rememberLazyListState`/`rememberLazyGridState`) e l'ultimo ordinamento sono in `rememberSaveable`, e l'effetto confronta la chiave corrente con quella salvata prima di chiamare `scrollToItem(0)`. Lo stesso vale per la Forno.
 
+### Filtri galline (Home e Forno)
+
+I filtri sono disponibili solo con la ricerca aperta, dal tasto a destra del campo di ricerca. Lo stato `ChickenFilters` è in `rememberSaveable` nella schermata tramite `ChickenFiltersSaver` (stringa serializzata con `encode`/`decodeChickenFilters`); chiudendo la ricerca (X) si azzerano sia il testo sia i filtri. I filtri si applicano insieme alla ricerca per nome, prima del raggruppamento per zona, quindi i conteggi delle zone riflettono la lista filtrata.
+
+`data/ChickenFilters.kt` contiene il modello e `filterChickens(base, filters, clutchCounts, today, includeDeath)`, che restituisce lista filtrata, filtri normalizzati e `FilterBounds`. I campi sono:
+
+- **Sesso**: Tutti / Maschio / Femmina / Sconosciuto (`SexFilter`).
+- **Fa uova**: Tutti / Sì / No (`laysEggs`).
+- **Zona**: Tutte le zone, una zona per id o "Nessuna zona" (`FILTER_NO_ID`).
+- **Covate minime**: stepper da 0 (default, non filtra) al massimo della lista escluso questo filtro.
+- **Razza**: Tutte le razze, una razza per id o "Nessuna razza" (`FILTER_NO_ID`); include anche l'Ibrido.
+- **Caratteristiche**: Ovaiola, Da carne, Ornamentale, Nana, Gigante, ognuna con Tutti / Sì / No / ? (`TriFilter`, match esatto sul valore della gallina); la particolarità non è filtrabile.
+- **Età**: `RangeSlider` con due estremità da 0 al massimo tra le età della lista in mesi interi (`ChronoUnit.MONTHS`); il valore viene arrotondato al mese in `onValueChange`. Le galline senza data di nascita (o con data futura) contano come 0 mesi, quindi appena il minimo sale sopra 0 spariscono. Il valore massimo è espresso in mesi/anni con `monthsLabel`.
+- **Data di nascita** (Home e Forno) e **Data di dipartita** (solo Forno): due campi "Da"/"A" con `DatePickerDialog`; le date selezionabili sono limitate al minimo e massimo tra le date della lista tramite `SelectableDates`, e ogni campo ha la X per rimuovere il limite. Se non ci sono date nella lista i campi sono disabilitati.
+
+I limiti dei range non sono fissi: a ogni ricalcolo si parte dalla lista filtrata con tutti gli altri filtri (escluso il range stesso), così restringere un range non nasconde i valori per riaprirlo. Se un valore scelto è fuori dai nuovi limiti viene aggiornato: un massimo superiore al nuovo massimo viene portato al nuovo massimo, un minimo inferiore al nuovo minimo al nuovo minimo, mentre un valore già dentro i nuovi limiti resta com'è. Il calcolo si ripete fino a stabilizzarsi (max 8 passaggi) perché i range si influenzano tra loro; `LaunchedEffect` riscrive nella schermata i filtri normalizzati restituiti dal motore. `includeDeath = true` abilita il filtro e i limiti della data di dipartita nel Forno (in Home i campi dipartita vengono ignorati e azzerati). Il sheet ha "Azzera" per tornare ai filtri vuoti e "Applica" per chiudere.
+
 ### Limiti di input
 
 `data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/Common.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata) e nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata.
@@ -322,7 +344,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), confronto versioni e parsing delle note di rilascio.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), filtri galline (`filterChickens`: tutti i campi, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -410,7 +432,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ### Funzionalità
 
-- **Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar, ma non ci sono filtri per razza, zona, sesso o caratteristiche. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
+- **Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar; Home e Forno hanno anche i filtri strutturati descritti in §5, mentre Razze, Zone e Covate filtrano solo per nome. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un **albero genealogico**.
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.
@@ -446,13 +468,12 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 ## 9. Migliorie consigliate (in ordine di priorità)
 
 2. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
-3. **Filtri** in Home oltre alla ricerca per nome (razza, zona, sesso, solo ovaiole).
-4. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
-5. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
-6. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
-7. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-8. **Albero genealogico** delle ascendenze, utile per la selezione.
-9. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
+3. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
+4. **Dividere le schermate grandi** in file più piccoli e spostare i componenti comuni in `ui/components`.
+5. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
+6. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+7. **Albero genealogico** delle ascendenze, utile per la selezione.
+8. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
 
 ---
 
@@ -464,5 +485,6 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 - Le foto orfane vengono ripulite all'avvio; un file importato in un form e non ancora salvato viene eliminato solo se l'app viene riavviata prima del salvataggio.
 - Le thumbnail per “Velocizza app” stanno in `filesDir/thumbnails`, non nel DB né nei backup; `thumbFile` fa fallback sull'originale. Attivare/disattivare l'opzione e l'import cancellano o rigenerano le copie.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
+- I filtri galline passano da `filterChickens` in `data/ChickenFilters.kt`: Home usa `includeDeath = false`, Forno `includeDeath = true`; i valori normalizzati vanno riscritti nello stato della schermata.
 - Le relazioni sono foreign key Room con indice sulle colonne figlie: salvare con `@Insert` per id `0` e `@Update` per gli id esistenti, mai `REPLACE`.
 - Dopo ogni modifica eseguire `:app:assembleDebug` e `:app:testDebugUnitTest`.

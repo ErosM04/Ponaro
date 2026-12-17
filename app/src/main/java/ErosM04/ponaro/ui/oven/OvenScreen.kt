@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -80,13 +81,18 @@ import coil3.compose.AsyncImage
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.filterChickens
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.ChickenFilterButton
+import ErosM04.ponaro.ui.components.ChickenFilterSheet
+import ErosM04.ponaro.ui.components.ChickenFiltersSaver
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.NoSearchResults
@@ -104,6 +110,7 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,9 +135,27 @@ fun OvenScreen(
     var hiddenZones by rememberSaveable { mutableStateOf(listOf<Long>()) }
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    val visibleChickens = state.chickens.filter { matchesSearch(it.name, query) }
+    var filters by rememberSaveable(stateSaver = ChickenFiltersSaver) {
+        mutableStateOf(ChickenFilters())
+    }
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val filterResult = remember(state.chickens, state.clutchCounts, filters) {
+        filterChickens(
+            state.chickens,
+            filters,
+            state.clutchCounts,
+            LocalDate.now(),
+            includeDeath = true,
+        )
+    }
+    LaunchedEffect(filterResult.filters) {
+        if (filterResult.filters != filters) filters = filterResult.filters
+    }
+    val visibleChickens = filterResult.chickens.filter { matchesSearch(it.name, query) }
+    val visibleIds = filterResult.chickens.mapTo(HashSet()) { it.id }
     val visibleGroups = state.zoneGroups.mapNotNull { group ->
-        group.chickens.filter { matchesSearch(it.name, query) }
+        group.chickens.filter { it.id in visibleIds && matchesSearch(it.name, query) }
             .takeIf { it.isNotEmpty() }
             ?.let { group.copy(chickens = it) }
     }
@@ -165,7 +190,11 @@ fun OvenScreen(
                 actions = {
                     SearchIconButton(searchActive) {
                         searchActive = !searchActive
-                        if (!searchActive) query = ""
+                        if (!searchActive) {
+                            query = ""
+                            filters = ChickenFilters()
+                            showFilters = false
+                        }
                     }
                     if (!searchActive) {
                         IconButton(onClick = viewModel::toggleOrder, modifier = Modifier.size(40.dp)) {
@@ -190,12 +219,27 @@ fun OvenScreen(
                 },
             )
             if (searchActive) {
-                SearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = "Cerca galline",
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = "Cerca galline",
+                        modifier = Modifier.weight(1f),
+                    )
+                    ChickenFilterButton(
+                        active = filterResult.filters.isActive,
+                        onClick = {
+                            keyboard?.hide()
+                            showFilters = true
+                        },
+                    )
+                }
             }
             }
         },
@@ -340,6 +384,18 @@ fun OvenScreen(
             onConfirm = { scope.launch { repository.resurrect(chicken) } },
             onDismiss = { pendingResurrect = null },
             destructive = false,
+        )
+    }
+
+    if (showFilters) {
+        ChickenFilterSheet(
+            result = filterResult,
+            breeds = state.breeds,
+            zones = state.zones,
+            includeDeparture = true,
+            onChange = { filters = it },
+            onReset = { filters = ChickenFilters() },
+            onDismiss = { showFilters = false },
         )
     }
 }

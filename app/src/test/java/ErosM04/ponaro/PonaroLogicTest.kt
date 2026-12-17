@@ -1,8 +1,18 @@
 package ErosM04.ponaro
 
+import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.ChickenFilters
+import ErosM04.ponaro.data.FILTER_NO_ID
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.SexFilter
+import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.ageInMonths
+import ErosM04.ponaro.data.decodeChickenFilters
+import ErosM04.ponaro.data.encode
+import ErosM04.ponaro.data.filterChickens
+import ErosM04.ponaro.data.monthsLabel
 import ErosM04.ponaro.data.pinnedZonesFirst
 import ErosM04.ponaro.ui.components.limitText
 import ErosM04.ponaro.ui.edit.withItemMoved
@@ -107,6 +117,167 @@ class PonaroLogicTest {
         assertEquals("abcde", value)
         assertEquals(1, hits)
     }
+
+    @Test
+    fun filtersMatchSexEggsZoneClutchesBreedAndCharacteristics() {
+        val today = LocalDate.of(2026, 5, 1)
+        val old = chicken(1, Sex.FEMALE, today, birthMonths = 36, laysEggs = true, breedId = 10, zoneId = 1)
+            .copy(ovaiola = true, ornamentale = false)
+        val mid = chicken(2, Sex.FEMALE, today, birthMonths = 29, breedId = 10, zoneId = 2)
+            .copy(nana = true)
+        val young = chicken(3, Sex.MALE, today, birthMonths = 5)
+        val noAge = chicken(4, null, today, birthMonths = null, breedId = 20, zoneId = 1)
+        val base = listOf(old, mid, young, noAge)
+        val counts = mapOf(1L to 3, 2L to 1, 3L to 0, 4L to 2)
+
+        fun ids(filters: ChickenFilters): List<Long> =
+            filterChickens(base, filters, counts, today).chickens.map { it.id }
+
+        assertEquals(listOf(1L, 2L, 3L, 4L), ids(ChickenFilters()))
+        assertEquals(listOf(1L, 2L), ids(ChickenFilters(sex = SexFilter.FEMALE)))
+        assertEquals(listOf(4L), ids(ChickenFilters(sex = SexFilter.UNKNOWN)))
+        assertEquals(listOf(1L), ids(ChickenFilters(laysEggs = true)))
+        assertEquals(listOf(2L), ids(ChickenFilters(zoneId = 2)))
+        assertEquals(listOf(3L), ids(ChickenFilters(zoneId = FILTER_NO_ID)))
+        assertEquals(listOf(1L, 4L), ids(ChickenFilters(minClutches = 2)))
+        assertEquals(listOf(3L), ids(ChickenFilters(breedId = FILTER_NO_ID)))
+        assertEquals(listOf(1L), ids(ChickenFilters(ovaiola = TriFilter.YES)))
+        assertEquals(listOf(2L), ids(ChickenFilters(nana = TriFilter.YES)))
+        assertEquals(listOf(1L), ids(ChickenFilters(ornamentale = TriFilter.NO)))
+        assertEquals(listOf(1L, 2L, 3L, 4L), ids(ChickenFilters(gigante = TriFilter.UNKNOWN)))
+    }
+
+    @Test
+    fun ageFilterTreatsMissingBirthDateAsZeroMonths() {
+        val today = LocalDate.of(2026, 5, 1)
+        val base = listOf(
+            chicken(1, Sex.FEMALE, today, birthMonths = 36),
+            chicken(2, Sex.FEMALE, today, birthMonths = 5),
+            chicken(3, Sex.MALE, today, birthMonths = null),
+        )
+
+        assertEquals(0, ageInMonths(null, today))
+        assertEquals("2A 4M", monthsLabel(28))
+
+        val raisedMin = filterChickens(base, ChickenFilters(ageMinMonths = 1), today = today)
+        assertEquals(listOf(1L, 2L), raisedMin.chickens.map { it.id })
+        // Age bounds ignore the age filter itself, so it can always be widened again.
+        assertEquals(36, raisedMin.bounds.ageMaxMonths)
+
+        val capped = filterChickens(base, ChickenFilters(ageMaxMonths = 10), today = today)
+        assertEquals(listOf(2L, 3L), capped.chickens.map { it.id })
+    }
+
+    @Test
+    fun rangeFiltersClampToTheNewBoundsWhenOtherFiltersShrinkTheList() {
+        val today = LocalDate.of(2026, 5, 1)
+        val old = chicken(1, Sex.FEMALE, today, birthMonths = 36, zoneId = 1)
+        val mid = chicken(2, Sex.FEMALE, today, birthMonths = 29, zoneId = 2)
+        val young = chicken(3, Sex.MALE, today, birthMonths = 5, zoneId = 2)
+        val base = listOf(old, mid, young)
+
+        // Zone 2 drops the 36-month chicken, so the age max goes from 36 to 29.
+        val clamped = filterChickens(
+            base,
+            ChickenFilters(zoneId = 2, ageMinMonths = 10, ageMaxMonths = 36),
+            today = today,
+        )
+        assertEquals(29, clamped.bounds.ageMaxMonths)
+        assertEquals(29, clamped.filters.ageMaxMonths)
+
+        // A previously chosen max below the new bound is left alone.
+        val kept = filterChickens(
+            base,
+            ChickenFilters(zoneId = 2, ageMaxMonths = 20),
+            today = today,
+        )
+        assertEquals(29, kept.bounds.ageMaxMonths)
+        assertEquals(20, kept.filters.ageMaxMonths)
+        assertEquals(listOf(3L), kept.chickens.map { it.id })
+
+        // Birth date range bounds follow the filtered list and clamp the chosen dates.
+        val midBirth = mid.birthDate!!
+        val youngBirth = young.birthDate!!
+        val dated = filterChickens(
+            base,
+            ChickenFilters(
+                zoneId = 2,
+                birthFrom = old.birthDate,
+                birthTo = youngBirth,
+            ),
+            today = today,
+        )
+        assertEquals(midBirth, dated.bounds.birthMin)
+        assertEquals(youngBirth, dated.bounds.birthMax)
+        assertEquals(midBirth, dated.filters.birthFrom)
+        assertEquals(youngBirth, dated.filters.birthTo)
+        assertEquals(listOf(2L, 3L), dated.chickens.map { it.id })
+    }
+
+    @Test
+    fun departureRangeOnlyAppliesForOvenAndRangeFiltersRoundTrip() {
+        val today = LocalDate.of(2026, 5, 1)
+        val alive = chicken(1, Sex.FEMALE, today, birthMonths = 12)
+        val departed = chicken(2, Sex.MALE, today, birthMonths = 8)
+            .copy(inOven = true, deathDate = today.minusDays(2).toEpochDay())
+        val base = listOf(alive, departed)
+        val filters = ChickenFilters(
+            sex = SexFilter.MALE,
+            laysEggs = false,
+            zoneId = 2,
+            minClutches = 1,
+            breedId = 3,
+            ovaiola = TriFilter.NO,
+            carne = TriFilter.YES,
+            ornamentale = TriFilter.UNKNOWN,
+            nana = TriFilter.NO,
+            gigante = TriFilter.YES,
+            ageMinMonths = 4,
+            ageMaxMonths = 20,
+            birthFrom = 100,
+            birthTo = 200,
+            deathFrom = 300,
+            deathTo = 400,
+        )
+
+        assertEquals(filters, decodeChickenFilters(filters.encode()))
+        assertEquals(
+            listOf(1L, 2L),
+            filterChickens(
+                base,
+                ChickenFilters(deathFrom = today.toEpochDay()),
+                today = today,
+                includeDeath = false,
+            ).chickens.map { it.id },
+        )
+        val oven = filterChickens(
+            base,
+            ChickenFilters(deathFrom = today.minusDays(3).toEpochDay()),
+            today = today,
+            includeDeath = true,
+        )
+        assertEquals(listOf(2L), oven.chickens.map { it.id })
+        assertEquals(departed.deathDate, oven.bounds.deathMin)
+        assertEquals(departed.deathDate, oven.bounds.deathMax)
+    }
+
+    private fun chicken(
+        id: Long,
+        sex: Sex?,
+        today: LocalDate,
+        birthMonths: Int?,
+        laysEggs: Boolean = false,
+        breedId: Long? = null,
+        zoneId: Long? = null,
+    ) = Chicken(
+        id = id,
+        name = "C$id",
+        sex = sex,
+        birthDate = birthMonths?.let { today.minusMonths(it.toLong()).toEpochDay() },
+        laysEggs = laysEggs,
+        breedId = breedId,
+        zoneId = zoneId,
+    )
 
     @Test
     fun releaseNotesSplitHeadingsBulletsAndKeepOnlyFilledSections() {
