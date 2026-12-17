@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -59,10 +60,12 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Returning from the "install unknown apps" screen: continue the download if it was granted.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
+    val maxDialogHeight = LocalConfiguration.current.screenHeightDp.dp * 0.9f
 
     when (state.phase) {
         UpdatePhase.AVAILABLE -> AlertDialog(
             onDismissRequest = viewModel::dismiss,
+            modifier = Modifier.heightIn(max = maxDialogHeight),
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.update_available_title)) },
@@ -73,6 +76,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
 
         UpdatePhase.NEED_PERMISSION -> AlertDialog(
             onDismissRequest = viewModel::dismiss,
+            modifier = Modifier.heightIn(max = maxDialogHeight),
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.update_permission_title)) },
@@ -85,6 +89,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
 
         UpdatePhase.DOWNLOADING -> AlertDialog(
             onDismissRequest = {},
+            modifier = Modifier.heightIn(max = maxDialogHeight),
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.update_downloading_title)) },
@@ -124,6 +129,7 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             val message = state.error ?: stringResource(R.string.update_download_failed)
             AlertDialog(
                 onDismissRequest = viewModel::dismiss,
+                modifier = Modifier.heightIn(max = maxDialogHeight),
                 shape = PonaroShape,
                 containerColor = MaterialTheme.colorScheme.surface,
                 title = { Text(stringResource(R.string.update_failed_title)) },
@@ -166,7 +172,7 @@ private fun UpdateNotes(state: UpdateState) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 340.dp)
+                .weight(1f, fill = false)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
