@@ -481,11 +481,10 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
-2. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
-3. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
-4. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-5. **Albero genealogico** delle ascendenze, utile per la selezione.
+1. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
+2. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
+3. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+4. **Albero genealogico** delle ascendenze, utile per la selezione.
 
 ---
 
