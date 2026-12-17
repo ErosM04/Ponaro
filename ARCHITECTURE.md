@@ -25,7 +25,7 @@ Caratteristiche principali:
 - Razza speciale "Ibrido" con caratteristiche nulle e due ascendenze selezionabili sulla singola gallina.
 - Razze con 0-3 foto (solo razze utente); le razze predefinite leggono 1-3 immagini dalle cartelle in `assets/breeds` e non sono modificabili.
 - Foto di galline e razze ingrandibili a schermo intero toccando l'immagine.
-- Note libere per ogni gallina (massimo 500 caratteri); il nome è limitato a 50 caratteri e la particolarità (razza o singola gallina) a 80.
+- Note libere per ogni gallina (massimo 500 caratteri); il nome della gallina e quello della razza sono limitati a 50 caratteri e la particolarità (razza o singola gallina) a 80. Il nome delle razze predefinite è bloccato e i nomi delle razze sono unici: un nome già usato (predefinito o custom) blocca il salvataggio mostrando la snackbar dedicata.
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
@@ -219,7 +219,7 @@ Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È n
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0, `isMain = true`, fissata con `pinned = true`, `pinOrder = 1`) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 11; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta `isMain` sulla `Zona principale` esistente (o sulla prima zona); `MIGRATION_10_11` aggiunge `zones.pinned` e `zones.pinOrder` e fissa la zona principale (`pinned = 1`, `pinOrder = 1`), così un database vecchio parte con la zona principale pinnata. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 11 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_10_11` senza incrementare la versione.
+Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 11; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta `isMain` sulla `Zona principale` esistente (o sulla prima zona); `MIGRATION_10_11` aggiunge `zones.pinned` e `zones.pinOrder`, fissa la zona principale (`pinned = 1`, `pinOrder = 1`), così un database vecchio parte con la zona principale pinnata, e risolve le collisioni dei nomi razza: le razze custom che collidevano con una predefinita ricevono il suffisso ` custom`, mentre due razze custom con lo stesso nome vengono distinte con `_1`, `_2`, ecc.; il nome viene troncato dalla fine se supera i 50 caratteri. La stessa pulizia viene eseguita da `Seed` a ogni apertura, così vale anche per database già alla versione 11 e per eventuali collisioni future. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 11 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_10_11` senza incrementare la versione.
 
 ---
 
@@ -263,7 +263,7 @@ Dall’elenco espanso il pulsante “Modifica covata” riapre `ClutchDialog(exi
 
 ### Razze predefinite e asset
 
-Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura. Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
+Le razze con `isDefault = true` leggono le immagini da `assets/breeds/<Nome_con_underscore>/`, ordinate per prefisso numerico (`1_Serama.jpg`, `2_Serama.jpg`, ...). `util/Assets.kt::defaultBreedAssetPaths` supporta anche la vecchia variante a file singolo `Nome.png`. Se non c'è nulla si usa l'emoji di fallback. La cartella è `app/src/main/assets/breeds/` e contiene un `LEGGIMI.md`. Le razze predefinite non aprono l'editor: sono di sola lettura e il loro nome è bloccato (anche nell'editor e in `PonaroRepository.saveBreed`). Le razze create dall'utente usano fino a 3 foto in `filesDir/photos`, con la prima come miniatura.
 
 `ui/components/Photos.kt` astrae le sorgenti (`PhotoSource.Stored` / `PhotoSource.Asset`), espone `PhotoImage` per il rendering e `PhotoViewerDialog` per l'immagine a schermo intero (tap per chiudere). Le foto archiviate usano `thumbFile` (o `file` a schermo intero); gli asset delle razze predefinite vengono caricati da Coil con URI `file:///android_asset/...` e disk cache disattivata, così usano la memory cache condivisa e il ridimensionamento per composable. `rememberBreedPhotos` risolve le foto di una razza. `BreedAvatar` mostra la prima immagine nei menu a tendina e nelle tile.
 
@@ -310,7 +310,7 @@ Il calcolo si ripete fino a stabilizzarsi (max 8 passaggi) perché i range si in
 
 ### Limiti di input
 
-`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500` e `PARTICOLARITA_MAX_CHARS = 80`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/FormFields.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata) e nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata.
+`data/Models.kt` definisce `CHICKEN_NAME_MAX_CHARS = 50`, `CHICKEN_NOTES_MAX_CHARS = 500`, `PARTICOLARITA_MAX_CHARS = 80` e `BREED_NAME_MAX_CHARS = 50`. I campi usano `limitText(value, limit, onChange, onLimit)` (`ui/components/FormFields.kt`): il valore viene tagliato al limite e l'editor mostra la snackbar "Raggiunto il limite di X caratteri". I limiti valgono solo per l'immissione: i dati già presenti nei database vecchi non vengono troncati né migrati, tranne le razze custom che collidevano con una predefinita, rinominate con ` custom` e troncate a 50 caratteri. Usano il limite il nome e le note nel form gallina, la particolarità nel form gallina (Home e Forno, stessa schermata), nome e particolarità nell'editor razza; l'editor razza ha una snackbar propria in fondo al `ModalBottomSheet`, il form gallina usa quella della schermata. Il nome delle razze predefinite è in sola lettura. Prima di salvare una razza, il nome viene confrontato con tutte le razze esistenti (esclusa se stessa): se coincide il salvataggio è bloccato e la snackbar mostra "Il nome della razza coincide con un nome già esistente".
 
 ### Backup e ripristino
 
@@ -359,7 +359,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), filtri galline (`filterChickens`: tutti i campi, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni e parsing delle note di rilascio.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), rinomina delle razze custom in collisione (`customCollisionBreedName`), filtri galline (`filterChickens`: tutti i campi, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -482,12 +482,11 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
-2. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
-3. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
-4. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
-5. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-6. **Albero genealogico** delle ascendenze, utile per la selezione.
+1. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
+2. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
+3. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
+4. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+5. **Albero genealogico** delle ascendenze, utile per la selezione.
 
 ---
 

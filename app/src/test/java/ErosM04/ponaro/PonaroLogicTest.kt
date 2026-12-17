@@ -1,5 +1,6 @@
 package ErosM04.ponaro
 
+import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
@@ -11,6 +12,8 @@ import ErosM04.ponaro.data.SexFilter
 import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
+import ErosM04.ponaro.data.breedNameWithSuffix
+import ErosM04.ponaro.data.customCollisionBreedName
 import ErosM04.ponaro.data.decodeChickenFilters
 import ErosM04.ponaro.data.encode
 import ErosM04.ponaro.data.filterChickens
@@ -118,6 +121,20 @@ class PonaroLogicTest {
         limitText("abcdef", 5, { value = it }) { hits++ }
         assertEquals("abcde", value)
         assertEquals(1, hits)
+    }
+
+    @Test
+    fun customBreedCollisionGetsSuffixAndStaysWithinTheNameLimit() {
+        assertEquals(50, BREED_NAME_MAX_CHARS)
+        assertEquals("Livorno custom", customCollisionBreedName("Livorno"))
+        val longName = "x".repeat(BREED_NAME_MAX_CHARS)
+        val renamed = customCollisionBreedName(longName)
+        assertEquals(BREED_NAME_MAX_CHARS, renamed.length)
+        assertEquals("x".repeat(43) + " custom", renamed)
+        assertEquals("Livorno_1", breedNameWithSuffix("Livorno", "_1"))
+        val numbered = breedNameWithSuffix(longName, "_1")
+        assertEquals(BREED_NAME_MAX_CHARS, numbered.length)
+        assertEquals("x".repeat(48) + "_1", numbered)
     }
 
     @Test

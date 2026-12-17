@@ -131,25 +131,26 @@ class PonaroRepository(private val db: PonaroDatabase) {
         if (value.id == 0L) return dao.insertBreed(value)
         return db.withTransaction {
             val previous = dao.breedOnce(value.id)
-            dao.updateBreed(value)
+            val saved = if (previous?.isDefault == true) value.copy(name = previous.name) else value
+            dao.updateBreed(saved)
             // Push the new traits only to chickens that still have the old breed values;
             // per-chicken customizations are left untouched.
-            if (previous != null && !value.isDefault && !value.isHybrid) {
-                dao.chickensOfBreed(value.id).forEach { chicken ->
+            if (previous != null && !saved.isDefault && !saved.isHybrid) {
+                dao.chickensOfBreed(saved.id).forEach { chicken ->
                     val updated = chicken.copy(
-                        ovaiola = inherited(chicken.ovaiola, previous.ovaiola, value.ovaiola),
-                        carne = inherited(chicken.carne, previous.carne, value.carne),
-                        ornamentale = inherited(chicken.ornamentale, previous.ornamentale, value.ornamentale),
-                        nana = inherited(chicken.nana, previous.nana, value.nana),
-                        gigante = inherited(chicken.gigante, previous.gigante, value.gigante),
+                        ovaiola = inherited(chicken.ovaiola, previous.ovaiola, saved.ovaiola),
+                        carne = inherited(chicken.carne, previous.carne, saved.carne),
+                        ornamentale = inherited(chicken.ornamentale, previous.ornamentale, saved.ornamentale),
+                        nana = inherited(chicken.nana, previous.nana, saved.nana),
+                        gigante = inherited(chicken.gigante, previous.gigante, saved.gigante),
                         particolarita = inherited(
-                            chicken.particolarita, previous.particolarita, value.particolarita,
+                            chicken.particolarita, previous.particolarita, saved.particolarita,
                         ),
                     )
                     if (updated != chicken) dao.updateChicken(updated)
                 }
             }
-            value.id
+            saved.id
         }
     }
 

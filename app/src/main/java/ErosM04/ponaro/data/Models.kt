@@ -10,10 +10,22 @@ import androidx.room.ColumnInfo
 /** Sesso di una gallina. */
 enum class Sex { MALE, FEMALE }
 
-/** Editor input limits. Values already in the database are never truncated. */
+/** Editor input limits. Existing database values are not truncated by the editors. */
 const val CHICKEN_NAME_MAX_CHARS = 50
 const val CHICKEN_NOTES_MAX_CHARS = 500
 const val PARTICOLARITA_MAX_CHARS = 80
+const val BREED_NAME_MAX_CHARS = 50
+
+/** Suffisso aggiunto alle razze custom che collidevano con una razza predefinita. */
+internal const val CUSTOM_BREED_SUFFIX = " custom"
+
+/** Rinomina una razza custom in collisione, troncando la parte finale per rispettare il limite. */
+internal fun customCollisionBreedName(name: String): String =
+    breedNameWithSuffix(name, CUSTOM_BREED_SUFFIX)
+
+/** Aggiunge [suffix] al nome troncandolo dalla fine per non superare [BREED_NAME_MAX_CHARS]. */
+internal fun breedNameWithSuffix(name: String, suffix: String): String =
+    name.take((BREED_NAME_MAX_CHARS - suffix.length).coerceAtLeast(0)) + suffix
 
 /** Zona in cui vivono le galline. */
 @Entity(tableName = "zones")

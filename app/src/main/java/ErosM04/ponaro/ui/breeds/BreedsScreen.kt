@@ -144,6 +144,9 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     editor?.let { breed ->
         BreedEditorSheet(
             breed = breed,
+            isNameTaken = { candidate, id ->
+                breeds.any { it.id != id && it.name.trim() == candidate.trim() }
+            },
             onDismiss = { editor = null },
             onSaveCroppedPhoto = viewModel::saveCroppedPhoto,
             onSave = { saved -> viewModel.save(saved) { editor = null } },

@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -67,6 +68,7 @@ import ErosM04.ponaro.util.breedAssetFolder
 @Composable
 internal fun BreedEditorSheet(
     breed: Breed,
+    isNameTaken: (String, Long) -> Boolean,
     onDismiss: () -> Unit,
     onSaveCroppedPhoto: (android.graphics.Bitmap, (String?) -> Unit) -> Unit,
     onSave: (Breed) -> Unit,
@@ -85,28 +87,35 @@ internal fun BreedEditorSheet(
     var showSaveConfirm by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val snackbar = rememberPonaroSnackbar()
+    val nameLimitMessage = stringResource(R.string.edit_limit_chars, BREED_NAME_MAX_CHARS)
+    val duplicateNameMessage = stringResource(R.string.breed_name_duplicate)
     val particolaritaLimitMessage = stringResource(R.string.edit_limit_chars, PARTICOLARITA_MAX_CHARS)
+    val candidateName = if (breed.isDefault) breed.name else name.trim()
 
     val saveBreed = {
-        onSave(
-            Breed(
-                id = breed.id,
-                name = name.trim(),
-                photo = photos.firstOrNull(),
-                photos = photos,
-                ovaiola = ovaiola,
-                carne = carne,
-                ornamentale = ornamentale,
-                nana = nana,
-                gigante = gigante,
-                particolarita = particolarita.trim().takeIf { it.isNotBlank() },
-                isHybrid = breed.isHybrid,
-                ancestry1Id = breed.ancestry1Id,
-                ancestry2Id = breed.ancestry2Id,
-                isDefault = breed.isDefault,
-            ),
-        )
-        (breed.photos - photos.toSet()).forEach(onDeletePhoto)
+        if (isNameTaken(candidateName, breed.id)) {
+            snackbar.show(duplicateNameMessage)
+        } else {
+            onSave(
+                Breed(
+                    id = breed.id,
+                    name = candidateName,
+                    photo = photos.firstOrNull(),
+                    photos = photos,
+                    ovaiola = ovaiola,
+                    carne = carne,
+                    ornamentale = ornamentale,
+                    nana = nana,
+                    gigante = gigante,
+                    particolarita = particolarita.trim().takeIf { it.isNotBlank() },
+                    isHybrid = breed.isHybrid,
+                    ancestry1Id = breed.ancestry1Id,
+                    ancestry2Id = breed.ancestry2Id,
+                    isDefault = breed.isDefault,
+                ),
+            )
+            (breed.photos - photos.toSet()).forEach(onDeletePhoto)
+        }
     }
 
     val photoLauncher = rememberLauncherForActivityResult(
@@ -203,8 +212,17 @@ internal fun BreedEditorSheet(
 
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = {
+                    if (!breed.isDefault) {
+                        limitText(
+                            it,
+                            BREED_NAME_MAX_CHARS,
+                            { value -> name = value },
+                        ) { snackbar.show(nameLimitMessage) }
+                    }
+                },
                 label = { Text(stringResource(R.string.breed_name_label)) },
+                readOnly = breed.isDefault,
                 singleLine = true,
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
@@ -239,7 +257,13 @@ internal fun BreedEditorSheet(
 
             Button(
                 onClick = {
-                    if (breed.id == 0L) saveBreed() else showSaveConfirm = true
+                    if (isNameTaken(candidateName, breed.id)) {
+                        snackbar.show(duplicateNameMessage)
+                    } else if (breed.id == 0L) {
+                        saveBreed()
+                    } else {
+                        showSaveConfirm = true
+                    }
                 },
                 enabled = name.isNotBlank(),
                 shape = PonaroShape,

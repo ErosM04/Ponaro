@@ -89,10 +89,11 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
 
 /** Adds the zone pin columns; old databases start with the main zone pinned. */
 internal val MIGRATION_10_11 = object : Migration(10, 11) {
-    /** Aggiunge i campi pin delle zone e fissa la zona principale. */
+    /** Aggiunge i campi pin delle zone, fissa la zona principale e rinomina le razze custom in collisione. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinned` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinOrder` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("UPDATE `zones` SET `pinned` = 1, `pinOrder` = 1 WHERE `isMain` = 1")
+        resolveBreedNameCollisions(db, PonaroDatabase.defaultBreedNames())
     }
 }

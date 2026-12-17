@@ -278,6 +278,7 @@
     <string name="breed_add_photo_count">Aggiungi foto (%1$d/3)</string>
     <string name="breed_photo_max">Hai raggiunto il massimo di 3 foto.</string>
     <string name="breed_name_label">Nome della razza</string>
+    <string name="breed_name_duplicate">Il nome della razza coincide con un nome già esistente</string>
     <string name="breed_particolarita_label">Particolarità</string>
     <string name="breed_add">Aggiungi razza</string>
     <string name="breed_save">Salva razza</string>
