@@ -224,6 +224,7 @@ private fun NoteSectionBox(section: NoteSection) {
             if (section.items.size > VISIBLE_NOTES) {
                 Surface(
                     onClick = { expanded = !expanded },
+                    shape = RoundedCornerShape(12.dp),
                     color = Color.Transparent,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
