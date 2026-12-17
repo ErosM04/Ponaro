@@ -64,6 +64,7 @@ import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
+import ErosM04.ponaro.ui.components.ErrorMessage
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -413,7 +414,13 @@ fun SettingsScreen(onBack: () -> Unit) {
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text("Errore nell'import del backup") },
-            text = { Text(message) },
+            text = {
+                if (error is BackupImportException) {
+                    Text(message)
+                } else {
+                    ErrorMessage(message)
+                }
+            },
             confirmButton = {
                 DialogConfirmButton("OK", onClick = { importError = null })
             },
