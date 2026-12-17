@@ -29,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.ui.components.BreedAvatar
 import ErosM04.ponaro.ui.components.CharacteristicChips
@@ -90,7 +92,7 @@ internal fun BreedCard(
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                         Icon(
                             Icons.Rounded.Edit,
-                            contentDescription = "Modifica",
+                            contentDescription = stringResource(R.string.breed_edit_cd),
                             modifier = Modifier.size(18.dp),
                             tint = MaterialTheme.colorScheme.primary,
                         )
@@ -99,7 +101,7 @@ internal fun BreedCard(
                 if (expandable) {
                     Icon(
                         Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (expanded) "Riduci" else "Espandi",
+                        contentDescription = if (expanded) stringResource(R.string.breed_collapse_cd) else stringResource(R.string.breed_expand_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.rotate(if (expanded) 180f else 0f),
                     )

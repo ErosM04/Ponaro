@@ -27,11 +27,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.NoSearchResults
@@ -74,9 +77,9 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Column {
-                        Text("Razze", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.breed_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "${catalog.size} ${if (catalog.size == 1) "razza" else "razze"} nel catalogo",
+                            pluralStringResource(R.plurals.breed_catalog_count, catalog.size, catalog.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -94,7 +97,7 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 SearchField(
                     query = query,
                     onQueryChange = { query = it },
-                    placeholder = "Cerca razze",
+                    placeholder = stringResource(R.string.breed_search_placeholder),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
@@ -107,16 +110,16 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("Nuova razza") },
+                text = { Text(stringResource(R.string.breed_new)) },
             )
         },
     ) { padding ->
         if (catalog.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text("Nessuna razza: aggiungine una.", color = Color.Black)
+                Text(stringResource(R.string.breed_empty), color = Color.Black)
             }
         } else if (visibleBreeds.isEmpty()) {
-            NoSearchResults("Nessuna razza trovata.", Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.breed_no_results), Modifier.padding(padding))
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),

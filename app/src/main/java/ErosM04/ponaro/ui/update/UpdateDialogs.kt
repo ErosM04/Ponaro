@@ -34,12 +34,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.ErrorMessage
@@ -63,32 +65,29 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
             onDismissRequest = viewModel::dismiss,
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Nuova versione disponibile \uD83C\uDF89🐔") },
+            title = { Text(stringResource(R.string.update_available_title)) },
             text = { UpdateNotes(state) },
-            confirmButton = { DialogConfirmButton("Aggiorna", viewModel::update) },
-            dismissButton = { DialogDismissButton("Annulla", viewModel::dismiss) },
+            confirmButton = { DialogConfirmButton(stringResource(R.string.update_update), viewModel::update) },
+            dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), viewModel::dismiss) },
         )
 
         UpdatePhase.NEED_PERMISSION -> AlertDialog(
             onDismissRequest = viewModel::dismiss,
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Permesso richiesto") },
+            title = { Text(stringResource(R.string.update_permission_title)) },
             text = {
-                InfoBox(
-                    "Per installare l'aggiornamento devi consentire a Ponaro di installare app sconosciute. " +
-                        "Concedi il permesso e torna nell'app: il download partirà da solo.",
-                )
+                InfoBox(stringResource(R.string.update_permission_text))
             },
-            confirmButton = { DialogConfirmButton("Apri impostazioni", viewModel::openInstallSettings) },
-            dismissButton = { DialogDismissButton("Annulla", viewModel::dismiss) },
+            confirmButton = { DialogConfirmButton(stringResource(R.string.update_open_settings), viewModel::openInstallSettings) },
+            dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), viewModel::dismiss) },
         )
 
         UpdatePhase.DOWNLOADING -> AlertDialog(
             onDismissRequest = {},
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
-            title = { Text("Download in corso") },
+            title = { Text(stringResource(R.string.update_downloading_title)) },
             text = {
                 val progress = state.progress
                 Column(
@@ -109,7 +108,8 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
                             )
                         }
                         Text(
-                            progress?.let { "${(it * 100).toInt()}%" } ?: "…",
+                            progress?.let { stringResource(R.string.update_progress_percent, (it * 100).toInt()) }
+                                ?: stringResource(R.string.update_progress_unknown),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary,
@@ -121,15 +121,15 @@ fun UpdateDialogs(viewModel: UpdateViewModel) {
         )
 
         UpdatePhase.ERROR -> {
-            val message = state.error ?: "Download non riuscito"
+            val message = state.error ?: stringResource(R.string.update_download_failed)
             AlertDialog(
                 onDismissRequest = viewModel::dismiss,
                 shape = PonaroShape,
                 containerColor = MaterialTheme.colorScheme.surface,
-                title = { Text("Aggiornamento non riuscito") },
+                title = { Text(stringResource(R.string.update_failed_title)) },
                 text = { ErrorMessage(message) },
-                confirmButton = { DialogConfirmButton("Riprova", viewModel::update) },
-                dismissButton = { DialogDismissButton("Chiudi", viewModel::dismiss) },
+                confirmButton = { DialogConfirmButton(stringResource(R.string.update_retry), viewModel::update) },
+                dismissButton = { DialogDismissButton(stringResource(R.string.update_close), viewModel::dismiss) },
             )
         }
 
@@ -153,14 +153,14 @@ private fun UpdateNotes(state: UpdateState) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             ) {
-                VersionBox("v${state.current}", highlighted = false)
+                VersionBox(stringResource(R.string.update_version_label, state.current), highlighted = false)
                 Icon(
                     PonaroIcons.LineEndArrowNotch,
-                    contentDescription = "verso",
+                    contentDescription = stringResource(R.string.update_arrow_description),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp),
                 )
-                VersionBox("v${state.latest}", highlighted = true)
+                VersionBox(stringResource(R.string.update_version_label, state.latest), highlighted = true)
             }
         }
         Column(
@@ -239,9 +239,9 @@ private fun NoteSectionBox(section: NoteSection) {
                     ) {
                         Text(
                             if (expanded) {
-                                "Mostra meno"
+                                stringResource(R.string.update_show_less)
                             } else {
-                                "Mostra tutto (${section.items.size - VISIBLE_NOTES})"
+                                stringResource(R.string.update_show_all, section.items.size - VISIBLE_NOTES)
                             },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.primary,

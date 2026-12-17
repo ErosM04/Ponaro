@@ -21,8 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
@@ -55,12 +57,13 @@ fun ClutchDialog(
 
     val hen = hens.find { it.id == henId }
     val effectiveEnd = clutchEnd(start, if (customEnd) end else null)
+    val clutchFormat = stringResource(R.string.clutch_title_format)
 
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text(if (existing == null) "Nuova covata" else "Modifica covata") },
+        title = { Text(stringResource(if (existing == null) R.string.clutch_new else R.string.clutch_edit)) },
         text = {
             Column(
                 modifier = Modifier
@@ -70,8 +73,8 @@ fun ClutchDialog(
             ) {
                 if (hens.size > 1) {
                     PickerField(
-                        label = "Covatrice",
-                        selected = hen?.name ?: "Scegli",
+                        label = stringResource(R.string.clutch_hen_label),
+                        selected = hen?.name ?: stringResource(R.string.clutch_choose),
                         options = hens.map { it.name },
                         onSelect = { henId = hens[it].id },
                         optionLeading = { index ->
@@ -86,9 +89,9 @@ fun ClutchDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("Covatrice:", style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.clutch_hen_label_colon), style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            hen?.name ?: "nessuna",
+                            hen?.name ?: stringResource(R.string.clutch_none),
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.Bold,
                         )
@@ -97,14 +100,16 @@ fun ClutchDialog(
 
                 if (hen != null) {
                     Text(
-                        clutchName(hen.name, start, effectiveEnd),
+                        clutchName(hen.name, start, effectiveEnd, clutchFormat),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(false to "21 giorni", true to "Personalizzata").forEach { (isCustom, label) ->
+                    val defaultLabel = stringResource(R.string.clutch_21_days)
+                    val customLabel = stringResource(R.string.clutch_custom)
+                    listOf(false to defaultLabel, true to customLabel).forEach { (isCustom, label) ->
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (customEnd == isCustom) MaterialTheme.colorScheme.primary
@@ -123,20 +128,20 @@ fun ClutchDialog(
                 }
 
                 DateField(
-                    label = "Inizio",
+                    label = stringResource(R.string.clutch_start),
                     epochDay = start,
                     onPick = { start = it },
                 )
                 if (customEnd) {
                     DateField(
-                        label = "Fine",
+                        label = stringResource(R.string.clutch_end),
                         epochDay = end,
                         onPick = { end = it },
                     )
                 }
                 if (!customEnd) {
                     Text(
-                        "Fine: ${formatDate(effectiveEnd)}",
+                        stringResource(R.string.clutch_end_date, formatDate(effectiveEnd)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -144,13 +149,13 @@ fun ClutchDialog(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CounterField(
-                        label = "Uova",
+                        label = stringResource(R.string.clutch_eggs_label),
                         value = eggs,
                         onChange = { eggs = it },
                         modifier = Modifier.weight(1f),
                     )
                     CounterField(
-                        label = "Pulcini",
+                        label = stringResource(R.string.clutch_chicks_label),
                         value = chicks,
                         onChange = { chicks = it },
                         modifier = Modifier.weight(1f),
@@ -160,7 +165,7 @@ fun ClutchDialog(
         },
         confirmButton = {
             DialogConfirmButton(
-                text = "Salva",
+                text = stringResource(R.string.clutch_save),
                 enabled = henId != null,
                 onClick = {
                     val id = henId ?: return@DialogConfirmButton
@@ -178,6 +183,6 @@ fun ClutchDialog(
                 },
             )
         },
-        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.clutch_cancel), onDismiss) },
     )
 }

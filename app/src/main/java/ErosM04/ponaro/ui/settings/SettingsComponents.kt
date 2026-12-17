@@ -23,8 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.theme.PonaroShape
 
 /** Riga di impostazione con pulsante radio, titolo e sottotitolo. */
@@ -159,7 +161,7 @@ internal fun InfoRow(
             IconButton(onClick = onClick, modifier = Modifier.size(32.dp)) {
                 Icon(
                     trailing,
-                    contentDescription = "Apri $label",
+                    contentDescription = stringResource(R.string.settings_open_label, label),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )

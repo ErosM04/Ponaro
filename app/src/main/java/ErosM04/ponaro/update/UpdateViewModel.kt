@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
+import ErosM04.ponaro.R
 import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.net.HttpURLConnection
@@ -125,7 +126,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                 _state.value = _state.value.copy(
                     phase = UpdatePhase.ERROR,
                     progress = null,
-                    error = it.message ?: "Download non riuscito",
+                    error = it.message ?: getApplication<Application>().getString(R.string.update_download_failed),
                 )
             }
         }
@@ -150,7 +151,9 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             setRequestProperty("User-Agent", USER_AGENT)
         }
         try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) error("HTTP ${connection.responseCode}")
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                error(getApplication<Application>().getString(R.string.update_error_http, connection.responseCode))
+            }
             val total = connection.contentLengthLong.takeIf { it > 0 }
             apkFile.outputStream().use { output ->
                 connection.inputStream.use { input ->
@@ -165,7 +168,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-            if (apkFile.length() == 0L) error("Download non riuscito")
+            if (apkFile.length() == 0L) error(getApplication<Application>().getString(R.string.update_download_failed))
         } finally {
             connection.disconnect()
         }
@@ -183,11 +186,16 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
             setRequestProperty("Accept", "application/vnd.github+json")
         }
         try {
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) error("HTTP ${connection.responseCode}")
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                error(getApplication<Application>().getString(R.string.update_error_http, connection.responseCode))
+            }
             val json = JSONObject(connection.inputStream.bufferedReader().readText())
             // /releases/latest already skips drafts and prereleases; this is just a safety net.
-            if (json.optBoolean("draft") || json.optBoolean("prerelease")) error("release non stabile")
-            return Release(json.getString("tag_name"), parseReleaseNotes(json.optString("body")))
+            if (json.optBoolean("draft") || json.optBoolean("prerelease")) {
+                error(getApplication<Application>().getString(R.string.update_error_unstable))
+            }
+            val defaultTitle = getApplication<Application>().getString(R.string.update_default_notes_title)
+            return Release(json.getString("tag_name"), parseReleaseNotes(json.optString("body"), defaultTitle))
         } finally {
             connection.disconnect()
         }

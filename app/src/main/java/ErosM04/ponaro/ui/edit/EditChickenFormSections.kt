@@ -20,9 +20,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.CHICKEN_NAME_MAX_CHARS
 import ErosM04.ponaro.data.CHICKEN_NOTES_MAX_CHARS
 import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
@@ -49,7 +52,9 @@ internal fun ChickenIdentitySection(
     snackbar: PonaroSnackbar,
     deathDateError: String,
 ) {
-    FormSection("Caratteristiche", spacing = 16.dp) {
+    val nameLimitMessage = stringResource(R.string.edit_limit_chars, CHICKEN_NAME_MAX_CHARS)
+    val notesLimitMessage = stringResource(R.string.edit_limit_chars, CHICKEN_NOTES_MAX_CHARS)
+    FormSection(stringResource(R.string.edit_section_characteristics), spacing = 16.dp) {
         OutlinedTextField(
             value = state.name,
             onValueChange = {
@@ -57,23 +62,23 @@ internal fun ChickenIdentitySection(
                     it,
                     CHICKEN_NAME_MAX_CHARS,
                     viewModel::setName,
-                ) { snackbar.show("Raggiunto il limite di $CHICKEN_NAME_MAX_CHARS caratteri") }
+                ) { snackbar.show(nameLimitMessage) }
             },
-            label = { Text("Nome") },
-            placeholder = { Text("Automatico se vuoto") },
+            label = { Text(stringResource(R.string.edit_name_label)) },
+            placeholder = { Text(stringResource(R.string.edit_name_placeholder)) },
             singleLine = true,
             shape = PonaroShape,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            if (state.isNew) "Se lasci il nome vuoto verrà generato in automatico."
-            else "Lascia vuoto per rigenerare il nome automatico.",
+            if (state.isNew) stringResource(R.string.edit_name_hint_new)
+            else stringResource(R.string.edit_name_hint_edit),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SexSelector(state.sex, viewModel::setSex)
         DateField(
-            label = "Data di nascita",
+            label = stringResource(R.string.edit_birth_date),
             epochDay = state.birthDate,
             onPick = { picked ->
                 val departure = state.deathDate
@@ -88,7 +93,7 @@ internal fun ChickenIdentitySection(
         )
         if (state.inOven) {
             DateField(
-                label = "Data di dipartita",
+                label = stringResource(R.string.edit_death_date),
                 epochDay = state.deathDate,
                 onPick = { picked ->
                     val birth = state.birthDate
@@ -105,10 +110,10 @@ internal fun ChickenIdentitySection(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Fa uova", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.edit_lays_eggs), style = MaterialTheme.typography.bodyLarge)
                 if (state.sex != Sex.FEMALE) {
                     Text(
-                        "Disponibile solo per le femmine.",
+                        stringResource(R.string.edit_lays_eggs_hint),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -121,10 +126,11 @@ internal fun ChickenIdentitySection(
             )
         }
         val zoneIndex = state.zones.indexOfFirst { it.id == state.zoneId }
+        val none = stringResource(R.string.edit_none)
         PickerField(
-            label = "Zona",
-            selected = state.zones.getOrNull(zoneIndex)?.name ?: "Nessuna",
-            options = listOf("Nessuna") + state.zones.map { it.name },
+            label = stringResource(R.string.edit_zone_label),
+            selected = state.zones.getOrNull(zoneIndex)?.name ?: none,
+            options = listOf(none) + state.zones.map { it.name },
             onSelect = { index ->
                 viewModel.setZone(if (index == 0) null else state.zones[index - 1].id)
             },
@@ -144,10 +150,10 @@ internal fun ChickenIdentitySection(
                     it,
                     CHICKEN_NOTES_MAX_CHARS,
                     viewModel::setNotes,
-                ) { snackbar.show("Raggiunto il limite di $CHICKEN_NOTES_MAX_CHARS caratteri") }
+                ) { snackbar.show(notesLimitMessage) }
             },
-            label = { Text("Note") },
-            placeholder = { Text("Note sulla gallina") },
+            label = { Text(stringResource(R.string.edit_notes_label)) },
+            placeholder = { Text(stringResource(R.string.edit_notes_placeholder)) },
             minLines = 3,
             shape = PonaroShape,
             modifier = Modifier.fillMaxWidth(),
@@ -163,11 +169,13 @@ internal fun ChickenBreedSection(
     snackbar: PonaroSnackbar,
 ) {
     val breedIndex = state.breeds.indexOfFirst { it.id == state.breedId }
-    FormSection("Tipo", spacing = 16.dp) {
+    val particolaritaLimitMessage = stringResource(R.string.edit_limit_chars, PARTICOLARITA_MAX_CHARS)
+    FormSection(stringResource(R.string.edit_section_type), spacing = 16.dp) {
+        val none = stringResource(R.string.edit_none)
         PickerField(
-            label = "Razza",
-            selected = state.breeds.getOrNull(breedIndex)?.name ?: "Nessuna",
-            options = listOf("Nessuna") + state.breeds.map { it.name },
+            label = stringResource(R.string.edit_breed_label),
+            selected = state.breeds.getOrNull(breedIndex)?.name ?: none,
+            options = listOf(none) + state.breeds.map { it.name },
             onSelect = { index ->
                 viewModel.setBreed(if (index == 0) null else state.breeds[index - 1].id)
             },
@@ -180,11 +188,11 @@ internal fun ChickenBreedSection(
                 { BreedAvatarSmall(selectedBreed) }
             },
         )
-        TriStateField("Ovaiola", state.ovaiola, viewModel::setOvaiola)
-        TriStateField("Da carne", state.carne, viewModel::setCarne)
-        TriStateField("Ornamentale", state.ornamentale, viewModel::setOrnamentale)
-        TriStateField("Nana", state.nana, viewModel::setNana)
-        TriStateField("Gigante", state.gigante, viewModel::setGigante)
+        TriStateField(stringResource(R.string.edit_trait_ovaiola), state.ovaiola, viewModel::setOvaiola)
+        TriStateField(stringResource(R.string.edit_trait_carne), state.carne, viewModel::setCarne)
+        TriStateField(stringResource(R.string.edit_trait_ornamentale), state.ornamentale, viewModel::setOrnamentale)
+        TriStateField(stringResource(R.string.edit_trait_nana), state.nana, viewModel::setNana)
+        TriStateField(stringResource(R.string.edit_trait_gigante), state.gigante, viewModel::setGigante)
         Spacer(Modifier.height(2.dp))
         OutlinedTextField(
             value = state.particolarita,
@@ -193,16 +201,16 @@ internal fun ChickenBreedSection(
                     it,
                     PARTICOLARITA_MAX_CHARS,
                     viewModel::setParticolarita,
-                ) { snackbar.show("Raggiunto il limite di $PARTICOLARITA_MAX_CHARS caratteri") }
+                ) { snackbar.show(particolaritaLimitMessage) }
             },
-            label = { Text("Particolarità razza") },
-            placeholder = { Text("es. Cresta a farfalla") },
+            label = { Text(stringResource(R.string.edit_particolarita_label)) },
+            placeholder = { Text(stringResource(R.string.edit_particolarita_placeholder)) },
             singleLine = true,
             shape = PonaroShape,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            "Le modifiche valgono solo per questa gallina, non per la razza.",
+            stringResource(R.string.edit_particolarita_hint),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -216,14 +224,17 @@ internal fun ChickenLineageSection(
     viewModel: EditChickenViewModel,
     snackbar: PonaroSnackbar,
 ) {
+    val context = LocalContext.current
+    val clutchFormat = stringResource(R.string.clutch_title_format)
     val breed = state.breeds.find { it.id == state.breedId }
-    FormSection("Ascendenza", spacing = 16.dp) {
+    FormSection(stringResource(R.string.edit_section_lineage), spacing = 16.dp) {
+        val none = stringResource(R.string.edit_none)
         val hens = state.chickens.filter { it.id != state.id && it.sex == Sex.FEMALE && !it.inOven }
         val selectedHen = state.chickens.find { it.id == state.broodyHenId }
         PickerField(
-            label = "Gallina covatrice",
-            selected = selectedHen?.name ?: "Nessuna",
-            options = listOf("Nessuna") + hens.map { it.name },
+            label = stringResource(R.string.edit_broody_hen_label),
+            selected = selectedHen?.name ?: none,
+            options = listOf(none) + hens.map { it.name },
             onSelect = { index ->
                 viewModel.setBroodyHen(if (index == 0) null else hens[index - 1].id)
             },
@@ -240,21 +251,26 @@ internal fun ChickenLineageSection(
         val nameById = state.chickens.associateBy { it.id }
         val clutchIndex = clutchOptions.indexOfFirst { it.id == state.originClutchId }
         PickerField(
-            label = "Covata di origine",
+            label = stringResource(R.string.edit_origin_clutch_label),
             selected = clutchOptions.getOrNull(clutchIndex)?.let { clutch ->
-                clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay))
-            } ?: "Nessuna",
-            options = listOf("Nessuna") + clutchOptions.map { clutch ->
-                clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay)) +
-                    " (" + formatDate(clutch.startDay) + ")"
+                clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat)
+            } ?: none,
+            options = listOf(none) + clutchOptions.map { clutch ->
+                stringResource(
+                    R.string.edit_origin_clutch_option,
+                    clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
+                    formatDate(clutch.startDay),
+                )
             },
             onSelect = { index ->
                 viewModel.setOriginClutch(if (index == 0) null else clutchOptions[index - 1].id)
                 if (index > 0) {
                     val clutch = clutchOptions[index - 1]
                     snackbar.show(
-                        "Data di nascita impostata a " +
+                        context.getString(
+                            R.string.edit_birth_date_set,
                             formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
+                        ),
                     )
                 }
             },
@@ -271,18 +287,18 @@ internal fun ChickenLineageSection(
         val ancestry1Selected = if (breed != null && !breed.isHybrid) {
             breed.name
         } else {
-            state.breeds.find { it.id == state.ancestry1Id }?.name ?: "Nessuna"
+            state.breeds.find { it.id == state.ancestry1Id }?.name ?: none
         }
         val ancestry2Selected = if (breed != null && !breed.isHybrid) {
-            "Nessuna"
+            none
         } else {
-            state.breeds.find { it.id == state.ancestry2Id }?.name ?: "Nessuna"
+            state.breeds.find { it.id == state.ancestry2Id }?.name ?: none
         }
         val ancestry1Index = state.breeds.indexOfFirst { it.id == state.ancestry1Id }
         PickerField(
-            label = "Prima ascendenza",
+            label = stringResource(R.string.edit_ancestry1_label),
             selected = ancestry1Selected,
-            options = listOf("Nessuna") + state.breeds.map { it.name },
+            options = listOf(none) + state.breeds.map { it.name },
             onSelect = { index ->
                 viewModel.setAncestry1(if (index == 0) null else state.breeds[index - 1].id)
             },
@@ -296,9 +312,9 @@ internal fun ChickenLineageSection(
         )
         val ancestry2Index = state.breeds.indexOfFirst { it.id == state.ancestry2Id }
         PickerField(
-            label = "Seconda ascendenza",
+            label = stringResource(R.string.edit_ancestry2_label),
             selected = ancestry2Selected,
-            options = listOf("Nessuna") + state.breeds.map { it.name },
+            options = listOf(none) + state.breeds.map { it.name },
             onSelect = { index ->
                 viewModel.setAncestry2(if (index == 0) null else state.breeds[index - 1].id)
             },
@@ -320,11 +336,13 @@ internal fun ChickenClutchesSection(
     viewModel: EditChickenViewModel,
     onAddClutch: () -> Unit,
 ) {
+    val defaultChickenName = stringResource(R.string.edit_default_chicken_name)
+    val clutchFormat = stringResource(R.string.clutch_title_format)
     if (!state.isNew && state.sex == Sex.FEMALE) {
-        FormSection("Covate") {
+        FormSection(stringResource(R.string.edit_section_clutches)) {
             if (state.ownClutches.isNotEmpty()) {
                 Text(
-                    "Totale: ${state.ownClutches.size}",
+                    stringResource(R.string.edit_clutches_total, state.ownClutches.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -333,20 +351,24 @@ internal fun ChickenClutchesSection(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            clutchName(state.name.ifBlank { "Gallina" }, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay)),
+                            clutchName(state.name.ifBlank { defaultChickenName }, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            "${formatDate(clutch.startDay)} → ${formatDate(clutchEnd(clutch.startDay, clutch.endDay))}",
+                            stringResource(
+                                R.string.edit_clutch_dates,
+                                formatDate(clutch.startDay),
+                                formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
+                            ),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { viewModel.deleteClutch(clutch) }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Elimina covata", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.edit_clutch_delete_cd), modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -357,13 +379,13 @@ internal fun ChickenClutchesSection(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(6.dp))
-                Text("Aggiungi covata")
+                Text(stringResource(R.string.edit_add_clutch))
             }
         }
     } else if (state.isNew && state.sex != Sex.MALE) {
-        FormSection("Covate") {
+        FormSection(stringResource(R.string.edit_section_clutches)) {
             Text(
-                "Salva la gallina per poter aggiungere le covate.",
+                stringResource(R.string.edit_clutches_save_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -36,14 +36,14 @@ class PonaroLogicTest {
     fun clutchNameUsesTheMonthWithMostDays() {
         val start = LocalDate.of(2026, 1, 20).toEpochDay()
         val end = LocalDate.of(2026, 2, 9).toEpochDay()
-        assertEquals("Covata di Nina · Gennaio", clutchName("Nina", start, end))
+        assertEquals("Covata di Nina · Gennaio", clutchName("Nina", start, end, "Covata di %1\$s · %2\$s"))
     }
 
     @Test
     fun clutchNameTieGoesToTheSecondMonth() {
         val start = LocalDate.of(2026, 1, 25).toEpochDay()
         val end = LocalDate.of(2026, 2, 7).toEpochDay() // 7 days in each month
-        assertEquals("Covata di Nina · Febbraio", clutchName("Nina", start, end))
+        assertEquals("Covata di Nina · Febbraio", clutchName("Nina", start, end, "Covata di %1\$s · %2\$s"))
     }
 
     @Test
@@ -392,7 +392,7 @@ class PonaroLogicTest {
             ### Bug fixes
             - Risolto errore nel [calcolo](https://example.com) del punteggio
         """.trimIndent()
-        val sections = parseReleaseNotes(body)
+        val sections = parseReleaseNotes(body, "Novità")
         assertEquals(listOf("Funzionalità", "Modifiche", "Bug fixes"), sections.map { it.title })
         assertEquals(listOf("Riscritto il codice da capo", "Gestione interna dell'apk"), sections[0].items)
         assertEquals("Risolto errore nel calcolo del punteggio", sections[2].items[0])
@@ -407,7 +407,7 @@ class PonaroLogicTest {
             ### Funzionalità
             - Gestione di galline e galli
         """.trimIndent()
-        val sections = parseReleaseNotes(body)
+        val sections = parseReleaseNotes(body, "Novità")
         assertEquals(listOf("Funzionalità"), sections.map { it.title })
     }
 }

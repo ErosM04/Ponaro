@@ -23,9 +23,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.theme.PonaroShape
 
 /** Dialogo di conferma che accetta un titolo come testo semplice. */
@@ -33,7 +35,7 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 fun ConfirmDialog(
     title: String,
     text: String,
-    confirmLabel: String = "Elimina",
+    confirmLabel: String? = null,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = true,
@@ -51,11 +53,12 @@ fun ConfirmDialog(
 fun ConfirmDialog(
     title: AnnotatedString,
     text: String,
-    confirmLabel: String = "Elimina",
+    confirmLabel: String? = null,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     destructive: Boolean = true,
 ) {
+    val resolvedConfirmLabel = confirmLabel ?: stringResource(R.string.comp_delete)
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = PonaroShape,
@@ -64,7 +67,7 @@ fun ConfirmDialog(
         text = { Text(text) },
         confirmButton = {
             DialogConfirmButton(
-                text = confirmLabel,
+                text = resolvedConfirmLabel,
                 onClick = {
                     onConfirm()
                     onDismiss()
@@ -72,7 +75,7 @@ fun ConfirmDialog(
                 destructive = destructive,
             )
         },
-        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.comp_cancel), onDismiss) },
     )
 }
 
@@ -106,7 +109,7 @@ fun ErrorMessage(message: String) {
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                 )
-                Text("Copia", modifier = Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.comp_copy), modifier = Modifier.padding(start = 6.dp))
             }
         }
     }

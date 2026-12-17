@@ -21,8 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.ui.theme.FemaleRose
 import ErosM04.ponaro.ui.theme.MaleBlue
@@ -53,14 +55,14 @@ internal fun PhotoMoveButton(
 @Composable
 internal fun SexSelector(value: Sex?, onChange: (Sex?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Sesso", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.edit_sex_label), style = MaterialTheme.typography.labelLarge)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SexChip("♂ Maschio", value == Sex.MALE, MaleBlue) { onChange(Sex.MALE) }
-            SexChip("♀ Femmina", value == Sex.FEMALE, FemaleRose) { onChange(Sex.FEMALE) }
-            SexChip("? Non so", value == null, MaterialTheme.colorScheme.onSurfaceVariant) { onChange(null) }
+            SexChip(stringResource(R.string.edit_sex_male), value == Sex.MALE, MaleBlue) { onChange(Sex.MALE) }
+            SexChip(stringResource(R.string.edit_sex_female), value == Sex.FEMALE, FemaleRose) { onChange(Sex.FEMALE) }
+            SexChip(stringResource(R.string.edit_sex_unknown), value == null, MaterialTheme.colorScheme.onSurfaceVariant) { onChange(null) }
         }
     }
 }

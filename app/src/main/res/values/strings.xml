@@ -1,3 +1,411 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ponaro</string>
+    <string name="clutch_title_format">Covata di %1$s · %2$s</string>
+    <!-- comp -->
+
+    <string name="comp_age">Età</string>
+    <string name="comp_lays_eggs">Fa uova</string>
+    <string name="comp_not_lays_eggs">Non fa uova</string>
+    <string name="comp_no_zone">Nessuna zona</string>
+    <string name="comp_unpin_zone">Togli il pin dalla zona</string>
+    <string name="comp_pin_zone">Fissa la zona in cima</string>
+    <string name="comp_no_zone_header">Senza zona</string>
+    <plurals name="comp_zone_chicken_count">
+        <item quantity="one">%1$d gallina</item>
+        <item quantity="other">%1$d galline</item>
+    </plurals>
+    <string name="comp_show_zone_chickens">Mostra galline della zona</string>
+    <string name="comp_hide_zone_chickens">Nascondi galline della zona</string>
+    <string name="comp_char_ovaiola">Ovaiola</string>
+    <string name="comp_char_meat">Da carne</string>
+    <string name="comp_char_ornamental">Ornamentale</string>
+    <string name="comp_char_bantam">Nana</string>
+    <string name="comp_char_giant">Gigante</string>
+    <string name="comp_yes">Sì</string>
+    <string name="comp_no">No</string>
+    <string name="comp_sort">Ordina</string>
+    <string name="comp_date_from">Da</string>
+    <string name="comp_date_to">A</string>
+    <string name="comp_any_date">Qualsiasi</string>
+    <string name="comp_remove_date">Rimuovi data %1$s</string>
+    <string name="comp_confirm">Conferma</string>
+    <string name="comp_cancel">Annulla</string>
+    <string name="comp_all">Tutti</string>
+    <string name="comp_filters_active">Filtri attivi</string>
+    <string name="comp_filters">Filtri</string>
+    <string name="comp_all_zones">Tutte le zone</string>
+    <string name="comp_all_breeds">Tutte le razze</string>
+    <string name="comp_no_breed">Nessuna razza</string>
+    <string name="comp_reset">Azzera</string>
+    <string name="comp_sex">Sesso</string>
+    <string name="comp_male">Maschio</string>
+    <string name="comp_female">Femmina</string>
+    <string name="comp_unknown">Sconosciuto</string>
+    <string name="comp_zone">Zona</string>
+    <string name="comp_min_clutches">Covate minime</string>
+    <string name="comp_decrease_min_clutches">Diminuisci covate minime</string>
+    <string name="comp_increase_min_clutches">Aumenta covate minime</string>
+    <string name="comp_max_clutches_in_list">Massimo nella lista: %1$d</string>
+    <string name="comp_breed">Razza</string>
+    <string name="comp_characteristics">Caratteristiche</string>
+    <string name="comp_age_range">%1$s – %2$s</string>
+    <string name="comp_age_range_hint">Da 0 a %1$s. Le galline senza età contano come 0 mesi.</string>
+    <string name="comp_birth_date">Data di nascita</string>
+    <string name="comp_departure_date">Data di dipartita</string>
+    <string name="comp_apply">Applica</string>
+    <string name="comp_delete">Elimina</string>
+    <string name="comp_copy">Copia</string>
+    <string name="comp_not_specified">Non indicata</string>
+    <string name="comp_clear">Pulisci</string>
+    <string name="comp_decrease_label">Diminuisci %1$s</string>
+    <string name="comp_increase_label">Aumenta %1$s</string>
+    <string name="comp_crop_photo">Ritaglia foto</string>
+    <string name="comp_crop_hint">Trascina e pizzica per ritagliare</string>
+    <string name="comp_done">Fatto</string>
+    <string name="comp_settings">Impostazioni</string>
+    <string name="comp_close_search">Chiudi ricerca</string>
+    <string name="comp_search">Cerca</string>
+    <string name="comp_clear_search">Svuota ricerca</string>
+    <string name="theme_mode_system">Dispositivo</string>
+    <string name="theme_mode_light">Chiaro</string>
+    <string name="theme_mode_dark">Scuro</string>
+    <string name="data_sort_name">Nome</string>
+    <string name="data_sort_birth">Data di nascita</string>
+    <string name="data_sort_added">Data di aggiunta</string>
+    <string name="data_sort_zone">Zona</string>
+    <string name="data_sort_departure">Data di dipartita</string>
+    <string name="data_target_home">Home</string>
+    <string name="data_target_oven">Forno</string>
+    <!-- home -->
+
+    <string name="home_title">Ponaro</string>
+    <plurals name="home_hen_count">
+        <item quantity="one">%1$d gallina nel pollaio</item>
+        <item quantity="other">%1$d galline nel pollaio</item>
+    </plurals>
+    <string name="home_order_asc">Ordine crescente</string>
+    <string name="home_order_desc">Ordine decrescente</string>
+    <string name="home_view_list">Vista a elenco</string>
+    <string name="home_view_grid">Vista a griglia</string>
+    <string name="home_search_placeholder">Cerca galline</string>
+    <string name="home_add">Aggiungi</string>
+    <string name="home_no_results">Nessuna gallina trovata.</string>
+    <string name="home_oven_title">Mettere %1$s in forno?</string>
+    <string name="home_oven_text_male">Il gallo sarà spostato nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.</string>
+    <string name="home_oven_text_female">La gallina sarà spostata nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.</string>
+    <string name="home_oven_confirm">In forno</string>
+
+    <string name="home_put_in_oven">Metti in forno</string>
+    <string name="home_edit">Modifica</string>
+    <string name="home_breed_unknown">Razza ?</string>
+    <string name="home_collapse">Riduci</string>
+    <string name="home_expand">Espandi</string>
+    <string name="home_birth">Nascita</string>
+    <string name="home_added">Aggiunta</string>
+    <string name="home_clutches">Covate</string>
+    <string name="home_notes">Note: %1$s</string>
+    <string name="home_empty_title">Il pollaio è vuoto</string>
+    <string name="home_empty_text">Aggiungi la tua prima gallina per iniziare a tenerne traccia.</string>
+    <string name="home_empty_add">Aggiungi gallina</string>
+
+    <string name="oven_title">Forno</string>
+    <plurals name="oven_hen_count">
+        <item quantity="one">%1$d gallina in forno</item>
+        <item quantity="other">%1$d galline in forno</item>
+    </plurals>
+    <string name="oven_order_asc">Ordine crescente</string>
+    <string name="oven_order_desc">Ordine decrescente</string>
+    <string name="oven_view_list">Vista a elenco</string>
+    <string name="oven_view_grid">Vista a griglia</string>
+    <string name="oven_search_placeholder">Cerca galline</string>
+    <string name="oven_no_results">Nessuna gallina trovata.</string>
+    <string name="oven_resurrect_title">Riportare %1$s in vita?</string>
+    <string name="oven_resurrect_text_male">Il gallo tornerà tra quelle vive in Home.</string>
+    <string name="oven_resurrect_text_female">La gallina tornerà tra quelle vive in Home.</string>
+    <string name="oven_resurrect_confirm">Riporta in vita</string>
+
+    <string name="oven_resurrect">Riporta in vita</string>
+    <string name="oven_edit">Modifica</string>
+    <string name="oven_collapse">Riduci</string>
+    <string name="oven_expand">Espandi</string>
+    <string name="oven_breed_unknown">Razza ?</string>
+    <string name="oven_birth">Nascita</string>
+    <string name="oven_death">Dipartita</string>
+    <string name="oven_clutches">Covate</string>
+    <string name="oven_notes">Note: %1$s</string>
+    <string name="oven_empty_title">Il forno è vuoto</string>
+    <string name="oven_empty_text">Le galline mangiate o vendute compariranno qui.</string>
+
+    <string name="clutch_title">Covate</string>
+    <string name="clutch_total">Totale: %1$d</string>
+    <string name="clutch_snackbar_hidden">Nascoste galline in forno</string>
+    <string name="clutch_snackbar_shown">Mostrate galline in forno</string>
+    <string name="clutch_show_oven">Mostra galline in forno</string>
+    <string name="clutch_hide_oven">Nascondi galline in forno</string>
+    <string name="clutch_search_placeholder">Cerca covate</string>
+    <string name="clutch_new">Nuova covata</string>
+    <string name="clutch_empty_title">Nessuna covata</string>
+    <string name="clutch_empty_text">Aggiungi una covata scegliendo la gallina covatrice.</string>
+    <string name="clutch_no_results">Nessuna covata trovata.</string>
+    <string name="clutch_in_oven">In forno</string>
+    <string name="clutch_show_clutches_of">Mostra covate di %1$s</string>
+    <string name="clutch_hide_clutches_of">Nascondi covate di %1$s</string>
+    <string name="clutch_hen_fallback">gallina</string>
+    <string name="clutch_delete_title">Eliminare la covata?</string>
+
+    <string name="clutch_add_calendar">Aggiungi al calendario</string>
+    <string name="clutch_delete">Elimina covata</string>
+    <string name="clutch_hide_hens">Nascondi galline</string>
+    <string name="clutch_show_hens">Mostra galline</string>
+    <string name="clutch_date_range">%1$s → %2$s</string>
+    <string name="clutch_eggs">Uova: %1$s</string>
+    <string name="clutch_chicks">Pulcini: %1$s</string>
+    <string name="clutch_no_chicks">Nessuna gallina associata a questa covata.</string>
+    <string name="clutch_edit">Modifica covata</string>
+    <string name="clutch_breed_unknown">Razza ?</string>
+
+    <string name="clutch_hen_label">Covatrice</string>
+    <string name="clutch_choose">Scegli</string>
+    <string name="clutch_hen_label_colon">Covatrice:</string>
+    <string name="clutch_none">nessuna</string>
+    <string name="clutch_21_days">21 giorni</string>
+    <string name="clutch_custom">Personalizzata</string>
+    <string name="clutch_start">Inizio</string>
+    <string name="clutch_end">Fine</string>
+    <string name="clutch_end_date">Fine: %1$s</string>
+    <string name="clutch_eggs_label">Uova</string>
+    <string name="clutch_chicks_label">Pulcini</string>
+    <string name="clutch_save">Salva</string>
+    <string name="clutch_cancel">Annulla</string>
+    <!-- edit -->
+
+    <!-- EditChickenScreen -->
+    <string name="edit_back">Indietro</string>
+    <string name="edit_title_new">Nuova gallina</string>
+    <string name="edit_title_edit">Modifica gallina</string>
+    <string name="edit_delete_cd">Elimina</string>
+    <string name="edit_save_cd">Salva</string>
+    <string name="edit_add_to_coop">Aggiungi al pollaio</string>
+    <string name="edit_save_changes">Salva modifiche</string>
+    <string name="edit_delete_chicken">Elimina gallina</string>
+    <string name="edit_delete_dialog_title">Eliminare %1$s?</string>
+    <string name="edit_this_chicken">questa gallina</string>
+    <string name="edit_delete_dialog_text">Verranno eliminate anche le sue covate e le foto.</string>
+    <string name="edit_sex_change_title">Cambiare sesso a %1$s?</string>
+    <string name="edit_sex_change_text">Se prosegui, le covate associate a questa gallina verranno eliminate. Nelle altre galline verranno rimossi i riferimenti a lei come gallina covatrice e alle sue covate come covata di origine.</string>
+    <string name="edit_sex_change_confirm">Transizione 🏳️‍⚧️</string>
+    <string name="edit_death_date_error">La data di dipartita deve essere uguale o successiva a quella di nascita</string>
+
+    <!-- EditChickenComponents -->
+    <string name="edit_sex_label">Sesso</string>
+    <string name="edit_sex_male">♂ Maschio</string>
+    <string name="edit_sex_female">♀ Femmina</string>
+    <string name="edit_sex_unknown">\? Non so</string>
+
+    <!-- EditChickenFormSections -->
+    <string name="edit_section_characteristics">Caratteristiche</string>
+    <string name="edit_limit_chars">Raggiunto il limite di %1$d caratteri</string>
+    <string name="edit_name_label">Nome</string>
+    <string name="edit_name_placeholder">Automatico se vuoto</string>
+    <string name="edit_name_hint_new">Se lasci il nome vuoto verrà generato in automatico.</string>
+    <string name="edit_name_hint_edit">Lascia vuoto per rigenerare il nome automatico.</string>
+    <string name="edit_birth_date">Data di nascita</string>
+    <string name="edit_death_date">Data di dipartita</string>
+    <string name="edit_lays_eggs">Fa uova</string>
+    <string name="edit_lays_eggs_hint">Disponibile solo per le femmine.</string>
+    <string name="edit_zone_label">Zona</string>
+    <string name="edit_none">Nessuna</string>
+    <string name="edit_notes_label">Note</string>
+    <string name="edit_notes_placeholder">Note sulla gallina</string>
+    <string name="edit_section_type">Tipo</string>
+    <string name="edit_breed_label">Razza</string>
+    <string name="edit_trait_ovaiola">Ovaiola</string>
+    <string name="edit_trait_carne">Da carne</string>
+    <string name="edit_trait_ornamentale">Ornamentale</string>
+    <string name="edit_trait_nana">Nana</string>
+    <string name="edit_trait_gigante">Gigante</string>
+    <string name="edit_particolarita_label">Particolarità razza</string>
+    <string name="edit_particolarita_placeholder">es. Cresta a farfalla</string>
+    <string name="edit_particolarita_hint">Le modifiche valgono solo per questa gallina, non per la razza.</string>
+    <string name="edit_section_lineage">Ascendenza</string>
+    <string name="edit_broody_hen_label">Gallina covatrice</string>
+    <string name="edit_origin_clutch_label">Covata di origine</string>
+    <string name="edit_origin_clutch_option">%1$s (%2$s)</string>
+    <string name="edit_birth_date_set">Data di nascita impostata a %1$s</string>
+    <string name="edit_ancestry1_label">Prima ascendenza</string>
+    <string name="edit_ancestry2_label">Seconda ascendenza</string>
+    <string name="edit_section_clutches">Covate</string>
+    <string name="edit_clutches_total">Totale: %1$d</string>
+    <string name="edit_default_chicken_name">Gallina</string>
+    <string name="edit_clutch_dates">%1$s → %2$s</string>
+    <string name="edit_clutch_delete_cd">Elimina covata</string>
+    <string name="edit_add_clutch">Aggiungi covata</string>
+    <string name="edit_clutches_save_hint">Salva la gallina per poter aggiungere le covate.</string>
+
+    <!-- EditChickenPhotoSection -->
+    <string name="edit_section_photos">Foto (max 3)</string>
+    <string name="edit_remove_photo_cd">Rimuovi foto</string>
+    <string name="edit_move_left_cd">Sposta a sinistra</string>
+    <string name="edit_move_right_cd">Sposta a destra</string>
+    <string name="edit_gallery">Galleria</string>
+    <string name="edit_camera">Scatta</string>
+
+    <!-- EditChickenViewModel -->
+    <string name="edit_save_failed">Salvataggio non riuscito</string>
+
+    <!-- BreedsScreen -->
+    <string name="breed_title">Razze</string>
+    <plurals name="breed_catalog_count">
+        <item quantity="one">%1$d razza nel catalogo</item>
+        <item quantity="other">%1$d razze nel catalogo</item>
+    </plurals>
+    <string name="breed_search_placeholder">Cerca razze</string>
+    <string name="breed_new">Nuova razza</string>
+    <string name="breed_empty">Nessuna razza: aggiungine una.</string>
+    <string name="breed_no_results">Nessuna razza trovata.</string>
+
+    <!-- BreedCard -->
+    <string name="breed_edit_cd">Modifica</string>
+    <string name="breed_collapse_cd">Riduci</string>
+    <string name="breed_expand_cd">Espandi</string>
+
+    <!-- BreedEditorSheet -->
+    <string name="breed_edit_title">Modifica razza</string>
+    <string name="breed_default_images">Immagini predefinite (assets/breeds/%1$s/)</string>
+    <string name="breed_remove_photo_cd">Rimuovi foto</string>
+    <string name="breed_add_photo">Aggiungi foto</string>
+    <string name="breed_add_photo_count">Aggiungi foto (%1$d/3)</string>
+    <string name="breed_photo_max">Hai raggiunto il massimo di 3 foto.</string>
+    <string name="breed_name_label">Nome della razza</string>
+    <string name="breed_particolarita_label">Particolarità</string>
+    <string name="breed_add">Aggiungi razza</string>
+    <string name="breed_save">Salva razza</string>
+    <string name="breed_delete">Elimina razza</string>
+    <string name="breed_delete_dialog_title">Eliminare %1$s?</string>
+    <string name="breed_delete_dialog_text">Le galline di questa razza avranno “Nessuna” come razza.</string>
+    <string name="breed_save_dialog_title">Salvare %1$s?</string>
+    <string name="breed_save_dialog_text">Le caratteristiche aggiornate vengono applicate alle galline che non hanno personalizzazioni. Le modifiche fatte nella singola gallina restano invariate.</string>
+    <string name="breed_save_confirm">Salva</string>
+
+    <!-- ZonesScreen -->
+    <string name="zone_title">Zone</string>
+    <plurals name="zone_count">
+        <item quantity="one">%1$d zona del pollaio</item>
+        <item quantity="other">%1$d zone del pollaio</item>
+    </plurals>
+    <string name="zone_search_placeholder">Cerca zone</string>
+    <string name="zone_new">Nuova zona</string>
+    <string name="zone_edit">Modifica zona</string>
+    <string name="zone_empty">Nessuna zona.</string>
+    <string name="zone_no_results">Nessuna zona trovata.</string>
+    <string name="zone_main_default">Zona principale</string>
+    <string name="zone_chickens_count">%1$d galline</string>
+    <string name="zone_chickens_count_main">%1$d galline · zona predefinita</string>
+    <string name="zone_delete_cd">Elimina zona</string>
+    <string name="zone_info_text">Le galline di una zona eliminata vengono spostate nella zona principale («%1$s»).</string>
+    <string name="zone_delete_dialog_title">Eliminare %1$s?</string>
+    <string name="zone_delete_dialog_text">Le galline di questa zona passeranno nella zona principale («%1$s»).</string>
+    <string name="zone_name_label">Nome</string>
+    <string name="zone_color">Colore</string>
+    <string name="zone_save">Salva</string>
+    <string name="zone_cancel">Annulla</string>
+
+    <!-- PonaroNav -->
+    <string name="nav_home">Home</string>
+    <string name="nav_breeds">Razze</string>
+    <string name="nav_zones">Zone</string>
+    <string name="nav_clutches">Covate</string>
+    <string name="nav_oven">Forno</string>
+    <!-- settings -->
+
+    <!-- Settings screen -->
+    <string name="settings_back">Indietro</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_subtitle">Preferenze dell\'app</string>
+    <string name="settings_section_theme">Tema</string>
+    <string name="settings_theme_system_subtitle">Segue l\'impostazione del dispositivo</string>
+    <string name="settings_section_screen">Schermata</string>
+    <string name="settings_target_home_subtitle">Ordinamento della Home</string>
+    <string name="settings_target_oven_subtitle">Ordinamento del Forno, con data di dipartita</string>
+    <string name="settings_section_sort">Ordinamento predefinito</string>
+    <string name="settings_section_order">Ordine predefinito</string>
+    <string name="settings_order_ascending">Crescente</string>
+    <string name="settings_order_descending">Decrescente</string>
+    <string name="settings_section_layout">Disposizione predefinita</string>
+    <string name="settings_layout_list">Elenco</string>
+    <string name="settings_layout_list_subtitle">Una gallina per riga</string>
+    <string name="settings_layout_grid">Griglia</string>
+    <string name="settings_layout_grid_subtitle">Due galline per riga</string>
+    <string name="settings_section_performance">Prestazioni</string>
+    <string name="settings_fast_mode_title">Velocizza app</string>
+    <string name="settings_fast_mode_subtitle">Consigliato per telefoni molto lenti</string>
+    <string name="settings_thumbnails_deleted">Thumbnail eliminate</string>
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_export_backup">Esporta backup</string>
+    <string name="settings_export_subtitle">Salva un archivio .zip con dati e foto</string>
+    <string name="settings_import_backup">Importa backup</string>
+    <string name="settings_import_subtitle">Ripristina dati e foto da un archivio .zip</string>
+    <string name="settings_section_about">Informazioni sull\'app</string>
+    <string name="settings_app_name">Nome app</string>
+    <string name="settings_version">Versione</string>
+    <string name="settings_version_value">v%1$s</string>
+    <string name="settings_build_number">Numero di build</string>
+    <string name="settings_github_project">Progetto GitHub</string>
+    <string name="settings_creator">Creatore</string>
+    <string name="settings_report_issues">Segnalazione problemi</string>
+    <string name="settings_thumbnail_error">Non è stato possibile creare le versioni ridotte delle foto. Le foto originali restano intatte.</string>
+    <string name="settings_thumbnail_partial_error">Non è stato possibile creare %1$d thumbnail. Le foto originali restano intatte e verranno usate al loro posto.</string>
+    <string name="settings_images_optimized">Immagini ottimizzate</string>
+    <string name="settings_open_label">Apri %1$s</string>
+    <string name="settings_proceed">Procedi</string>
+    <string name="settings_cancel">Annulla</string>
+    <string name="settings_ok">OK</string>
+    <string name="settings_fast_mode_confirm_text">Verrà creata una seconda versione più piccola di ogni foto: le liste si caricheranno più velocemente, ma ogni immagine salvata occuperà dal 20 al 60% in più di spazio sul dispositivo.</string>
+    <string name="settings_optimizing_title">Ottimizzazione in corso</string>
+    <string name="settings_optimizing_text">Creazione delle versioni ridotte delle foto…</string>
+    <string name="settings_optimization_error_title">Errore di ottimizzazione</string>
+
+    <!-- Backup -->
+    <string name="backup_exported">Backup esportato</string>
+    <string name="backup_export_failed">Esportazione non riuscita: %1$s</string>
+    <string name="backup_import_confirm_title">Importare il backup?</string>
+    <string name="backup_import_confirm_text">Tutte le galline, razze, zone, covate e foto attuali verranno sostituite dai dati dell\'archivio. L\'app si riavvierà.</string>
+    <string name="backup_import_confirm_button">Importa</string>
+    <string name="backup_unknown_version">sconosciuta</string>
+    <string name="backup_import_error_title">Errore nell\'import del backup</string>
+    <string name="backup_import_error_generic">Impossibile importare il backup.</string>
+    <string name="backup_import_error_version_mismatch">Il backup importato è specificato per la versione %1$s dell\'app, mentre l\'app attuale è alla versione %2$s. Installa la versione %1$s dell\'app per leggere il backup, ri-effettua l\'export e poi riprova con l\'app in versione %2$s.</string>
+    <string name="backup_import_error_incompatible">Il backup importato non è compatibile con l\'app attuale (versione %1$s). Prova ad aprire il backup con una versione differente dell\'app.</string>
+    <string name="backup_import_error_no_version">Il backup importato non è compatibile con l\'app attuale (versione %1$s). Il backup non indica la versione dell\'app con cui è stato creato: prova ad aprire il backup con una versione differente dell\'app.</string>
+    <string name="backup_error_write">Impossibile scrivere il file scelto</string>
+    <string name="backup_error_read">Impossibile leggere il file scelto</string>
+    <string name="backup_error_invalid_archive">Archivio non valido</string>
+    <string name="backup_error_too_large">Archivio troppo grande</string>
+    <string name="backup_error_unsupported_format">Formato di backup non supportato</string>
+    <string name="backup_error_no_database">Archivio senza database</string>
+    <string name="backup_error_unsupported_db_version">Versione del database non supportata</string>
+    <string name="backup_error_incompatible_db">Database non compatibile</string>
+    <string name="backup_error_not_ponaro_db">Il file non è un database di Ponaro</string>
+
+    <!-- Update -->
+    <string name="update_available_title">Nuova versione disponibile 🎉🐔</string>
+    <string name="update_update">Aggiorna</string>
+    <string name="update_permission_title">Permesso richiesto</string>
+    <string name="update_default_notes_title">Novità</string>
+    <string name="update_permission_text">Per installare l\'aggiornamento devi consentire a Ponaro di installare app sconosciute. Concedi il permesso e torna nell\'app: il download partirà da solo.</string>
+    <string name="update_open_settings">Apri impostazioni</string>
+    <string name="update_downloading_title">Download in corso</string>
+    <string name="update_progress_percent">%1$d%%</string>
+    <string name="update_progress_unknown">…</string>
+    <string name="update_download_failed">Download non riuscito</string>
+    <string name="update_failed_title">Aggiornamento non riuscito</string>
+    <string name="update_retry">Riprova</string>
+    <string name="update_close">Chiudi</string>
+    <string name="update_version_label">v%1$s</string>
+    <string name="update_arrow_description">verso</string>
+    <string name="update_show_less">Mostra meno</string>
+    <string name="update_show_all">Mostra tutto (%1$d)</string>
+    <string name="update_error_http">HTTP %1$d</string>
+    <string name="update_error_unstable">release non stabile</string>
 </resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ErosM04.ponaro.R
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -72,7 +73,7 @@ object Backup {
                             zip.write(manifest.toString().toByteArray())
                             zip.closeEntry()
                         }
-                    } ?: error("Impossibile scrivere il file scelto")
+                    } ?: error(context.getString(R.string.backup_error_write))
                 } finally {
                     snapshot.delete()
                 }
@@ -95,10 +96,10 @@ object Backup {
                 try {
                     context.contentResolver.openInputStream(uri)?.use { input ->
                         raw.outputStream().use { input.copyTo(it) }
-                    } ?: error("Impossibile leggere il file scelto")
-                    val content = extract(raw, staging)
+                    } ?: error(context.getString(R.string.backup_error_read))
+                    val content = extract(context, raw, staging)
                     val dbFile = File(staging, DB_ENTRY)
-                    validate(database, dbFile, content.appVersion)
+                    validate(context, database, dbFile, content.appVersion)
 
                     // Photos first: if this fails, the current database is still untouched.
                     val photosDir = PhotoStore.directory(context).apply { mkdirs() }
@@ -133,7 +134,7 @@ object Backup {
     )
 
     /** Estrae e valida il contenuto dello ZIP di backup. */
-    private fun extract(zipFile: File, dir: File): Content {
+    private fun extract(context: Context, zipFile: File, dir: File): Content {
         val photos = linkedSetOf<String>()
         var manifest: JSONObject? = null
         var total = 0L
@@ -142,27 +143,27 @@ object Backup {
                 val name = entry.name
                 when {
                     entry.isDirectory -> Unit
-                    name == MANIFEST -> manifest = JSONObject(zip.readEntry(1_000_000).decodeToString())
+                    name == MANIFEST -> manifest = JSONObject(zip.readEntry(context, 1_000_000).decodeToString())
                     name == DB_ENTRY -> total += zip.writeEntry(File(dir, DB_ENTRY))
                     name.startsWith(PHOTOS) -> {
                         val fileName = name.removePrefix(PHOTOS)
                         require(
                             fileName.isNotEmpty() && '/' !in fileName && '\\' !in fileName && fileName != "..",
-                        ) { "Archivio non valido" }
+                        ) { context.getString(R.string.backup_error_invalid_archive) }
                         total += zip.writeEntry(File(dir, PHOTOS + fileName))
                         photos += fileName
                     }
-                    else -> error("Archivio non valido")
+                    else -> error(context.getString(R.string.backup_error_invalid_archive))
                 }
-                require(total <= MAX_UNPACKED) { "Archivio troppo grande" }
+                require(total <= MAX_UNPACKED) { context.getString(R.string.backup_error_too_large) }
                 zip.closeEntry()
             }
         }
         val backupAppVersion = manifest?.optString("appVersion")?.takeIf { it.isNotBlank() }
         if (manifest?.optInt("format", 0) != FORMAT) {
-            throw BackupImportException(backupAppVersion, "Formato di backup non supportato")
+            throw BackupImportException(backupAppVersion, context.getString(R.string.backup_error_unsupported_format))
         }
-        require(File(dir, DB_ENTRY).isFile) { "Archivio senza database" }
+        require(File(dir, DB_ENTRY).isFile) { context.getString(R.string.backup_error_no_database) }
         return Content(photos, manifest?.optJSONObject("settings"), backupAppVersion)
     }
 
@@ -174,14 +175,14 @@ object Backup {
     }
 
     /** Legge la voce ZIP corrente fino al limite indicato. */
-    private fun ZipInputStream.readEntry(limit: Int): ByteArray {
+    private fun ZipInputStream.readEntry(context: Context, limit: Int): ByteArray {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(8 * 1024)
         while (true) {
             val read = read(buffer)
             if (read <= 0) break
             out.write(buffer, 0, read)
-            require(out.size() <= limit) { "Archivio non valido" }
+            require(out.size() <= limit) { context.getString(R.string.backup_error_invalid_archive) }
         }
         return out.toByteArray()
     }
@@ -205,20 +206,20 @@ object Backup {
     }
 
     /** Verifica versione, compatibilità e tabelle del database di backup. */
-    private fun validate(database: PonaroDatabase, file: File, backupAppVersion: String?) {
+    private fun validate(context: Context, database: PonaroDatabase, file: File, backupAppVersion: String?) {
         val currentVersion = database.openHelper.readableDatabase.version
         val currentHash = identityHash(database.openHelper.readableDatabase)
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
             if (db.version !in 1..currentVersion) {
-                throw BackupImportException(backupAppVersion, "Versione del database non supportata")
+                throw BackupImportException(backupAppVersion, context.getString(R.string.backup_error_unsupported_db_version))
             }
             if (db.version == currentVersion && identityHash(db) != currentHash) {
-                throw BackupImportException(backupAppVersion, "Database non compatibile")
+                throw BackupImportException(backupAppVersion, context.getString(R.string.backup_error_incompatible_db))
             }
             val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null)
                 .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
             require(tables.containsAll(listOf("chickens", "breeds", "zones", "clutches"))) {
-                "Il file non è un database di Ponaro"
+                context.getString(R.string.backup_error_not_ponaro_db)
             }
         }
     }

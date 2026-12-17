@@ -25,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -42,7 +44,7 @@ internal fun ChickenPhotoSection(
     onCamera: () -> Unit,
 ) {
     val context = LocalContext.current
-    FormSection("Foto (max 3)") {
+    FormSection(stringResource(R.string.edit_section_photos)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             photos.forEachIndexed { index, path ->
                 Box {
@@ -63,12 +65,12 @@ internal fun ChickenPhotoSection(
                                 .clickable { onRemove(path) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.edit_remove_photo_cd), modifier = Modifier.size(15.dp))
                         }
                         if (index > 0) {
                             PhotoMoveButton(
                                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                description = "Sposta a sinistra",
+                                description = stringResource(R.string.edit_move_left_cd),
                                 modifier = Modifier.align(Alignment.BottomStart),
                                 onClick = { onMove(index, -1) },
                             )
@@ -76,7 +78,7 @@ internal fun ChickenPhotoSection(
                         if (index < photos.lastIndex) {
                             PhotoMoveButton(
                                 icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                                description = "Sposta a destra",
+                                description = stringResource(R.string.edit_move_right_cd),
                                 modifier = Modifier.align(Alignment.BottomEnd),
                                 onClick = { onMove(index, 1) },
                             )
@@ -90,12 +92,12 @@ internal fun ChickenPhotoSection(
                 OutlinedButton(shape = PonaroShape, onClick = onGallery) {
                     Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Galleria")
+                    Text(stringResource(R.string.edit_gallery))
                 }
                 OutlinedButton(shape = PonaroShape, onClick = onCamera) {
                     Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Scatta")
+                    Text(stringResource(R.string.edit_camera))
                 }
             }
         }

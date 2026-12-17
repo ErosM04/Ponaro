@@ -29,8 +29,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
 import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
@@ -60,7 +62,7 @@ internal fun DateRangeFields(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilterDateField(
-                label = "Da",
+                label = stringResource(R.string.comp_date_from),
                 epochDay = from,
                 minDay = min,
                 maxDay = max,
@@ -87,7 +89,7 @@ internal fun DateRangeFields(
                 modifier = Modifier.weight(1f),
             )
             FilterDateField(
-                label = "A",
+                label = stringResource(R.string.comp_date_to),
                 epochDay = to,
                 minDay = min,
                 maxDay = max,
@@ -162,7 +164,7 @@ private fun FilterDateField(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    epochDay?.let { formatDate(it) } ?: "Qualsiasi",
+                    epochDay?.let { formatDate(it) } ?: stringResource(R.string.comp_any_date),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -172,7 +174,7 @@ private fun FilterDateField(
                 IconButton(onClick = onClear, modifier = Modifier.size(28.dp)) {
                     Icon(
                         Icons.Rounded.Close,
-                        contentDescription = "Rimuovi data $label",
+                        contentDescription = stringResource(R.string.comp_remove_date, label),
                         modifier = Modifier.size(16.dp),
                     )
                 }
@@ -207,7 +209,7 @@ private fun FilterDateField(
             shape = PonaroShape,
             confirmButton = {
                 DialogConfirmButton(
-                    text = "Conferma",
+                    text = stringResource(R.string.comp_confirm),
                     onClick = {
                         state.selectedDateMillis?.let { onPick(it / 86_400_000L) }
                         showPicker = false
@@ -215,7 +217,7 @@ private fun FilterDateField(
                 )
             },
             dismissButton = {
-                DialogDismissButton("Annulla", onClick = { showPicker = false })
+                DialogDismissButton(stringResource(R.string.comp_cancel), onClick = { showPicker = false })
             },
         ) {
             DatePicker(state = state)

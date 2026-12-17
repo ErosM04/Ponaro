@@ -21,14 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.theme.PonaroShape
 
 /** Settings entry point shown in every main screen's app bar. */
 @Composable
 fun SettingsIconButton(onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
-        Icon(Icons.Rounded.Settings, contentDescription = "Impostazioni")
+        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.comp_settings))
     }
 }
 
@@ -38,7 +40,7 @@ fun SearchIconButton(active: Boolean, onClick: () -> Unit) {
     IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
         Icon(
             if (active) Icons.Rounded.Close else Icons.Rounded.Search,
-            contentDescription = if (active) "Chiudi ricerca" else "Cerca",
+            contentDescription = if (active) stringResource(R.string.comp_close_search) else stringResource(R.string.comp_search),
         )
     }
 }
@@ -66,7 +68,7 @@ fun SearchField(
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Svuota ricerca")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.comp_clear_search))
                 }
             }
         },

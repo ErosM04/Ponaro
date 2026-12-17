@@ -33,9 +33,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.util.formatDate
 import java.time.LocalDate
@@ -123,12 +125,12 @@ fun DateField(
             Column(Modifier.weight(1f)) {
                 Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
-                    epochDay?.let { formatDate(it) } ?: "Non indicata",
+                    epochDay?.let { formatDate(it) } ?: stringResource(R.string.comp_not_specified),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
             if (onClear != null && epochDay != null) {
-                TextButton(onClick = onClear) { Text("Pulisci") }
+                TextButton(onClick = onClear) { Text(stringResource(R.string.comp_clear)) }
             }
             Icon(
                 Icons.Rounded.CalendarMonth,
@@ -147,7 +149,7 @@ fun DateField(
             shape = PonaroShape,
             confirmButton = {
                 DialogConfirmButton(
-                    text = "Conferma",
+                    text = stringResource(R.string.comp_confirm),
                     onClick = {
                         state.selectedDateMillis?.let { onPick(it / 86_400_000L) }
                         showPicker = false
@@ -155,7 +157,7 @@ fun DateField(
                 )
             },
             dismissButton = {
-                DialogDismissButton("Annulla", onClick = { showPicker = false })
+                DialogDismissButton(stringResource(R.string.comp_cancel), onClick = { showPicker = false })
             },
         ) {
             DatePicker(state = state)
@@ -190,10 +192,10 @@ fun CounterField(
                 enabled = value > 0,
                 modifier = Modifier.size(36.dp),
             ) {
-                Icon(Icons.Rounded.Remove, contentDescription = "Diminuisci $label", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.comp_decrease_label, label), modifier = Modifier.size(18.dp))
             }
             IconButton(onClick = { onChange(value + 1) }, modifier = Modifier.size(36.dp)) {
-                Icon(Icons.Rounded.Add, contentDescription = "Aumenta $label", modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.comp_increase_label, label), modifier = Modifier.size(18.dp))
             }
         }
     }

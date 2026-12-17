@@ -41,12 +41,14 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.ui.theme.PonaroShape
 import kotlin.math.max
@@ -108,7 +110,7 @@ fun ImageCropperDialog(
         ) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 Text(
-                    "Ritaglia foto",
+                    stringResource(R.string.comp_crop_photo),
                     modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleMedium,
@@ -168,7 +170,7 @@ fun ImageCropperDialog(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        "Trascina e pizzica per ritagliare",
+                        stringResource(R.string.comp_crop_hint),
                         textAlign = TextAlign.Center,
                         color = Color(0xFFD9C2B1),
                         style = MaterialTheme.typography.bodyMedium,
@@ -185,13 +187,13 @@ fun ImageCropperDialog(
                         border = BorderStroke(1.dp, Color(0xFFD9C2B1)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFEADBCE)),
                         modifier = Modifier.weight(1f),
-                    ) { Text("Annulla") }
+                    ) { Text(stringResource(R.string.comp_cancel)) }
                     Button(
                         onClick = { confirm() },
                         enabled = bitmap != null && frameSize != IntSize.Zero,
                         shape = PonaroShape,
                         modifier = Modifier.weight(1f),
-                    ) { Text("Fatto") }
+                    ) { Text(stringResource(R.string.comp_done)) }
                 }
             }
         }

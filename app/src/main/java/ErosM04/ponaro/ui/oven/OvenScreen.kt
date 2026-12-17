@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.PonaroApp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.PonaroRepository
@@ -137,9 +140,9 @@ fun OvenScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 title = {
                     Column {
-                        Text("Forno", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.oven_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} in forno",
+                            pluralStringResource(R.plurals.oven_hen_count, state.chickens.size, state.chickens.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -158,7 +161,7 @@ fun OvenScreen(
                         IconButton(onClick = viewModel::toggleOrder, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                                contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
+                                contentDescription = if (state.ascending) stringResource(R.string.oven_order_asc) else stringResource(R.string.oven_order_desc),
                             )
                         }
                         SortMenu(
@@ -169,7 +172,7 @@ fun OvenScreen(
                         IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                                contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
+                                contentDescription = if (state.grid) stringResource(R.string.oven_view_list) else stringResource(R.string.oven_view_grid),
                             )
                         }
                     }
@@ -187,7 +190,7 @@ fun OvenScreen(
                     SearchField(
                         query = query,
                         onQueryChange = { query = it },
-                        placeholder = "Cerca galline",
+                        placeholder = stringResource(R.string.oven_search_placeholder),
                         modifier = Modifier.weight(1f),
                     )
                     ChickenFilterButton(
@@ -205,7 +208,7 @@ fun OvenScreen(
         if (state.chickens.isEmpty()) {
             EmptyOven(Modifier.padding(padding))
         } else if (visibleChickens.isEmpty()) {
-            NoSearchResults("Nessuna gallina trovata.", Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.oven_no_results), Modifier.padding(padding))
         } else if (state.grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -333,12 +336,16 @@ fun OvenScreen(
         val male = chicken.sex == Sex.MALE
         ConfirmDialog(
             title = buildAnnotatedString {
-                append("Riportare ")
+                val full = stringResource(R.string.oven_resurrect_title, chicken.name)
+                val start = full.indexOf(chicken.name)
+                append(full.substring(0, start))
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(chicken.name) }
-                append(" in vita?")
+                append(full.substring(start + chicken.name.length))
             },
-            text = "${if (male) "Il gallo" else "La gallina"} tornerà tra quelle vive in Home.",
-            confirmLabel = "Riporta in vita",
+            text = stringResource(
+                if (male) R.string.oven_resurrect_text_male else R.string.oven_resurrect_text_female,
+            ),
+            confirmLabel = stringResource(R.string.oven_resurrect_confirm),
             onConfirm = { scope.launch { repository.resurrect(chicken) } },
             onDismiss = { pendingResurrect = null },
             destructive = false,

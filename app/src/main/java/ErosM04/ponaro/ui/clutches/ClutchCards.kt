@@ -34,10 +34,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
@@ -85,6 +87,7 @@ internal fun ClutchCard(
     onDelete: () -> Unit,
 ) {
     val end = clutchEnd(clutch.startDay, clutch.endDay)
+    val clutchFormat = stringResource(R.string.clutch_title_format)
     Surface(
         shape = PonaroShape,
         color = if (oven) ovenTileColor() else MaterialTheme.colorScheme.surface,
@@ -108,7 +111,7 @@ internal fun ClutchCard(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            clutchName(henName, clutch.startDay, end),
+                            clutchName(henName, clutch.startDay, end, clutchFormat),
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -117,35 +120,35 @@ internal fun ClutchCard(
                         )
                         TileAction(
                             icon = Icons.Rounded.CalendarMonth,
-                            description = "Aggiungi al calendario",
+                            description = stringResource(R.string.clutch_add_calendar),
                             tint = MaterialTheme.colorScheme.primary,
                             onClick = onCalendar,
                         )
                         TileAction(
                             icon = Icons.Rounded.Delete,
-                            description = "Elimina covata",
+                            description = stringResource(R.string.clutch_delete),
                             tint = MaterialTheme.colorScheme.error,
                             onClick = onDelete,
                         )
                         TileAction(
                             icon = if (expanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                            description = if (expanded) "Nascondi galline" else "Mostra galline",
+                            description = if (expanded) stringResource(R.string.clutch_hide_hens) else stringResource(R.string.clutch_show_hens),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             onClick = onToggle,
                         )
                     }
                     Text(
-                        "${formatDate(clutch.startDay)} → ${formatDate(end)}",
+                        stringResource(R.string.clutch_date_range, formatDate(clutch.startDay), formatDate(end)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
-                            "Uova: ${clutch.eggs?.toString() ?: "?"}",
+                            stringResource(R.string.clutch_eggs, clutch.eggs?.toString() ?: "?"),
                             style = MaterialTheme.typography.labelSmall,
                         )
                         Text(
-                            "Pulcini: ${clutch.chicks?.toString() ?: "?"}",
+                            stringResource(R.string.clutch_chicks, clutch.chicks?.toString() ?: "?"),
                             style = MaterialTheme.typography.labelSmall,
                         )
                     }
@@ -159,7 +162,7 @@ internal fun ClutchCard(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
                     if (chicks.isEmpty()) {
                         Text(
-                            "Nessuna gallina associata a questa covata.",
+                            stringResource(R.string.clutch_no_chicks),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -179,7 +182,7 @@ internal fun ClutchCard(
                     ) {
                         Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Modifica covata")
+                        Text(stringResource(R.string.clutch_edit))
                     }
                 }
             }
@@ -234,7 +237,7 @@ private fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        breed?.name ?: "Razza ?",
+                        breed?.name ?: stringResource(R.string.clutch_breed_unknown),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

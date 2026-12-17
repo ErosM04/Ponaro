@@ -42,8 +42,8 @@ fun shortAgeLabel(birthDay: Long?, today: LocalDate = LocalDate.now()): String {
 /** Restituisce il giorno di fine covata o 20 giorni dopo l'inizio. */
 fun clutchEnd(start: Long, endDay: Long?): Long = endDay ?: start + 20
 
-/** Name is the broody hen plus the month with the most days, ties go to the later month. */
-fun clutchName(henName: String, start: Long, end: Long): String {
+/** Name is [henName] and the month with the most days, ties go to the later month, formatted with [format]. */
+fun clutchName(henName: String, start: Long, end: Long, format: String): String {
     val from = LocalDate.ofEpochDay(start)
     val to = LocalDate.ofEpochDay(end.coerceAtLeast(start))
     val daysPerMonth = mutableMapOf<Month, Int>()
@@ -56,7 +56,7 @@ fun clutchName(henName: String, start: Long, end: Long): String {
     val month = daysPerMonth.filterValues { it == max }.keys.maxBy { it.value }
     val monthName = month.getDisplayName(TextStyle.FULL, italian)
         .replaceFirstChar { it.uppercase(italian) }
-    return "Covata di $henName · $monthName"
+    return String.format(format, henName, monthName)
 }
 
 /** Opens the calendar prefilled; no calendar permission is needed. */

@@ -12,7 +12,7 @@ private class RawSection(val title: String, val level: Int) {
  * Splits a GitHub release body into sections. Headings (`#`, `##`, `###` or a line that is only
  * bold) start a section, every other non-empty line is an item. Empty sections are dropped.
  */
-fun parseReleaseNotes(markdown: String): List<NoteSection> {
+fun parseReleaseNotes(markdown: String, defaultTitle: String): List<NoteSection> {
     val sections = mutableListOf<RawSection>()
     markdown.lineSequence().forEach { raw ->
         val line = raw.trim()
@@ -25,7 +25,7 @@ fun parseReleaseNotes(markdown: String): List<NoteSection> {
             line.isNotEmpty() -> {
                 // Only list entries are shown: prose before or after a list is ignored.
                 val marker = listMarker.find(line) ?: return@forEach
-                if (sections.isEmpty()) sections += RawSection("Novità", 0)
+                if (sections.isEmpty()) sections += RawSection(defaultTitle, 0)
                 sections.last().items += cleanNoteItem(line.substring(marker.range.last + 1))
             }
         }

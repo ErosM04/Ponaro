@@ -44,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.ui.components.BreedAvatar
@@ -83,6 +85,7 @@ internal fun BreedEditorSheet(
     var showSaveConfirm by remember { mutableStateOf(false) }
     var cropQueue by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val snackbar = rememberPonaroSnackbar()
+    val particolaritaLimitMessage = stringResource(R.string.edit_limit_chars, PARTICOLARITA_MAX_CHARS)
 
     val saveBreed = {
         onSave(
@@ -130,7 +133,7 @@ internal fun BreedEditorSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                if (breed.id == 0L) "Nuova razza" else "Modifica razza",
+                if (breed.id == 0L) stringResource(R.string.breed_new) else stringResource(R.string.breed_edit_title),
                 style = MaterialTheme.typography.headlineSmall,
             )
 
@@ -138,7 +141,7 @@ internal fun BreedEditorSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BreedAvatar(breed = breed, modifier = Modifier.size(76.dp), emojiSize = 34.sp)
                     Text(
-                        "Immagini predefinite (assets/breeds/${breedAssetFolder(breed.name)}/)",
+                        stringResource(R.string.breed_default_images, breedAssetFolder(breed.name)),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -169,7 +172,7 @@ internal fun BreedEditorSheet(
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Rimuovi foto", modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.breed_remove_photo_cd), modifier = Modifier.size(15.dp))
                                 }
                             }
                         }
@@ -186,11 +189,11 @@ internal fun BreedEditorSheet(
                         ) {
                             Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (photos.isEmpty()) "Aggiungi foto" else "Aggiungi foto (${photos.size}/3)")
+                            Text(if (photos.isEmpty()) stringResource(R.string.breed_add_photo) else stringResource(R.string.breed_add_photo_count, photos.size))
                         }
                     } else {
                         Text(
-                            "Hai raggiunto il massimo di 3 foto.",
+                            stringResource(R.string.breed_photo_max),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -201,20 +204,20 @@ internal fun BreedEditorSheet(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nome della razza") },
+                label = { Text(stringResource(R.string.breed_name_label)) },
                 singleLine = true,
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            TriStateField("Ovaiola", ovaiola, { ovaiola = it })
-            TriStateField("Da carne", carne, { carne = it })
-            TriStateField("Ornamentale", ornamentale, { ornamentale = it })
-            TriStateField("Nana", nana, { value ->
+            TriStateField(stringResource(R.string.edit_trait_ovaiola), ovaiola, { ovaiola = it })
+            TriStateField(stringResource(R.string.edit_trait_carne), carne, { carne = it })
+            TriStateField(stringResource(R.string.edit_trait_ornamentale), ornamentale, { ornamentale = it })
+            TriStateField(stringResource(R.string.edit_trait_nana), nana, { value ->
                 nana = value
                 if (value == true) gigante = false
             })
-            TriStateField("Gigante", gigante, { value ->
+            TriStateField(stringResource(R.string.edit_trait_gigante), gigante, { value ->
                 gigante = value
                 if (value == true) nana = false
             })
@@ -226,9 +229,9 @@ internal fun BreedEditorSheet(
                         it,
                         PARTICOLARITA_MAX_CHARS,
                         { value -> particolarita = value },
-                    ) { snackbar.show("Raggiunto il limite di $PARTICOLARITA_MAX_CHARS caratteri") }
+                    ) { snackbar.show(particolaritaLimitMessage) }
                 },
-                label = { Text("Particolarità") },
+                label = { Text(stringResource(R.string.breed_particolarita_label)) },
                 singleLine = true,
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
@@ -241,7 +244,7 @@ internal fun BreedEditorSheet(
                 enabled = name.isNotBlank(),
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (breed.id == 0L) "Aggiungi razza" else "Salva razza") }
+            ) { Text(if (breed.id == 0L) stringResource(R.string.breed_add) else stringResource(R.string.breed_save)) }
 
             if (breed.id != 0L) {
                 OutlinedButton(
@@ -252,7 +255,7 @@ internal fun BreedEditorSheet(
                 ) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Elimina razza", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.breed_delete), color = MaterialTheme.colorScheme.error)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -276,8 +279,8 @@ internal fun BreedEditorSheet(
 
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Eliminare ${breed.name}?",
-            text = "Le galline di questa razza avranno “Nessuna” come razza.",
+            title = stringResource(R.string.breed_delete_dialog_title, breed.name),
+            text = stringResource(R.string.breed_delete_dialog_text),
             onConfirm = {
                 onDelete(breed)
                 onDismiss()
@@ -288,10 +291,9 @@ internal fun BreedEditorSheet(
 
     if (showSaveConfirm) {
         ConfirmDialog(
-            title = "Salvare ${name.trim()}?",
-            text = "Le caratteristiche aggiornate vengono applicate alle galline che non hanno personalizzazioni. " +
-                "Le modifiche fatte nella singola gallina restano invariate.",
-            confirmLabel = "Salva",
+            title = stringResource(R.string.breed_save_dialog_title, name.trim()),
+            text = stringResource(R.string.breed_save_dialog_text),
+            confirmLabel = stringResource(R.string.breed_save_confirm),
             onConfirm = saveBreed,
             onDismiss = { showSaveConfirm = false },
             destructive = false,

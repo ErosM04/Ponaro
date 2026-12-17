@@ -44,12 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.PonaroApp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.PhotoStore
@@ -134,9 +137,9 @@ fun HomeScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
                 title = {
                     Column {
-                        Text("Ponaro", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.home_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "${state.chickens.size} ${if (state.chickens.size == 1) "gallina" else "galline"} nel pollaio",
+                            pluralStringResource(R.plurals.home_hen_count, state.chickens.size, state.chickens.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -155,7 +158,7 @@ fun HomeScreen(
                         IconButton(onClick = viewModel::toggleOrder, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
-                                contentDescription = if (state.ascending) "Ordine crescente" else "Ordine decrescente",
+                                contentDescription = if (state.ascending) stringResource(R.string.home_order_asc) else stringResource(R.string.home_order_desc),
                             )
                         }
                         SortMenu(
@@ -166,7 +169,7 @@ fun HomeScreen(
                         IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
                             Icon(
                                 if (state.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
-                                contentDescription = if (state.grid) "Vista a elenco" else "Vista a griglia",
+                                contentDescription = if (state.grid) stringResource(R.string.home_view_list) else stringResource(R.string.home_view_grid),
                             )
                         }
                     }
@@ -184,7 +187,7 @@ fun HomeScreen(
                     SearchField(
                         query = query,
                         onQueryChange = { query = it },
-                        placeholder = "Cerca galline",
+                        placeholder = stringResource(R.string.home_search_placeholder),
                         modifier = Modifier.weight(1f),
                     )
                     ChickenFilterButton(
@@ -207,7 +210,7 @@ fun HomeScreen(
                     shape = PonaroShape,
                     elevation = FloatingActionButtonDefaults.elevation(6.dp),
                     icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                    text = { Text("Aggiungi") },
+                    text = { Text(stringResource(R.string.home_add)) },
                 )
             }
         },
@@ -215,7 +218,7 @@ fun HomeScreen(
         if (state.chickens.isEmpty()) {
             EmptyHome(onAdd, Modifier.padding(padding))
         } else if (visibleChickens.isEmpty()) {
-            NoSearchResults("Nessuna gallina trovata.", Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.home_no_results), Modifier.padding(padding))
         } else if (state.grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
@@ -338,10 +341,11 @@ fun HomeScreen(
     pendingOven?.let { chicken ->
         val male = chicken.sex == Sex.MALE
         ConfirmDialog(
-            title = "Mettere ${chicken.name} in forno?",
-            text = "${if (male) "Il gallo" else "La gallina"} sarà ${if (male) "spostato" else "spostata"} " +
-                "nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.",
-            confirmLabel = "In forno",
+            title = stringResource(R.string.home_oven_title, chicken.name),
+            text = stringResource(
+                if (male) R.string.home_oven_text_male else R.string.home_oven_text_female,
+            ),
+            confirmLabel = stringResource(R.string.home_oven_confirm),
             onConfirm = {
                 scope.launch {
                     val extra = repository.sendToOven(chicken, LocalDate.now().toEpochDay())

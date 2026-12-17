@@ -42,10 +42,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PhotoStore
@@ -110,7 +112,7 @@ internal fun ChickenListCard(
                         IconButton(onClick = onOven, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                             Icon(
                                 Icons.Rounded.Whatshot,
-                                contentDescription = "Metti in forno",
+                                contentDescription = stringResource(R.string.home_put_in_oven),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.error,
                             )
@@ -118,7 +120,7 @@ internal fun ChickenListCard(
                         IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                             Icon(
                                 Icons.Rounded.Edit,
-                                contentDescription = "Modifica",
+                                contentDescription = stringResource(R.string.home_edit),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -139,7 +141,7 @@ internal fun ChickenListCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            breed?.name ?: "Razza ?",
+                            breed?.name ?: stringResource(R.string.home_breed_unknown),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -151,7 +153,7 @@ internal fun ChickenListCard(
                 }
                 Icon(
                     Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = if (expanded) "Riduci" else "Espandi",
+                    contentDescription = if (expanded) stringResource(R.string.home_collapse) else stringResource(R.string.home_expand),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.rotate(arrow),
                 )
@@ -211,7 +213,7 @@ internal fun ChickenGridCard(
                 ) {
                     Icon(
                         Icons.Rounded.Whatshot,
-                        contentDescription = "Metti in forno",
+                        contentDescription = stringResource(R.string.home_put_in_oven),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier
                             .size(30.dp)
@@ -221,7 +223,7 @@ internal fun ChickenGridCard(
                     )
                     Icon(
                         Icons.Rounded.Edit,
-                        contentDescription = "Modifica",
+                        contentDescription = stringResource(R.string.home_edit),
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .size(30.dp)
@@ -231,7 +233,7 @@ internal fun ChickenGridCard(
                     )
                     Icon(
                         Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (expanded) "Riduci" else "Espandi",
+                        contentDescription = if (expanded) stringResource(R.string.home_collapse) else stringResource(R.string.home_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .size(30.dp)
@@ -263,7 +265,7 @@ internal fun ChickenGridCard(
                     AgeBadge(chicken.birthDate)
                 }
                 Text(
-                    breed?.name ?: "Razza ?",
+                    breed?.name ?: stringResource(R.string.home_breed_unknown),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -298,14 +300,14 @@ private fun ExpandedDetails(
         val addedDay = Instant.ofEpochMilli(chicken.addedAt).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay()
         // In the 2-column grid each value gets a full row so it can't be clipped.
         if (compact) {
-            Detail("Nascita", formatDate(chicken.birthDate), Modifier.fillMaxWidth())
-            Detail("Aggiunta", formatDate(addedDay), Modifier.fillMaxWidth())
-            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.fillMaxWidth())
+            Detail(stringResource(R.string.home_birth), formatDate(chicken.birthDate), Modifier.fillMaxWidth())
+            Detail(stringResource(R.string.home_added), formatDate(addedDay), Modifier.fillMaxWidth())
+            if (chicken.sex != Sex.MALE) Detail(stringResource(R.string.home_clutches), clutchCount.toString(), Modifier.fillMaxWidth())
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(0.9f))
-                Detail("Aggiunta", formatDate(addedDay), Modifier.weight(1.4f))
-                if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.9f))
+                Detail(stringResource(R.string.home_birth), formatDate(chicken.birthDate), Modifier.weight(0.9f))
+                Detail(stringResource(R.string.home_added), formatDate(addedDay), Modifier.weight(1.4f))
+                if (chicken.sex != Sex.MALE) Detail(stringResource(R.string.home_clutches), clutchCount.toString(), Modifier.weight(0.9f))
             }
         }
         CharacteristicChips(
@@ -319,7 +321,7 @@ private fun ExpandedDetails(
         )
         if (chicken.notes.isNotBlank()) {
             Text(
-                "Note: ${chicken.notes}",
+                stringResource(R.string.home_notes, chicken.notes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -364,9 +366,9 @@ internal fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
             Text("🐔", fontSize = 60.sp)
         }
         Spacer(Modifier.height(20.dp))
-        Text("Il pollaio è vuoto", style = MaterialTheme.typography.headlineSmall, color = Color.Black)
+        Text(stringResource(R.string.home_empty_title), style = MaterialTheme.typography.headlineSmall, color = Color.Black)
         Text(
-            "Aggiungi la tua prima gallina per iniziare a tenerne traccia.",
+            stringResource(R.string.home_empty_text),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Black,
             modifier = Modifier.padding(top = 6.dp),
@@ -378,7 +380,7 @@ internal fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
             contentColor = fabContent,
             shape = PonaroShape,
             icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-            text = { Text("Aggiungi gallina") },
+            text = { Text(stringResource(R.string.home_empty_add)) },
         )
     }
 }

@@ -10,7 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.BackupImportException
 import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
@@ -24,15 +26,12 @@ internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit)
         onDismissRequest = onDismiss,
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Velocizza app") },
+        title = { Text(stringResource(R.string.settings_fast_mode_title)) },
         text = {
-            Text(
-                "Verrà creata una seconda versione più piccola di ogni foto: le liste si caricheranno " +
-                    "più velocemente, ma ogni immagine salvata occuperà dal 20 al 60% in più di spazio sul dispositivo.",
-            )
+            Text(stringResource(R.string.settings_fast_mode_confirm_text))
         },
-        confirmButton = { DialogConfirmButton(text = "Procedi", onClick = onConfirm) },
-        dismissButton = { DialogDismissButton("Annulla", onClick = onDismiss) },
+        confirmButton = { DialogConfirmButton(text = stringResource(R.string.settings_proceed), onClick = onConfirm) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), onClick = onDismiss) },
     )
 }
 
@@ -43,14 +42,14 @@ internal fun OptimizingDialog() {
         onDismissRequest = {},
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Ottimizzazione in corso") },
+        title = { Text(stringResource(R.string.settings_optimizing_title)) },
         text = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
-                Text("Creazione delle versioni ridotte delle foto…")
+                Text(stringResource(R.string.settings_optimizing_text))
             }
         },
         confirmButton = {},
@@ -64,9 +63,9 @@ internal fun ThumbnailErrorDialog(message: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Errore di ottimizzazione") },
+        title = { Text(stringResource(R.string.settings_optimization_error_title)) },
         text = { Text(message) },
-        confirmButton = { DialogConfirmButton("OK", onClick = onDismiss) },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.settings_ok), onClick = onDismiss) },
     )
 }
 
@@ -78,19 +77,23 @@ internal fun ImportErrorDialog(
     onDismiss: () -> Unit,
 ) {
     val message = when {
-        error !is BackupImportException -> error.message ?: "Impossibile importare il backup."
+        error !is BackupImportException -> error.message ?: stringResource(R.string.backup_import_error_generic)
         error.backupAppVersion != null && error.backupAppVersion != currentVersion ->
-            "Il backup importato è specificato per la versione ${error.backupAppVersion} dell'app, mentre l'app attuale è alla versione $currentVersion. Installa la versione ${error.backupAppVersion} dell'app per leggere il backup, ri-effettua l'export e poi riprova con l'app in versione $currentVersion."
+            stringResource(
+                R.string.backup_import_error_version_mismatch,
+                error.backupAppVersion,
+                currentVersion,
+            )
         error.backupAppVersion != null ->
-            "Il backup importato non è compatibile con l'app attuale (versione $currentVersion). Prova ad aprire il backup con una versione differente dell'app."
+            stringResource(R.string.backup_import_error_incompatible, currentVersion)
         else ->
-            "Il backup importato non è compatibile con l'app attuale (versione $currentVersion). Il backup non indica la versione dell'app con cui è stato creato: prova ad aprire il backup con una versione differente dell'app."
+            stringResource(R.string.backup_import_error_no_version, currentVersion)
     }
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text("Errore nell'import del backup") },
+        title = { Text(stringResource(R.string.backup_import_error_title)) },
         text = {
             if (error is BackupImportException) {
                 Text(message)
@@ -98,6 +101,6 @@ internal fun ImportErrorDialog(
                 ErrorMessage(message)
             }
         },
-        confirmButton = { DialogConfirmButton("OK", onClick = onDismiss) },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.settings_ok), onClick = onDismiss) },
     )
 }

@@ -32,9 +32,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.FILTER_NO_ID
@@ -75,7 +77,7 @@ fun ChickenFilterButton(active: Boolean, onClick: () -> Unit, modifier: Modifier
     ) {
         Icon(
             Icons.Rounded.FilterList,
-            contentDescription = if (active) "Filtri attivi" else "Filtri",
+            contentDescription = if (active) stringResource(R.string.comp_filters_active) else stringResource(R.string.comp_filters),
         )
     }
 }
@@ -97,7 +99,7 @@ fun ChickenFilterSheet(
     val zoneList = zones.values.sortedWith(
         compareBy<Zone>({ !it.pinned }, { it.pinOrder }, { it.name.lowercase() }),
     )
-    val zoneOptions = listOf("Tutte le zone") + zoneList.map { it.name } + "Nessuna zona"
+    val zoneOptions = listOf(stringResource(R.string.comp_all_zones)) + zoneList.map { it.name } + stringResource(R.string.comp_no_zone)
     val selectedZoneIndex = when (filters.zoneId) {
         null -> 0
         FILTER_NO_ID -> zoneOptions.lastIndex
@@ -105,7 +107,7 @@ fun ChickenFilterSheet(
             .let { if (it < 0) 0 else it + 1 }
     }
     val breedList = breeds.values.sortedBy { it.name.lowercase() }
-    val breedOptions = listOf("Tutte le razze") + breedList.map { it.name } + "Nessuna razza"
+    val breedOptions = listOf(stringResource(R.string.comp_all_breeds)) + breedList.map { it.name } + stringResource(R.string.comp_no_breed)
     val selectedBreedIndex = when (filters.breedId) {
         null -> 0
         FILTER_NO_ID -> breedOptions.lastIndex
@@ -133,25 +135,25 @@ fun ChickenFilterSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Filtri",
+                    stringResource(R.string.comp_filters),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onReset, enabled = filters.isActive) {
-                    Text("Azzera")
+                    Text(stringResource(R.string.comp_reset))
                 }
             }
 
-            FilterSection("Sesso") {
+            FilterSection(stringResource(R.string.comp_sex)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        SexFilter.ANY to "Tutti",
-                        SexFilter.MALE to "Maschio",
-                        SexFilter.FEMALE to "Femmina",
-                        SexFilter.UNKNOWN to "Sconosciuto",
+                        SexFilter.ANY to stringResource(R.string.comp_all),
+                        SexFilter.MALE to stringResource(R.string.comp_male),
+                        SexFilter.FEMALE to stringResource(R.string.comp_female),
+                        SexFilter.UNKNOWN to stringResource(R.string.comp_unknown),
                     ).forEach { (value, label) ->
                         ChoiceChip(label, filters.sex == value) {
                             onChange(filters.copy(sex = value))
@@ -160,15 +162,15 @@ fun ChickenFilterSheet(
                 }
             }
 
-            FilterSection("Fa uova") {
+            FilterSection(stringResource(R.string.comp_lays_eggs)) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf<Pair<Boolean?, String>>(
-                        null to "Tutti",
-                        true to "Sì",
-                        false to "No",
+                        null to stringResource(R.string.comp_all),
+                        true to stringResource(R.string.comp_yes),
+                        false to stringResource(R.string.comp_no),
                     ).forEach { (value, label) ->
                         ChoiceChip(label, filters.laysEggs == value) {
                             onChange(filters.copy(laysEggs = value))
@@ -179,7 +181,7 @@ fun ChickenFilterSheet(
 
             val selectedZone = zoneList.getOrNull(selectedZoneIndex - 1)
             PickerField(
-                label = "Zona",
+                label = stringResource(R.string.comp_zone),
                 selected = zoneOptions[selectedZoneIndex],
                 options = zoneOptions,
                 onSelect = { index ->
@@ -199,7 +201,7 @@ fun ChickenFilterSheet(
                 },
             )
 
-            FilterSection("Covate minime") {
+            FilterSection(stringResource(R.string.comp_min_clutches)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -211,7 +213,7 @@ fun ChickenFilterSheet(
                         enabled = filters.minClutches > 0,
                         modifier = Modifier.size(40.dp),
                     ) {
-                        Icon(Icons.Rounded.Remove, contentDescription = "Diminuisci covate minime")
+                        Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.comp_decrease_min_clutches))
                     }
                     Text(
                         filters.minClutches.toString(),
@@ -231,11 +233,11 @@ fun ChickenFilterSheet(
                         enabled = filters.minClutches < bounds.maxClutches,
                         modifier = Modifier.size(40.dp),
                     ) {
-                        Icon(Icons.Rounded.Add, contentDescription = "Aumenta covate minime")
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.comp_increase_min_clutches))
                     }
                 }
                 Text(
-                    "Massimo nella lista: ${bounds.maxClutches}",
+                    stringResource(R.string.comp_max_clutches_in_list, bounds.maxClutches),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -243,7 +245,7 @@ fun ChickenFilterSheet(
 
             val selectedBreed = breedList.getOrNull(selectedBreedIndex - 1)
             PickerField(
-                label = "Razza",
+                label = stringResource(R.string.comp_breed),
                 selected = breedOptions[selectedBreedIndex],
                 options = breedOptions,
                 onSelect = { index ->
@@ -263,20 +265,20 @@ fun ChickenFilterSheet(
                 },
             )
 
-            FilterSection("Caratteristiche") {
-                TriFilterRow("Ovaiola", filters.ovaiola) { onChange(filters.copy(ovaiola = it)) }
-                TriFilterRow("Da carne", filters.carne) { onChange(filters.copy(carne = it)) }
-                TriFilterRow("Ornamentale", filters.ornamentale) { onChange(filters.copy(ornamentale = it)) }
-                TriFilterRow("Nana", filters.nana) { onChange(filters.copy(nana = it)) }
-                TriFilterRow("Gigante", filters.gigante) { onChange(filters.copy(gigante = it)) }
+            FilterSection(stringResource(R.string.comp_characteristics)) {
+                TriFilterRow(stringResource(R.string.comp_char_ovaiola), filters.ovaiola) { onChange(filters.copy(ovaiola = it)) }
+                TriFilterRow(stringResource(R.string.comp_char_meat), filters.carne) { onChange(filters.copy(carne = it)) }
+                TriFilterRow(stringResource(R.string.comp_char_ornamental), filters.ornamentale) { onChange(filters.copy(ornamentale = it)) }
+                TriFilterRow(stringResource(R.string.comp_char_bantam), filters.nana) { onChange(filters.copy(nana = it)) }
+                TriFilterRow(stringResource(R.string.comp_char_giant), filters.gigante) { onChange(filters.copy(gigante = it)) }
             }
 
-            FilterSection("Età") {
+            FilterSection(stringResource(R.string.comp_age)) {
                 val maxAge = bounds.ageMaxMonths
                 val minAge = (filters.ageMinMonths ?: 0).coerceIn(0, maxAge)
                 val maxAgeSelected = (filters.ageMaxMonths ?: maxAge).coerceIn(minAge, maxAge)
                 Text(
-                    "${monthsLabel(minAge)} – ${monthsLabel(maxAgeSelected)}",
+                    stringResource(R.string.comp_age_range, monthsLabel(minAge), monthsLabel(maxAgeSelected)),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -299,14 +301,14 @@ fun ChickenFilterSheet(
                     )
                 }
                 Text(
-                    "Da 0 a ${monthsLabel(maxAge)}. Le galline senza età contano come 0 mesi.",
+                    stringResource(R.string.comp_age_range_hint, monthsLabel(maxAge)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             DateRangeFields(
-                title = "Data di nascita",
+                title = stringResource(R.string.comp_birth_date),
                 bounds = bounds,
                 useBirth = true,
                 filters = filters,
@@ -314,7 +316,7 @@ fun ChickenFilterSheet(
             )
             if (includeDeparture) {
                 DateRangeFields(
-                    title = "Data di dipartita",
+                    title = stringResource(R.string.comp_departure_date),
                     bounds = bounds,
                     useBirth = false,
                     filters = filters,
@@ -326,7 +328,7 @@ fun ChickenFilterSheet(
                 onClick = onDismiss,
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Applica") }
+            ) { Text(stringResource(R.string.comp_apply)) }
         }
     }
 }

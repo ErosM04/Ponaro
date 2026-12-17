@@ -44,12 +44,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -78,7 +81,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val visibleZones = state.zones.filter { matchesSearch(it.name, query) }
-    val mainZoneName = state.zones.firstOrNull { it.isMain }?.name ?: "Zona principale"
+    val mainZoneName = state.zones.firstOrNull { it.isMain }?.name ?: stringResource(R.string.zone_main_default)
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -89,9 +92,9 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Column {
-                        Text("Zone", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.zone_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "${state.zones.size} ${if (state.zones.size == 1) "zona" else "zone"} del pollaio",
+                            pluralStringResource(R.plurals.zone_count, state.zones.size, state.zones.size),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -109,7 +112,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 SearchField(
                     query = query,
                     onQueryChange = { query = it },
-                    placeholder = "Cerca zone",
+                    placeholder = stringResource(R.string.zone_search_placeholder),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
@@ -122,13 +125,13 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("Nuova zona") },
+                text = { Text(stringResource(R.string.zone_new)) },
             )
         },
     ) { padding ->
         if (visibleZones.isEmpty()) {
             NoSearchResults(
-                if (state.zones.isEmpty()) "Nessuna zona." else "Nessuna zona trovata.",
+                if (state.zones.isEmpty()) stringResource(R.string.zone_empty) else stringResource(R.string.zone_no_results),
                 Modifier.padding(padding),
             )
         } else LazyColumn(
@@ -169,8 +172,10 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            val chickenCount = state.counts[zone.id] ?: 0
                             Text(
-                                "${state.counts[zone.id] ?: 0} galline" + if (isMain) " · zona predefinita" else "",
+                                if (isMain) stringResource(R.string.zone_chickens_count_main, chickenCount)
+                                else stringResource(R.string.zone_chickens_count, chickenCount),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -178,7 +183,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                         IconButton(onClick = { editor = zone }) {
                             Icon(
                                 Icons.Rounded.Edit,
-                                contentDescription = "Modifica zona",
+                                contentDescription = stringResource(R.string.zone_edit),
                                 modifier = Modifier.size(19.dp),
                                 tint = MaterialTheme.colorScheme.primary,
                             )
@@ -187,7 +192,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                             IconButton(onClick = { toDelete = zone }) {
                                 Icon(
                                     Icons.Rounded.Delete,
-                                    contentDescription = "Elimina zona",
+                                    contentDescription = stringResource(R.string.zone_delete_cd),
                                     modifier = Modifier.size(19.dp),
                                     tint = MaterialTheme.colorScheme.error,
                                 )
@@ -203,7 +208,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
-                        "Le galline di una zona eliminata vengono spostate nella zona principale («$mainZoneName»).",
+                        stringResource(R.string.zone_info_text, mainZoneName),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -225,8 +230,8 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
 
     toDelete?.let { zone ->
         ConfirmDialog(
-            title = "Eliminare ${zone.name}?",
-            text = "Le galline di questa zona passeranno nella zona principale («$mainZoneName»).",
+            title = stringResource(R.string.zone_delete_dialog_title, zone.name),
+            text = stringResource(R.string.zone_delete_dialog_text, mainZoneName),
             onConfirm = { viewModel.delete(zone) },
             onDismiss = { toDelete = null },
         )
@@ -247,19 +252,19 @@ private fun ZoneEditorDialog(
         onDismissRequest = onDismiss,
         shape = PonaroShape,
         containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text(if (zone.id == 0L) "Nuova zona" else "Modifica zona") },
+        title = { Text(if (zone.id == 0L) stringResource(R.string.zone_new) else stringResource(R.string.zone_edit)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nome") },
+                    label = { Text(stringResource(R.string.zone_name_label)) },
                     singleLine = true,
                     shape = PonaroShape,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Colore", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.zone_color), style = MaterialTheme.typography.labelLarge)
                     ZoneColors.chunked(4).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { color ->
@@ -291,7 +296,7 @@ private fun ZoneEditorDialog(
         },
         confirmButton = {
             DialogConfirmButton(
-                text = "Salva",
+                text = stringResource(R.string.zone_save),
                 enabled = name.isNotBlank(),
                 onClick = {
                     onSave(Zone(id = zone.id, name = name.trim(), colorIndex = colorIndex, isMain = zone.isMain, pinned = zone.pinned, pinOrder = zone.pinOrder))
@@ -299,6 +304,6 @@ private fun ZoneEditorDialog(
                 },
             )
         },
-        dismissButton = { DialogDismissButton("Annulla", onDismiss) },
+        dismissButton = { DialogDismissButton(stringResource(R.string.zone_cancel), onDismiss) },
     )
 }

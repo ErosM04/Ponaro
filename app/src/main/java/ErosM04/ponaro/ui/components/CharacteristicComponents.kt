@@ -29,10 +29,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.theme.zoneColor
 
@@ -75,14 +78,14 @@ fun ZoneHeaderTile(
                 ) {
                     Icon(
                         if (pinned) Icons.Rounded.PushPin else Icons.Outlined.OutlinedPushPin,
-                        contentDescription = if (pinned) "Togli il pin dalla zona" else "Fissa la zona in cima",
+                        contentDescription = if (pinned) stringResource(R.string.comp_unpin_zone) else stringResource(R.string.comp_pin_zone),
                         tint = content,
                         modifier = Modifier.size(18.dp),
                     )
                 }
             }
             Text(
-                zone?.name ?: "Senza zona",
+                zone?.name ?: stringResource(R.string.comp_no_zone_header),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = content,
@@ -91,13 +94,13 @@ fun ZoneHeaderTile(
                 modifier = Modifier.weight(1f),
             )
             Text(
-                "$count ${if (count == 1) "gallina" else "galline"}",
+                pluralStringResource(R.plurals.comp_zone_chicken_count, count, count),
                 style = MaterialTheme.typography.labelSmall,
                 color = content,
             )
             Icon(
                 if (hidden) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
-                contentDescription = if (hidden) "Mostra galline della zona" else "Nascondi galline della zona",
+                contentDescription = if (hidden) stringResource(R.string.comp_show_zone_chickens) else stringResource(R.string.comp_hide_zone_chickens),
                 tint = content,
             )
         }
@@ -143,11 +146,11 @@ fun CharacteristicChips(
     gigante: Boolean? = null,
 ) {
     val values = listOf(
-        "Ovaiola" to ovaiola,
-        "Da carne" to carne,
-        "Ornamentale" to ornamentale,
-        "Nana" to nana,
-        "Gigante" to gigante,
+        stringResource(R.string.comp_char_ovaiola) to ovaiola,
+        stringResource(R.string.comp_char_meat) to carne,
+        stringResource(R.string.comp_char_ornamental) to ornamentale,
+        stringResource(R.string.comp_char_bantam) to nana,
+        stringResource(R.string.comp_char_giant) to gigante,
     ).filter { !onlyActive || it.second == true }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (values.isNotEmpty()) {
@@ -185,7 +188,7 @@ fun TriStateField(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(true to "Sì", false to "No", null to "?").forEach { (option, text) ->
+            listOf(true to stringResource(R.string.comp_yes), false to stringResource(R.string.comp_no), null to "?").forEach { (option, text) ->
                 val selected = value == option
                 Surface(
                     shape = RoundedCornerShape(50),

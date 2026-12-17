@@ -36,9 +36,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Sex
@@ -102,7 +104,7 @@ internal fun OvenCard(
                     ) {
                         Icon(
                             PonaroIcons.HeartPlus,
-                            contentDescription = "Riporta in vita",
+                            contentDescription = stringResource(R.string.oven_resurrect),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(30.dp)
@@ -112,7 +114,7 @@ internal fun OvenCard(
                         )
                         Icon(
                             Icons.Rounded.Edit,
-                            contentDescription = "Modifica",
+                            contentDescription = stringResource(R.string.oven_edit),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(30.dp)
@@ -122,7 +124,7 @@ internal fun OvenCard(
                         )
                         Icon(
                             Icons.Rounded.KeyboardArrowDown,
-                            contentDescription = if (expanded) "Riduci" else "Espandi",
+                            contentDescription = if (expanded) stringResource(R.string.oven_collapse) else stringResource(R.string.oven_expand),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier
                                 .size(30.dp)
@@ -154,7 +156,7 @@ internal fun OvenCard(
                         AgeBadge(chicken.birthDate)
                     }
                     Text(
-                        breed?.name ?: "Razza ?",
+                        breed?.name ?: stringResource(R.string.oven_breed_unknown),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -186,7 +188,7 @@ internal fun OvenCard(
                             IconButton(onClick = onResurrect, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                                 Icon(
                                     PonaroIcons.HeartPlus,
-                                    contentDescription = "Riporta in vita",
+                                    contentDescription = stringResource(R.string.oven_resurrect),
                                     modifier = Modifier.size(18.dp),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
@@ -194,7 +196,7 @@ internal fun OvenCard(
                             IconButton(onClick = onEdit, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                                 Icon(
                                     Icons.Rounded.Edit,
-                                    contentDescription = "Modifica",
+                                    contentDescription = stringResource(R.string.oven_edit),
                                     modifier = Modifier.size(18.dp),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
@@ -215,7 +217,7 @@ internal fun OvenCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
-                                breed?.name ?: "Razza ?",
+                                breed?.name ?: stringResource(R.string.oven_breed_unknown),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -227,7 +229,7 @@ internal fun OvenCard(
                     }
                     Icon(
                         Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = if (expanded) "Riduci" else "Espandi",
+                        contentDescription = if (expanded) stringResource(R.string.oven_collapse) else stringResource(R.string.oven_expand),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.rotate(arrow),
                     )
@@ -256,14 +258,14 @@ private fun OvenDetails(
     ) {
         // In the 2-column grid each value gets a full row so it can't be clipped.
         if (grid) {
-            Detail("Nascita", formatDate(chicken.birthDate), Modifier.fillMaxWidth())
-            Detail("Dipartita", formatDate(chicken.deathDate), Modifier.fillMaxWidth())
-            if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.fillMaxWidth())
+            Detail(stringResource(R.string.oven_birth), formatDate(chicken.birthDate), Modifier.fillMaxWidth())
+            Detail(stringResource(R.string.oven_death), formatDate(chicken.deathDate), Modifier.fillMaxWidth())
+            if (chicken.sex != Sex.MALE) Detail(stringResource(R.string.oven_clutches), clutchCount.toString(), Modifier.fillMaxWidth())
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Detail("Nascita", formatDate(chicken.birthDate), Modifier.weight(1f))
-                Detail("Dipartita", formatDate(chicken.deathDate), Modifier.weight(1f))
-                if (chicken.sex != Sex.MALE) Detail("Covate", clutchCount.toString(), Modifier.weight(0.8f))
+                Detail(stringResource(R.string.oven_birth), formatDate(chicken.birthDate), Modifier.weight(1f))
+                Detail(stringResource(R.string.oven_death), formatDate(chicken.deathDate), Modifier.weight(1f))
+                if (chicken.sex != Sex.MALE) Detail(stringResource(R.string.oven_clutches), clutchCount.toString(), Modifier.weight(0.8f))
             }
         }
         CharacteristicChips(
@@ -277,7 +279,7 @@ private fun OvenDetails(
         )
         if (chicken.notes.isNotBlank()) {
             Text(
-                "Note: ${chicken.notes}",
+                stringResource(R.string.oven_notes, chicken.notes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -302,9 +304,9 @@ internal fun EmptyOven(modifier: Modifier = Modifier) {
             Text("🍗", fontSize = 60.sp)
         }
         Spacer(Modifier.height(20.dp))
-        Text("Il forno è vuoto", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.oven_empty_title), style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Le galline mangiate o vendute compariranno qui.",
+            stringResource(R.string.oven_empty_text),
             style = MaterialTheme.typography.bodyMedium,
             color = if (ponaroDarkTheme()) androidx.compose.ui.graphics.Color.Black
             else MaterialTheme.colorScheme.onSurfaceVariant,

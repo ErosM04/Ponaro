@@ -13,7 +13,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.ui.theme.PonaroShape
 
@@ -59,9 +61,9 @@ internal fun TriFilterRow(label: String, value: TriFilter, onChange: (TriFilter)
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             listOf(
-                TriFilter.ANY to "Tutti",
-                TriFilter.YES to "Sì",
-                TriFilter.NO to "No",
+                TriFilter.ANY to stringResource(R.string.comp_all),
+                TriFilter.YES to stringResource(R.string.comp_yes),
+                TriFilter.NO to stringResource(R.string.comp_no),
                 TriFilter.UNKNOWN to "?",
             ).forEach { (option, text) ->
                 ChoiceChip(text, value == option) { onChange(option) }

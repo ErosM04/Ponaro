@@ -43,9 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.pm.PackageInfoCompat
 import ErosM04.ponaro.PonaroApp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Backup
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.PhotoStore
@@ -87,8 +89,8 @@ fun SettingsScreen(onBack: () -> Unit) {
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             val message = Backup.export(context, app.database, uri, app.exportSettings()).fold(
-                onSuccess = { "Backup esportato" },
-                onFailure = { "Esportazione non riuscita: ${it.message}" },
+                onSuccess = { context.getString(R.string.backup_exported) },
+                onFailure = { context.getString(R.string.backup_export_failed, it.message) },
             )
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }
@@ -104,14 +106,14 @@ fun SettingsScreen(onBack: () -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.settings_back))
                     }
                 },
                 title = {
                     Column {
-                        Text("Impostazioni", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "Preferenze dell'app",
+                            stringResource(R.string.settings_subtitle),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -128,7 +130,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            FormSection("Tema", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_theme), spacing = 2.dp) {
                 ThemeMode.entries.forEach { mode ->
                     Row(
                         modifier = Modifier
@@ -144,10 +146,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                             onClick = { app.setTheme(mode) },
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(mode.label, style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(mode.labelRes), style = MaterialTheme.typography.bodyLarge)
                             if (mode == ThemeMode.SYSTEM) {
                                 Text(
-                                    "Segue l'impostazione del dispositivo",
+                                    stringResource(R.string.settings_theme_system_subtitle),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -156,59 +158,61 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            FormSection("Schermata", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_screen), spacing = 2.dp) {
                 DefaultTarget.entries.forEach { option ->
                     SettingsRadio(
                         selected = target == option,
-                        title = option.label,
-                        subtitle = if (option == DefaultTarget.HOME) "Ordinamento della Home"
-                        else "Ordinamento del Forno, con data di dipartita",
+                        title = stringResource(option.labelRes),
+                        subtitle = stringResource(
+                            if (option == DefaultTarget.HOME) R.string.settings_target_home_subtitle
+                            else R.string.settings_target_oven_subtitle,
+                        ),
                         onClick = { target = option },
                     )
                 }
             }
-            FormSection("Ordinamento predefinito", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_sort), spacing = 2.dp) {
                 SortBy.entries.filter {
                     if (target == DefaultTarget.OVEN) it != SortBy.ADDED else it != SortBy.DEPARTURE
                 }.forEach { option ->
                     SettingsRadio(
                         selected = defaults.sortBy == option,
-                        title = option.label,
+                        title = stringResource(option.labelRes),
                         onClick = { app.setDefaultSort(target, option) },
                     )
                 }
             }
-            FormSection("Ordine predefinito", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_order), spacing = 2.dp) {
                 SettingsRadio(
                     selected = defaults.ascending,
-                    title = "Crescente",
+                    title = stringResource(R.string.settings_order_ascending),
                     onClick = { app.setDefaultOrder(target, true) },
                 )
                 SettingsRadio(
                     selected = !defaults.ascending,
-                    title = "Decrescente",
+                    title = stringResource(R.string.settings_order_descending),
                     onClick = { app.setDefaultOrder(target, false) },
                 )
             }
-            FormSection("Disposizione predefinita", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_layout), spacing = 2.dp) {
                 SettingsRadio(
                     selected = !defaults.grid,
-                    title = "Elenco",
-                    subtitle = "Una gallina per riga",
+                    title = stringResource(R.string.settings_layout_list),
+                    subtitle = stringResource(R.string.settings_layout_list_subtitle),
                     onClick = { app.setDefaultLayout(target, false) },
                 )
                 SettingsRadio(
                     selected = defaults.grid,
-                    title = "Griglia",
-                    subtitle = "Due galline per riga",
+                    title = stringResource(R.string.settings_layout_grid),
+                    subtitle = stringResource(R.string.settings_layout_grid_subtitle),
                     onClick = { app.setDefaultLayout(target, true) },
                 )
             }
-            FormSection("Prestazioni", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_performance), spacing = 2.dp) {
                 SettingsSwitch(
                     selected = fastMode,
-                    title = "Velocizza app",
-                    subtitle = "Consigliato per telefoni molto lenti",
+                    title = stringResource(R.string.settings_fast_mode_title),
+                    subtitle = stringResource(R.string.settings_fast_mode_subtitle),
                     enabled = !fastModeBusy,
                     onCheckedChange = { enabled ->
                         if (enabled) {
@@ -219,61 +223,61 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 app.repository.setFastMode(false)
                                 withContext(Dispatchers.IO) { PhotoStore.deleteAllThumbnails(context) }
                                 fastModeBusy = false
-                                Toast.makeText(context, "Thumbnail eliminate", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.settings_thumbnails_deleted), Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
                 )
             }
-            FormSection("Backup", spacing = 2.dp) {
+            FormSection(stringResource(R.string.settings_section_backup), spacing = 2.dp) {
                 SettingsAction(
                     icon = Icons.Rounded.FileUpload,
-                    title = "Esporta backup",
-                    subtitle = "Salva un archivio .zip con dati e foto",
+                    title = stringResource(R.string.settings_export_backup),
+                    subtitle = stringResource(R.string.settings_export_subtitle),
                     onClick = { exportLauncher.launch("ponaro-backup-${LocalDate.now()}.zip") },
                 )
                 SettingsAction(
                     icon = Icons.Rounded.FileDownload,
-                    title = "Importa backup",
-                    subtitle = "Ripristina dati e foto da un archivio .zip",
+                    title = stringResource(R.string.settings_import_backup),
+                    subtitle = stringResource(R.string.settings_import_subtitle),
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                 )
             }
-            FormSection("Informazioni sull'app", spacing = 12.dp) {
+            FormSection(stringResource(R.string.settings_section_about), spacing = 12.dp) {
                 val info = remember(context) { loadPackageInfo(context) }
                 InfoRow(
                     icon = PonaroIcons.Mobile,
-                    label = "Nome app",
+                    label = stringResource(R.string.settings_app_name),
                     value = context.applicationInfo.loadLabel(context.packageManager).toString(),
                     // 12dp gap + 3dp here = 15dp between the title and the first row.
                     modifier = Modifier.padding(top = 3.dp),
                 )
                 InfoRow(
                     icon = PonaroIcons.Steppers,
-                    label = "Versione",
-                    value = "v${info?.versionName ?: "?"}",
+                    label = stringResource(R.string.settings_version),
+                    value = stringResource(R.string.settings_version_value, info?.versionName ?: "?"),
                 )
                 InfoRow(
                     icon = PonaroIcons.Steppers,
-                    label = "Numero di build",
+                    label = stringResource(R.string.settings_build_number),
                     value = info?.let { PackageInfoCompat.getLongVersionCode(it).toString() } ?: "?",
                 )
                 InfoRow(
                     icon = PonaroIcons.GitHub,
-                    label = "Progetto GitHub",
+                    label = stringResource(R.string.settings_github_project),
                     onClick = { openUrl(context, "https://github.com/ErosM04/Ponaro") },
                     trailing = Icons.Rounded.Link,
                 )
                 InfoRow(
                     icon = Icons.Rounded.LogoDev,
-                    label = "Creatore",
+                    label = stringResource(R.string.settings_creator),
                     value = "ErosM04",
                     onClick = { openUrl(context, "https://github.com/ErosM04") },
                     link = true,
                 )
                 InfoRow(
                     icon = Icons.Rounded.Report,
-                    label = "Segnalazione problemi",
+                    label = stringResource(R.string.settings_report_issues),
                     onClick = { openUrl(context, "https://github.com/ErosM04/Ponaro/issues") },
                     trailing = Icons.Rounded.Link,
                 )
@@ -304,14 +308,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                     fastModeBusy = false
                     optimizing = false
                     thumbnailError = when {
-                        failures < 0 -> "Non è stato possibile creare le versioni ridotte delle foto. " +
-                            "Le foto originali restano intatte."
-                        failures > 0 -> "Non è stato possibile creare $failures thumbnail. " +
-                            "Le foto originali restano intatte e verranno usate al loro posto."
+                        failures < 0 -> context.getString(R.string.settings_thumbnail_error)
+                        failures > 0 -> context.getString(R.string.settings_thumbnail_partial_error, failures)
                         else -> null
                     }
                     if (thumbnailError == null) {
-                        Toast.makeText(context, "Immagini ottimizzate", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.settings_images_optimized), Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -329,9 +331,9 @@ fun SettingsScreen(onBack: () -> Unit) {
 
     importing?.let { uri ->
         ConfirmDialog(
-            title = "Importare il backup?",
-            text = "Tutte le galline, razze, zone, covate e foto attuali verranno sostituite dai dati dell'archivio. L'app si riavvierà.",
-            confirmLabel = "Importa",
+            title = stringResource(R.string.backup_import_confirm_title),
+            text = stringResource(R.string.backup_import_confirm_text),
+            confirmLabel = stringResource(R.string.backup_import_confirm_button),
             onConfirm = {
                 scope.launch {
                     Backup.import(context, app.database, uri, app::importSettings).onFailure {
@@ -347,7 +349,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     importError?.let { error ->
         ImportErrorDialog(
             error = error,
-            currentVersion = loadPackageInfo(context)?.versionName ?: "sconosciuta",
+            currentVersion = loadPackageInfo(context)?.versionName ?: stringResource(R.string.backup_unknown_version),
             onDismiss = { importError = null },
         )
     }

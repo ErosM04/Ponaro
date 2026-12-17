@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
@@ -362,7 +363,7 @@ class EditChickenViewModel(
                 (originalPhotos - s.photos.toSet()).forEach { PhotoStore.delete(getApplication(), it) }
                 withContext(Dispatchers.Main) { onSaved() }
             } catch (e: Exception) {
-                _state.update { it.copy(saving = false, error = e.message ?: "Salvataggio non riuscito") }
+                _state.update { it.copy(saving = false, error = e.message ?: getApplication<Application>().getString(R.string.edit_save_failed)) }
             }
         }
     }

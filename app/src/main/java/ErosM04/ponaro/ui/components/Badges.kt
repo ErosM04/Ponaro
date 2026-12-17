@@ -24,7 +24,9 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.theme.FemaleRose
@@ -85,7 +87,7 @@ fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
         ) {
             Icon(
                 Icons.Rounded.Cake,
-                contentDescription = "Età",
+                contentDescription = stringResource(R.string.comp_age),
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(15.dp),
             )
@@ -117,7 +119,7 @@ fun EggBadge(laysEggs: Boolean, modifier: Modifier = Modifier) {
         color = color.copy(alpha = 0.14f),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(Icons.Rounded.Egg, contentDescription = if (laysEggs) "Fa uova" else "Non fa uova", tint = color, modifier = Modifier.size(17.dp))
+            Icon(Icons.Rounded.Egg, contentDescription = if (laysEggs) stringResource(R.string.comp_lays_eggs) else stringResource(R.string.comp_not_lays_eggs), tint = color, modifier = Modifier.size(17.dp))
         }
     }
 }
@@ -138,7 +140,7 @@ fun ZoneBadge(zone: Zone?, modifier: Modifier = Modifier) {
         ) {
             Box(Modifier.size(8.dp).background(color, CircleShape))
             Text(
-                zone?.name ?: "Nessuna zona",
+                zone?.name ?: stringResource(R.string.comp_no_zone),
                 style = MaterialTheme.typography.labelMedium,
                 color = color,
                 maxLines = 1,

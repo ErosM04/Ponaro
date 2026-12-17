@@ -96,7 +96,8 @@ app/src/main/
 ├── assets/breeds/                   Cartelle delle razze predefinite (es. Serama/1_Serama.jpg)
 ├── res/
 │   ├── drawable/ e drawable-nodpi/ Icona adattiva: sfondo azzurro (2/3) e verde (1/3) + pollaio foreground/monochrome
-│   ├── values/ e values-night/      Tema XML di base (solo window/status bar)
+│   ├── values/strings.xml           Tutti i testi UI dell'app (stringhe, plurals, argomenti formattati)
+│   ├── values/ e values-night/      Tema XML di base (solo window/status bar) e colori
 │   └── xml/file_paths.xml           Path cache per foto della fotocamera e APK di aggiornamento
 └── test/java/ErosM04/ponaro/
     └── PonaroLogicTest.kt           Test JVM su nomi, covate, durata, età, thumbnail, versioni e note di rilascio
@@ -417,7 +418,7 @@ Perché l'aggiornamento in-app funzioni, ad ogni release vanno aumentati **sia**
 2. Aggiungere la route in `PonaroNav.kt`; se è di primo livello, aggiungerla a `topLevel` per la bottom bar.
 3. Usare `viewModelFactory { initializer { NomeViewModel(repository) } }`.
 4. Riusare i componenti in `ui/components/` prima di crearne di nuovi; i componenti usati da una sola schermata restano nella sua cartella.
-5. Le stringhe visibili sono in italiano e attualmente hardcoded: mantenere lo stesso stile.
+5. I testi visibili sono in italiano e stanno nell'unico `res/values/strings.xml`: in Compose usare `stringResource`/`pluralStringResource`, fuori dai composable `context.getString`; gli enum con etichette UI (`SortBy`, `DefaultTarget`, `ThemeMode`, `Destination`) espongono `@StringRes labelRes`. Restano in codice solo stringhe non-UI/dominio (seed DB, nomi automatici, chiavi/URL, formattazione date/età).
 
 ### Aggiungere una razza di default
 
@@ -463,7 +464,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 ### UI/UX
 
 - 🟢**Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
-- **Testi hardcoded**: non sono in `strings.xml`; niente localizzazione oltre l'italiano, compreso il dialog di transizione.
+- **Solo italiano**: i testi UI sono centralizzati in `res/values/strings.xml`, ma non c'è ancora una traduzione in altre lingue né una cartella `values-xx`; restano in codice stringhe di dominio/seed, nomi automatici e formattazione date/età.
 - **File UI**: i file oltre ~400 righe sono stati spezzati in componenti nella stessa cartella (`HomeCards`, `OvenCards`, `ClutchCards`, `BreedCard`, `BreedEditorSheet`, `SettingsComponents`/`SettingsDialogs`, `EditChicken*` section) e i componenti condivisi stanno in `ui/components`; `Common.kt` è stato diviso in `SearchComponents`, `Badges`, `CharacteristicComponents`, `FormFields` e `Dialogs`. La logica comune di ordinamento/raggruppamento è in `data/ChickenSorting.kt`, quella di filtro dei gruppi in `filterZoneGroups`.
 - **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
 - 🟢**Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
@@ -482,7 +483,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 ## 9. Migliorie consigliate (in ordine di priorità)
 
 2. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
-3. **Estrarre le stringhe** in `strings.xml`, revisione accessibilità e supporto a un secondo schermo/screen reader.
+3. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
 4. **Test di sorteggio/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
 5. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
 6. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.

@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.compose.ui.res.stringResource
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.clutches.ClutchDialog
@@ -76,7 +78,8 @@ fun EditChickenScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = rememberPonaroSnackbar()
-    val deathDateError = "La data di dipartita deve essere uguale o successiva a quella di nascita"
+    val deathDateError = stringResource(R.string.edit_death_date_error)
+    val thisChicken = stringResource(R.string.edit_this_chicken)
     var confirmDelete by remember { mutableStateOf(false) }
     var showClutchDialog by remember { mutableStateOf(false) }
     var pendingCamera by remember { mutableStateOf<Uri?>(null) }
@@ -105,23 +108,23 @@ fun EditChickenScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.edit_back))
                     }
                 },
                 title = {
-                    Text(if (state.isNew) "Nuova gallina" else "Modifica gallina", style = MaterialTheme.typography.titleLarge)
+                    Text(if (state.isNew) stringResource(R.string.edit_title_new) else stringResource(R.string.edit_title_edit), style = MaterialTheme.typography.titleLarge)
                 },
                 actions = {
                     if (!state.isNew) {
                         IconButton(onClick = { confirmDelete = true }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "Elimina")
+                            Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.edit_delete_cd))
                         }
                     }
                     if (state.saving) {
                         CircularProgressIndicator(modifier = Modifier.size(22.dp).padding(end = 4.dp), strokeWidth = 2.dp)
                     } else {
                         IconButton(onClick = { viewModel.save(onBack) }) {
-                            Icon(Icons.Rounded.Check, contentDescription = "Salva", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.edit_save_cd), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 },
@@ -172,7 +175,7 @@ fun EditChickenScreen(
                 shape = PonaroShape,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(if (state.isNew) "Aggiungi al pollaio" else "Salva modifiche")
+                Text(if (state.isNew) stringResource(R.string.edit_add_to_coop) else stringResource(R.string.edit_save_changes))
             }
             if (!state.isNew) {
                 OutlinedButton(
@@ -183,7 +186,7 @@ fun EditChickenScreen(
                 ) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Elimina gallina", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.edit_delete_chicken), color = MaterialTheme.colorScheme.error)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -200,8 +203,8 @@ fun EditChickenScreen(
 
     if (confirmDelete) {
         ConfirmDialog(
-            title = "Eliminare ${state.name.ifBlank { "questa gallina" }}?",
-            text = "Verranno eliminate anche le sue covate e le foto.",
+            title = stringResource(R.string.edit_delete_dialog_title, state.name.ifBlank { thisChicken }),
+            text = stringResource(R.string.edit_delete_dialog_text),
             onConfirm = { viewModel.delete(onBack) },
             onDismiss = { confirmDelete = false },
         )
@@ -209,11 +212,9 @@ fun EditChickenScreen(
 
     if (state.askSexChange) {
         ConfirmDialog(
-            title = "Cambiare sesso a ${state.name.ifBlank { "questa gallina" }}?",
-            text = "Se prosegui, le covate associate a questa gallina verranno eliminate. " +
-                "Nelle altre galline verranno rimossi i riferimenti a lei come gallina covatrice " +
-                "e alle sue covate come covata di origine.",
-            confirmLabel = "Transizione 🏳️‍⚧️",
+            title = stringResource(R.string.edit_sex_change_title, state.name.ifBlank { thisChicken }),
+            text = stringResource(R.string.edit_sex_change_text),
+            confirmLabel = stringResource(R.string.edit_sex_change_confirm),
             onConfirm = viewModel::confirmSexChange,
             onDismiss = viewModel::cancelSexChange,
             destructive = false,

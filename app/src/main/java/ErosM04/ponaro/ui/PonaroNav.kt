@@ -1,5 +1,6 @@
 package ErosM04.ponaro.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +64,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ErosM04.ponaro.PonaroApp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.breeds.BreedsScreen
 import ErosM04.ponaro.ui.clutches.ClutchesScreen
 import ErosM04.ponaro.ui.components.PonaroIcons
@@ -74,17 +77,16 @@ import ErosM04.ponaro.ui.zones.ZonesScreen
 /** Voce di navigazione della barra inferiore. */
 private data class Destination(
     val route: String,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
-    val description: String = label,
 )
 
 private val topLevel = listOf(
-    Destination("home", "Home", Icons.Rounded.Home),
-    Destination("breeds", "Razze", Icons.AutoMirrored.Rounded.MenuBook),
-    Destination("zones", "Zone", Icons.Rounded.Place),
-    Destination("clutches", "Covate", Icons.Rounded.Egg),
-    Destination("oven", "Forno", PonaroIcons.OvenGen),
+    Destination("home", R.string.nav_home, Icons.Rounded.Home),
+    Destination("breeds", R.string.nav_breeds, Icons.AutoMirrored.Rounded.MenuBook),
+    Destination("zones", R.string.nav_zones, Icons.Rounded.Place),
+    Destination("clutches", R.string.nav_clutches, Icons.Rounded.Egg),
+    Destination("oven", R.string.nav_oven, PonaroIcons.OvenGen),
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"
@@ -155,6 +157,7 @@ private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClic
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val label = stringResource(destination.labelRes)
     Column(
         modifier = Modifier.weight(1f).fillMaxHeight(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,14 +176,14 @@ private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClic
         ) {
             Icon(
                 destination.icon,
-                contentDescription = destination.description,
+                contentDescription = label,
                 tint = contentColor,
                 modifier = Modifier.size(24.dp),
             )
         }
         Spacer(Modifier.height(4.dp))
         NavLabel(
-            destination.label,
+            label,
             if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

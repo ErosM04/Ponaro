@@ -1,5 +1,6 @@
 package ErosM04.ponaro.ui.theme
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -13,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ErosM04.ponaro.R
 
 /** Colore primario arancione caldo. */
 val WarmOrange = Color(0xFFB4551F)
@@ -45,10 +47,10 @@ val MaleBlue = Color(0xFF5B7FA6)
 val FemaleRose = Color(0xFFC25B6B)
 
 /** Modalità di tema selezionabili dall'utente. */
-enum class ThemeMode(val label: String) {
-    SYSTEM("Dispositivo"),
-    LIGHT("Chiaro"),
-    DARK("Scuro"),
+enum class ThemeMode(@StringRes val labelRes: Int) {
+    SYSTEM(R.string.theme_mode_system),
+    LIGHT(R.string.theme_mode_light),
+    DARK(R.string.theme_mode_dark),
 }
 
 /** Palette di colori per il tema chiaro. */

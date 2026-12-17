@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.ChickenPhoto
@@ -90,6 +92,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     val groups = (if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups)
         .filter { matchesSearch(it.hen.name, query) }
     val totalClutches = groups.sumOf { it.clutches.size }
+    val clutchFormat = stringResource(R.string.clutch_title_format)
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -100,9 +103,9 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = {
                     Column {
-                        Text("Covate", style = MaterialTheme.typography.headlineMedium)
+                        Text(stringResource(R.string.clutch_title), style = MaterialTheme.typography.headlineMedium)
                         Text(
-                            "Totale: $totalClutches",
+                            stringResource(R.string.clutch_total, totalClutches),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -119,7 +122,9 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 val hiding = !hideOven
                                 hideOven = hiding
                                 snackbar.show(
-                                    if (hiding) "Nascoste galline in forno" else "Mostrate galline in forno",
+                                    context.getString(
+                                        if (hiding) R.string.clutch_snackbar_hidden else R.string.clutch_snackbar_shown,
+                                    ),
                                 )
                             },
                             modifier = Modifier.size(40.dp),
@@ -127,9 +132,9 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                             Icon(
                                 if (hideOven) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff,
                                 contentDescription = if (hideOven) {
-                                    "Mostra galline in forno"
+                                    stringResource(R.string.clutch_show_oven)
                                 } else {
-                                    "Nascondi galline in forno"
+                                    stringResource(R.string.clutch_hide_oven)
                                 },
                             )
                         }
@@ -141,7 +146,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 SearchField(
                     query = query,
                     onQueryChange = { query = it },
-                    placeholder = "Cerca covate",
+                    placeholder = stringResource(R.string.clutch_search_placeholder),
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
                 )
             }
@@ -154,7 +159,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 contentColor = fabContent,
                 shape = PonaroShape,
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text("Nuova covata") },
+                text = { Text(stringResource(R.string.clutch_new)) },
             )
         },
     ) { padding ->
@@ -172,20 +177,20 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) { Text("🥚", fontSize = 52.sp) }
                 Text(
-                    "Nessuna covata",
+                    stringResource(R.string.clutch_empty_title),
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.Black,
                     modifier = Modifier.padding(top = 16.dp),
                 )
                 Text(
-                    "Aggiungi una covata scegliendo la gallina covatrice.",
+                    stringResource(R.string.clutch_empty_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Black,
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
         } else if (groups.isEmpty()) {
-            NoSearchResults("Nessuna covata trovata.", Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.clutch_no_results), Modifier.padding(padding))
         } else LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
@@ -245,7 +250,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 if (inOven) {
                                     Icon(
                                         PonaroIcons.OvenGen,
-                                        contentDescription = "In forno",
+                                        contentDescription = stringResource(R.string.clutch_in_oven),
                                         tint = headerContent,
                                         modifier = Modifier.size(20.dp),
                                     )
@@ -254,9 +259,9 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                     if (group.hen.id in hiddenHens) Icons.Rounded.KeyboardArrowDown
                                     else Icons.Rounded.KeyboardArrowUp,
                                     contentDescription = if (group.hen.id in hiddenHens) {
-                                        "Mostra covate di ${group.hen.name}"
+                                        stringResource(R.string.clutch_show_clutches_of, group.hen.name)
                                     } else {
-                                        "Nascondi covate di ${group.hen.name}"
+                                        stringResource(R.string.clutch_hide_clutches_of, group.hen.name)
                                     },
                                     tint = headerContent,
                                 )
@@ -283,7 +288,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                                 onCalendar = {
                                     addClutchToCalendar(
                                         context,
-                                        clutchName(group.hen.name, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay)),
+                                        clutchName(group.hen.name, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
                                         clutch.startDay,
                                         clutchEnd(clutch.startDay, clutch.endDay),
                                     )
@@ -326,10 +331,10 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     }
 
     toDelete?.let { clutch ->
-        val henName = state.chickens[clutch.henId]?.name ?: "gallina"
+        val henName = state.chickens[clutch.henId]?.name ?: stringResource(R.string.clutch_hen_fallback)
         ConfirmDialog(
-            title = "Eliminare la covata?",
-            text = clutchName(henName, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay)),
+            title = stringResource(R.string.clutch_delete_title),
+            text = clutchName(henName, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
             onConfirm = { viewModel.delete(clutch) },
             onDismiss = { toDelete = null },
         )
