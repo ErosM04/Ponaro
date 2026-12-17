@@ -183,7 +183,7 @@ class PonaroLogicTest {
             today = today,
         )
         assertEquals(29, clamped.bounds.ageMaxMonths)
-        assertEquals(29, clamped.filters.ageMaxMonths)
+        assertEquals(null, clamped.filters.ageMaxMonths)
 
         // A previously chosen max below the new bound is left alone.
         val kept = filterChickens(
@@ -212,6 +212,34 @@ class PonaroLogicTest {
         assertEquals(midBirth, dated.filters.birthFrom)
         assertEquals(youngBirth, dated.filters.birthTo)
         assertEquals(listOf(2L, 3L), dated.chickens.map { it.id })
+    }
+
+    @Test
+    fun ageAtTheCurrentMaximumFollowsLaterChangesAndFullRangeIsInactive() {
+        val today = LocalDate.of(2026, 5, 1)
+        val base = listOf(
+            chicken(1, Sex.FEMALE, today, birthMonths = 36, zoneId = 1),
+            chicken(2, Sex.FEMALE, today, birthMonths = 29, zoneId = 2),
+            chicken(3, Sex.MALE, today, birthMonths = 5, zoneId = 2),
+        )
+
+        // Moving the spring back to the full range restores the "no filter" state.
+        val full = filterChickens(base, ChickenFilters(ageMinMonths = 0, ageMaxMonths = 36), today = today)
+        assertEquals(null, full.filters.ageMaxMonths)
+        assertFalse(full.filters.isActive)
+
+        // With a smaller list the max sits at 29; removing the zone filter raises it to 36 and must be followed.
+        val narrowed = filterChickens(
+            base,
+            ChickenFilters(zoneId = 2, ageMinMonths = 10, ageMaxMonths = 29),
+            today = today,
+        )
+        assertEquals(29, narrowed.bounds.ageMaxMonths)
+        assertEquals(null, narrowed.filters.ageMaxMonths)
+        assertTrue(narrowed.filters.isActive)
+        val widened = filterChickens(base, narrowed.filters.copy(zoneId = null), today = today)
+        assertEquals(36, widened.bounds.ageMaxMonths)
+        assertEquals(null, widened.filters.ageMaxMonths)
     }
 
     @Test

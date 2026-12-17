@@ -40,6 +40,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +67,7 @@ import ErosM04.ponaro.data.decodeChickenFilters
 import ErosM04.ponaro.data.encode
 import ErosM04.ponaro.data.monthsLabel
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.zoneColor
 import ErosM04.ponaro.util.formatDate
 import kotlin.math.roundToInt
 
@@ -196,6 +199,7 @@ fun ChickenFilterSheet(
                 }
             }
 
+            val selectedZone = zoneList.getOrNull(selectedZoneIndex - 1)
             PickerField(
                 label = "Zona",
                 selected = zoneOptions[selectedZoneIndex],
@@ -207,6 +211,13 @@ fun ChickenFilterSheet(
                         else -> zoneList[index - 1].id
                     }
                     onChange(filters.copy(zoneId = zoneId))
+                },
+                modifier = Modifier.padding(vertical = 8.dp),
+                optionLeading = { index ->
+                    ZoneSwatch(zoneList.getOrNull(index - 1)?.colorIndex)
+                },
+                selectedLeading = selectedZone?.let { zone ->
+                    { ZoneSwatch(zone.colorIndex) }
                 },
             )
 
@@ -244,14 +255,15 @@ fun ChickenFilterSheet(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = "Aumenta covate minime")
                     }
-                    Text(
-                        "Massimo nella lista: ${bounds.maxClutches}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
+                Text(
+                    "Massimo nella lista: ${bounds.maxClutches}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
+            val selectedBreed = breedList.getOrNull(selectedBreedIndex - 1)
             PickerField(
                 label = "Razza",
                 selected = breedOptions[selectedBreedIndex],
@@ -263,6 +275,13 @@ fun ChickenFilterSheet(
                         else -> breedList[index - 1].id
                     }
                     onChange(filters.copy(breedId = breedId))
+                },
+                modifier = Modifier.padding(vertical = 8.dp),
+                optionLeading = { index ->
+                    breedList.getOrNull(index - 1)?.let { breed -> BreedAvatarSmall(breed) }
+                },
+                selectedLeading = selectedBreed?.let { breed ->
+                    { BreedAvatarSmall(breed) }
                 },
             )
 
@@ -332,6 +351,16 @@ fun ChickenFilterSheet(
             ) { Text("Applica") }
         }
     }
+}
+
+@Composable
+private fun ZoneSwatch(colorIndex: Int?) {
+    if (colorIndex == null) return
+    Box(
+        Modifier
+            .size(18.dp)
+            .background(zoneColor(colorIndex), RoundedCornerShape(5.dp)),
+    )
 }
 
 @Composable
@@ -521,6 +550,7 @@ private fun FilterDateField(
         val initialDay = (epochDay ?: minDay).coerceIn(minDay, maxDay)
         val state = rememberDatePickerState(
             initialSelectedDateMillis = initialDay * 86_400_000L,
+            initialDisplayedMonthMillis = minDay * 86_400_000L,
             selectableDates = selectableDates,
         )
         DatePickerDialog(

@@ -267,7 +267,9 @@ fun filterChickens(
         val ageMin = if (current.ageMinMonths > ageMax) ageMax else current.ageMinMonths.coerceAtLeast(0)
         val ageMaxValue = current.ageMaxMonths?.let { max ->
             val clamped = if (max > ageMax) ageMax else max.coerceAtLeast(0)
-            if (clamped < ageMin) ageMin else clamped
+            val bounded = if (clamped < ageMin) ageMin else clamped
+            // Sitting on the current maximum means "follow the maximum", so a later larger bound is adopted.
+            if (bounded >= ageMax) null else bounded
         }
 
         val (birthMin, birthMax) = birthBoundsFor(base, current, clutchCounts, today, includeDeath)
