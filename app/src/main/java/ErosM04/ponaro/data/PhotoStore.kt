@@ -14,6 +14,21 @@ import java.util.UUID
 import kotlin.math.max
 import kotlin.math.min
 
+/** Trasformazione necessaria per raddrizzare una foto in base al tag EXIF Orientation. */
+data class ExifTransform(val rotationDegrees: Int, val flipHorizontal: Boolean)
+
+/** Converte il valore EXIF Orientation in flip orizzontale seguito da rotazione oraria. */
+internal fun exifTransform(orientation: Int): ExifTransform = when (orientation) {
+    ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> ExifTransform(0, true)
+    ExifInterface.ORIENTATION_ROTATE_180 -> ExifTransform(180, false)
+    ExifInterface.ORIENTATION_FLIP_VERTICAL -> ExifTransform(180, true)
+    ExifInterface.ORIENTATION_TRANSPOSE -> ExifTransform(270, true)
+    ExifInterface.ORIENTATION_ROTATE_90 -> ExifTransform(90, false)
+    ExifInterface.ORIENTATION_TRANSVERSE -> ExifTransform(90, true)
+    ExifInterface.ORIENTATION_ROTATE_270 -> ExifTransform(270, false)
+    else -> ExifTransform(0, false)
+}
+
 /** Compresses photos into the app's internal storage and stores only their file names. */
 object PhotoStore {
     private const val DIR = "photos"
@@ -181,22 +196,23 @@ object PhotoStore {
             decoded
         }
 
-        val rotation = runCatching {
+        val orientation = runCatching {
             resolver.openInputStream(uri)?.use { stream ->
-                when (ExifInterface(stream).getAttributeInt(
+                ExifInterface(stream).getAttributeInt(
                     ExifInterface.TAG_ORIENTATION,
                     ExifInterface.ORIENTATION_NORMAL,
-                )) {
-                    ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                    ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                    ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                    else -> 0f
-                }
-            } ?: 0f
-        }.getOrDefault(0f)
-
-        if (rotation == 0f) return scaled
-        val matrix = Matrix().apply { postRotate(rotation) }
+                )
+            } ?: ExifInterface.ORIENTATION_NORMAL
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+        val transform = exifTransform(orientation)
+        if (!transform.flipHorizontal && transform.rotationDegrees == 0) return scaled
+        val matrix = Matrix().apply {
+            if (transform.flipHorizontal) setScale(-1f, 1f)
+            if (transform.rotationDegrees != 0) {
+                if (transform.flipHorizontal) postRotate(transform.rotationDegrees.toFloat())
+                else setRotate(transform.rotationDegrees.toFloat())
+            }
+        }
         val rotated = Bitmap.createBitmap(scaled, 0, 0, scaled.width, scaled.height, matrix, true)
         if (rotated != scaled) scaled.recycle()
         return rotated

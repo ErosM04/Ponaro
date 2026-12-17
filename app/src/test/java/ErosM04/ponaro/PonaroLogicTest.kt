@@ -1,8 +1,10 @@
 package ErosM04.ponaro
 
 import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
+import androidx.exifinterface.media.ExifInterface
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
+import ErosM04.ponaro.data.ExifTransform
 import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
 import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
 import ErosM04.ponaro.data.FILTER_NO_ID
@@ -14,6 +16,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
 import ErosM04.ponaro.data.customCollisionBreedName
+import ErosM04.ponaro.data.exifTransform
 import ErosM04.ponaro.data.decodeChickenFilters
 import ErosM04.ponaro.data.encode
 import ErosM04.ponaro.data.filterChickens
@@ -68,6 +71,25 @@ class PonaroLogicTest {
         assertEquals("2A 4M", shortAgeLabel(birth, LocalDate.of(2026, 5, 10)))
         assertEquals("2A 5M", shortAgeLabel(birth, LocalDate.of(2026, 5, 20)))
         assertEquals("?", shortAgeLabel(null))
+    }
+
+    @Test
+    fun exifOrientationsMapToFlipAndRotationForAllValues() {
+        val cases = mapOf(
+            ExifInterface.ORIENTATION_UNDEFINED to ExifTransform(0, false),
+            ExifInterface.ORIENTATION_NORMAL to ExifTransform(0, false),
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL to ExifTransform(0, true),
+            ExifInterface.ORIENTATION_ROTATE_180 to ExifTransform(180, false),
+            ExifInterface.ORIENTATION_FLIP_VERTICAL to ExifTransform(180, true),
+            ExifInterface.ORIENTATION_TRANSPOSE to ExifTransform(270, true),
+            ExifInterface.ORIENTATION_ROTATE_90 to ExifTransform(90, false),
+            ExifInterface.ORIENTATION_TRANSVERSE to ExifTransform(90, true),
+            ExifInterface.ORIENTATION_ROTATE_270 to ExifTransform(270, false),
+            99 to ExifTransform(0, false),
+        )
+        cases.forEach { (orientation, expected) ->
+            assertEquals("orientation $orientation", expected, exifTransform(orientation))
+        }
     }
 
     @Test
