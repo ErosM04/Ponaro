@@ -10,6 +10,10 @@ enum class TriFilter { ANY, YES, NO, UNKNOWN }
 /** Sentinel for the "no zone" / "no breed" filter choices. */
 const val FILTER_NO_ID = -1L
 
+/** Date sentinels that keep the departure boundary aligned with the current list bounds. */
+const val FILTER_FOLLOW_MIN_DAY = Long.MIN_VALUE
+const val FILTER_FOLLOW_MAX_DAY = Long.MAX_VALUE
+
 data class ChickenFilters(
     val sex: SexFilter = SexFilter.ANY,
     val laysEggs: Boolean? = null,
@@ -23,7 +27,8 @@ data class ChickenFilters(
     val ornamentale: TriFilter = TriFilter.ANY,
     val nana: TriFilter = TriFilter.ANY,
     val gigante: TriFilter = TriFilter.ANY,
-    val ageMinMonths: Int = 0,
+    /** null = no lower bound, so it follows the minimum (0 months). */
+    val ageMinMonths: Int? = null,
     /** null = no upper bound, so it follows the oldest current chicken. */
     val ageMaxMonths: Int? = null,
     val birthFrom: Long? = null,
@@ -42,7 +47,7 @@ data class ChickenFilters(
             ornamentale != TriFilter.ANY ||
             nana != TriFilter.ANY ||
             gigante != TriFilter.ANY ||
-            ageMinMonths > 0 ||
+            (ageMinMonths ?: 0) > 0 ||
             ageMaxMonths != null ||
             birthFrom != null ||
             birthTo != null ||
@@ -97,7 +102,7 @@ fun ChickenFilters.encode(): String = listOf(
     ornamentale.name,
     nana.name,
     gigante.name,
-    ageMinMonths.toString(),
+    ageMinMonths?.takeIf { it > 0 }?.toString() ?: "",
     ageMaxMonths?.toString() ?: "",
     birthFrom?.toString() ?: "",
     birthTo?.toString() ?: "",
@@ -127,7 +132,7 @@ fun decodeChickenFilters(value: String): ChickenFilters {
         ornamentale = tri(7),
         nana = tri(8),
         gigante = tri(9),
-        ageMinMonths = part(10).toIntOrNull()?.coerceAtLeast(0) ?: 0,
+        ageMinMonths = text(10)?.toIntOrNull()?.takeIf { it > 0 },
         ageMaxMonths = text(11)?.toIntOrNull()?.coerceAtLeast(0),
         birthFrom = long(12),
         birthTo = long(13),
@@ -174,7 +179,27 @@ private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Bool
 
 private fun ChickenFilters.matchesAge(chicken: Chicken, today: LocalDate): Boolean {
     val months = ageInMonths(chicken.birthDate, today)
-    return months >= ageMinMonths && (ageMaxMonths == null || months <= ageMaxMonths)
+    return months >= (ageMinMonths ?: 0) && (ageMaxMonths == null || months <= ageMaxMonths)
+}
+
+private fun resolveFollowDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
+    FILTER_FOLLOW_MIN_DAY -> min
+    FILTER_FOLLOW_MAX_DAY -> max
+    else -> value
+}
+
+private fun normalizeDeathFrom(value: Long?, min: Long?, max: Long?): Long? {
+    if (min == null || max == null || value == null) return null
+    if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
+    val clamped = value.coerceIn(min, max)
+    return if (clamped == min) FILTER_FOLLOW_MIN_DAY else clamped
+}
+
+private fun normalizeDeathTo(value: Long?, min: Long?, max: Long?): Long? {
+    if (min == null || max == null || value == null) return null
+    if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
+    val clamped = value.coerceIn(min, max)
+    return if (clamped == max) FILTER_FOLLOW_MAX_DAY else clamped
 }
 
 private fun matchesDateRange(value: Long?, from: Long?, to: Long?): Boolean {
@@ -264,10 +289,14 @@ fun filterChickens(
     while (rounds < 8) {
         rounds++
         val ageMax = ageMaxFor(base, current, clutchCounts, today, includeDeath)
-        val ageMin = if (current.ageMinMonths > ageMax) ageMax else current.ageMinMonths.coerceAtLeast(0)
+        val ageMin = current.ageMinMonths?.let { min ->
+            val bounded = min.coerceAtLeast(0).coerceAtMost(ageMax)
+            // Sitting on the current minimum (0) means "follow the minimum".
+            if (bounded == 0) null else bounded
+        }
         val ageMaxValue = current.ageMaxMonths?.let { max ->
             val clamped = if (max > ageMax) ageMax else max.coerceAtLeast(0)
-            val bounded = if (clamped < ageMin) ageMin else clamped
+            val bounded = if (clamped < (ageMin ?: 0)) ageMin ?: 0 else clamped
             // Sitting on the current maximum means "follow the maximum", so a later larger bound is adopted.
             if (bounded >= ageMax) null else bounded
         }
@@ -286,17 +315,13 @@ fun filterChickens(
         if (birthFrom != null && birthTo != null && birthFrom > birthTo) birthTo = birthFrom
 
         val (deathMin, deathMax) = deathBoundsFor(base, current, clutchCounts, today, includeDeath)
-        val deathFrom = if (deathMin == null || deathMax == null) {
-            null
-        } else {
-            current.deathFrom?.coerceIn(deathMin, deathMax)
+        val deathFrom = normalizeDeathFrom(current.deathFrom, deathMin, deathMax)
+        var deathTo = normalizeDeathTo(current.deathTo, deathMin, deathMax)
+        val resolvedFrom = resolveFollowDay(deathFrom, deathMin, deathMax)
+        val resolvedTo = resolveFollowDay(deathTo, deathMin, deathMax)
+        if (resolvedFrom != null && resolvedTo != null && resolvedFrom > resolvedTo) {
+            deathTo = normalizeDeathTo(resolvedFrom, deathMin, deathMax)
         }
-        var deathTo = if (deathMin == null || deathMax == null) {
-            null
-        } else {
-            current.deathTo?.coerceIn(deathMin, deathMax)
-        }
-        if (deathFrom != null && deathTo != null && deathFrom > deathTo) deathTo = deathFrom
 
         val maxClutches = maxClutchesFor(base, current, clutchCounts, today, includeDeath)
         val minClutches = current.minClutches.coerceIn(0, maxClutches)

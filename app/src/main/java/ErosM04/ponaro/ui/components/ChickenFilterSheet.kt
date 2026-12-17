@@ -57,6 +57,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.ChickenFilters
+import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
+import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
 import ErosM04.ponaro.data.FILTER_NO_ID
 import ErosM04.ponaro.data.FilterBounds
 import ErosM04.ponaro.data.FilterResult
@@ -295,7 +297,7 @@ fun ChickenFilterSheet(
 
             FilterSection("Età") {
                 val maxAge = bounds.ageMaxMonths
-                val minAge = filters.ageMinMonths.coerceIn(0, maxAge)
+                val minAge = (filters.ageMinMonths ?: 0).coerceIn(0, maxAge)
                 val maxAgeSelected = (filters.ageMaxMonths ?: maxAge).coerceIn(minAge, maxAge)
                 Text(
                     "${monthsLabel(minAge)} – ${monthsLabel(maxAgeSelected)}",
@@ -310,8 +312,8 @@ fun ChickenFilterSheet(
                             val newMax = range.endInclusive.roundToInt().coerceIn(newMin, maxAge)
                             onChange(
                                 filters.copy(
-                                    ageMinMonths = newMin,
-                                    ageMaxMonths = newMax,
+                                    ageMinMonths = newMin.takeIf { it > 0 },
+                                    ageMaxMonths = newMax.takeIf { it < maxAge },
                                 ),
                             )
                         },
@@ -423,8 +425,10 @@ private fun DateRangeFields(
 ) {
     val min = if (useBirth) bounds.birthMin else bounds.deathMin
     val max = if (useBirth) bounds.birthMax else bounds.deathMax
-    val from = if (useBirth) filters.birthFrom else filters.deathFrom
-    val to = if (useBirth) filters.birthTo else filters.deathTo
+    val rawFrom = if (useBirth) filters.birthFrom else filters.deathFrom
+    val rawTo = if (useBirth) filters.birthTo else filters.deathTo
+    val from = resolveDay(rawFrom, min, max)
+    val to = resolveDay(rawTo, min, max)
     val enabled = min != null && max != null
     FilterSection(title) {
         Row(
@@ -436,14 +440,20 @@ private fun DateRangeFields(
                 epochDay = from,
                 minDay = min,
                 maxDay = max,
+                defaultDay = min ?: 0L,
                 enabled = enabled,
                 onPick = { day ->
                     if (useBirth) {
                         val newTo = to?.let { if (it < day) day else it }
                         onChange(filters.copy(birthFrom = day, birthTo = newTo))
                     } else {
-                        val newTo = to?.let { if (it < day) day else it }
-                        onChange(filters.copy(deathFrom = day, deathTo = newTo))
+                        val fromValue = if (day == min) FILTER_FOLLOW_MIN_DAY else day
+                        val newTo = if (to != null && to < day) {
+                            if (day == max) FILTER_FOLLOW_MAX_DAY else day
+                        } else {
+                            rawTo
+                        }
+                        onChange(filters.copy(deathFrom = fromValue, deathTo = newTo))
                     }
                 },
                 onClear = {
@@ -457,14 +467,20 @@ private fun DateRangeFields(
                 epochDay = to,
                 minDay = min,
                 maxDay = max,
+                defaultDay = max ?: 0L,
                 enabled = enabled,
                 onPick = { day ->
                     if (useBirth) {
                         val newFrom = from?.let { if (it > day) day else it }
                         onChange(filters.copy(birthTo = day, birthFrom = newFrom))
                     } else {
-                        val newFrom = from?.let { if (it > day) day else it }
-                        onChange(filters.copy(deathTo = day, deathFrom = newFrom))
+                        val toValue = if (day == max) FILTER_FOLLOW_MAX_DAY else day
+                        val newFrom = if (from != null && from > day) {
+                            if (day == min) FILTER_FOLLOW_MIN_DAY else day
+                        } else {
+                            rawFrom
+                        }
+                        onChange(filters.copy(deathTo = toValue, deathFrom = newFrom))
                     }
                 },
                 onClear = {
@@ -477,6 +493,12 @@ private fun DateRangeFields(
     }
 }
 
+private fun resolveDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
+    FILTER_FOLLOW_MIN_DAY -> min
+    FILTER_FOLLOW_MAX_DAY -> max
+    else -> value
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FilterDateField(
@@ -484,6 +506,7 @@ private fun FilterDateField(
     epochDay: Long?,
     minDay: Long?,
     maxDay: Long?,
+    defaultDay: Long,
     enabled: Boolean,
     onPick: (Long) -> Unit,
     onClear: () -> Unit,
@@ -547,10 +570,9 @@ private fun FilterDateField(
                 }
             }
         }
-        val initialDay = (epochDay ?: minDay).coerceIn(minDay, maxDay)
+        val initialDay = (epochDay ?: defaultDay).coerceIn(minDay, maxDay)
         val state = rememberDatePickerState(
             initialSelectedDateMillis = initialDay * 86_400_000L,
-            initialDisplayedMonthMillis = minDay * 86_400_000L,
             selectableDates = selectableDates,
         )
         DatePickerDialog(

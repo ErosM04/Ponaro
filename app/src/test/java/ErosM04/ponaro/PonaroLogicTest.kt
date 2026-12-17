@@ -2,6 +2,8 @@ package ErosM04.ponaro
 
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
+import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
+import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
 import ErosM04.ponaro.data.FILTER_NO_ID
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
@@ -225,8 +227,14 @@ class PonaroLogicTest {
 
         // Moving the spring back to the full range restores the "no filter" state.
         val full = filterChickens(base, ChickenFilters(ageMinMonths = 0, ageMaxMonths = 36), today = today)
+        assertEquals(null, full.filters.ageMinMonths)
         assertEquals(null, full.filters.ageMaxMonths)
         assertFalse(full.filters.isActive)
+
+        // Any concrete minimum at 0 follows the minimum again (0 months).
+        val minAtZero = filterChickens(base, ChickenFilters(ageMinMonths = 0), today = today)
+        assertEquals(null, minAtZero.filters.ageMinMonths)
+        assertFalse(minAtZero.filters.isActive)
 
         // With a smaller list the max sits at 29; removing the zone filter raises it to 36 and must be followed.
         val narrowed = filterChickens(
@@ -287,6 +295,66 @@ class PonaroLogicTest {
         assertEquals(listOf(2L), oven.chickens.map { it.id })
         assertEquals(departed.deathDate, oven.bounds.deathMin)
         assertEquals(departed.deathDate, oven.bounds.deathMax)
+    }
+
+    @Test
+    fun departureRangeFollowsItsMinAndMaxBounds() {
+        val today = LocalDate.of(2026, 5, 1)
+        val base = listOf(
+            chicken(1, Sex.FEMALE, today, birthMonths = 12).copy(deathDate = 10L),
+            chicken(2, Sex.FEMALE, today, birthMonths = 12).copy(deathDate = 20L),
+            chicken(3, Sex.FEMALE, today, birthMonths = 12).copy(deathDate = 30L),
+        )
+        val counts = mapOf(2L to 1, 3L to 1)
+
+        // With only hens 2 and 3 the bounds are 20..30; the chosen min/max become follow sentinels.
+        val narrowed = filterChickens(
+            base,
+            ChickenFilters(minClutches = 1, deathFrom = 10L, deathTo = 30L),
+            counts,
+            today,
+            includeDeath = true,
+        )
+        assertEquals(listOf(2L, 3L), narrowed.chickens.map { it.id })
+        assertEquals(20L, narrowed.bounds.deathMin)
+        assertEquals(30L, narrowed.bounds.deathMax)
+        assertEquals(FILTER_FOLLOW_MIN_DAY, narrowed.filters.deathFrom)
+        assertEquals(FILTER_FOLLOW_MAX_DAY, narrowed.filters.deathTo)
+
+        // Removing the clutch filter widens the bounds back to 10..30 and the sentinels follow them.
+        val widened = filterChickens(
+            base,
+            narrowed.filters.copy(minClutches = 0),
+            counts,
+            today,
+            includeDeath = true,
+        )
+        assertEquals(10L, widened.bounds.deathMin)
+        assertEquals(30L, widened.bounds.deathMax)
+        assertEquals(listOf(1L, 2L, 3L), widened.chickens.map { it.id })
+        assertEquals(FILTER_FOLLOW_MIN_DAY, widened.filters.deathFrom)
+        assertEquals(FILTER_FOLLOW_MAX_DAY, widened.filters.deathTo)
+
+        // A concrete date inside the bounds is kept as-is; clearing stays cleared.
+        val inside = filterChickens(
+            base,
+            ChickenFilters(deathFrom = 20L, deathTo = 29L),
+            today = today,
+            includeDeath = true,
+        )
+        assertEquals(20L, inside.filters.deathFrom)
+        assertEquals(29L, inside.filters.deathTo)
+        assertEquals(listOf(2L), inside.chickens.map { it.id })
+
+        val home = filterChickens(
+            base,
+            ChickenFilters(deathFrom = FILTER_FOLLOW_MIN_DAY, deathTo = FILTER_FOLLOW_MAX_DAY),
+            today = today,
+            includeDeath = false,
+        )
+        assertEquals(null, home.filters.deathFrom)
+        assertEquals(null, home.filters.deathTo)
+        assertEquals(listOf(1L, 2L, 3L), home.chickens.map { it.id })
     }
 
     private fun chicken(
