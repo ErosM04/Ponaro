@@ -67,7 +67,7 @@ app/src/main/
 │   │   ├── components/SearchComponents.kt  SettingsIconButton, SearchIconButton, SearchField, matchesSearch, NoSearchResults
 │   │   ├── components/Badges.kt     SexBadge, AgeBadge, EggBadge, ZoneBadge, ZoneSwatch (condiviso da editor e filtri)
 │   │   ├── components/CharacteristicComponents.kt  ZoneHeaderTile, CharacteristicChip/Chips, TriStateField
-│   │   ├── components/FormFields.kt limitText, PickerField, DateField, CounterField, FormSection, FormRow, MiniLabel, SpacerHorizontal
+│   │   ├── components/FormFields.kt limitText, PickerField, DateField, CounterField, FormSection
 │   │   ├── components/Dialogs.kt    ConfirmDialog, ErrorMessage, DialogConfirmButton, DialogDismissButton
 │   │   ├── components/ChickenCardParts.kt  SortMenu, Detail, ChickenPhoto (condivisi Home/Forno/Covate) e filterZoneGroups
 │   │   ├── components/ChickenFilterSheet.kt Tasto filtri, pannello filtri e RangeSlider età
@@ -243,7 +243,7 @@ Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) c
 
 ### Foto e ritaglio
 
-`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file, `PhotoStore.thumbFile(context, name)` restituisce la versione ridotta se esiste (altrimenti l'originale) e `PhotoStore.delete(context, name)` elimina entrambe: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate. Nel form gallina le foto si riordinano con le frecce sui thumbnail: la prima è la principale mostrata in Home. Nel form di una gallina in forno le foto sono mostrate ma non modificabili (niente aggiunta, rimozione o riordino). Nella tile espansa della Home le foto extra escludono la principale, già visibile in cima alla tile. All'avvio `PonaroApp` chiama `PhotoStore.deleteOrphans`, che elimina i file di `filesDir/photos` non referenziati da `chickens.photos`, `breeds.photos` o `breeds.photo` insieme alle relative thumbnail, e cancella le thumbnail senza originale referenziato.
+`PhotoStore.loadPreview` decodifica un'immagine orientata (max 1600 px) per `ImageCropperDialog`, che mostra un riquadro 4:3 con pan e pinch-zoom. Il risultato viene passato a `PhotoStore.saveBitmap`, che scala a lato massimo 1200 px e salva JPEG qualità 82 in `filesDir/photos`, restituendo **solo il nome file**. `PhotoStore.file(context, name)` risolve il file, `PhotoStore.thumbFile(context, name)` restituisce la versione ridotta se esiste (altrimenti l'originale) e `PhotoStore.delete(context, name)` elimina entrambe: il database non contiene mai path assoluti, così un backup è portabile tra dispositivi. `PhotoStore.import` resta disponibile per import senza crop. La fotocamera usa un file temporaneo in `cacheDir/camera` esposto tramite FileProvider (`${applicationId}.fileprovider`). Le foto vengono eliminate quando si rimuove la gallina o una foto da un form esistente; se il form viene abbandonato, `EditChickenViewModel.onCleared` cancella le foto caricate ma non salvate. Se però un'aggiunta è ancora in corso in `addPhoto` o il processo termina prima di `onCleared`, il file può restare su disco fino alla pulizia all'avvio successivo. Nel form gallina le foto si riordinano con le frecce sui thumbnail: la prima è la principale mostrata in Home. Nel form di una gallina in forno le foto sono mostrate ma non modificabili (niente aggiunta, rimozione o riordino). Nella tile espansa della Home le foto extra escludono la principale, già visibile in cima alla tile. All'avvio `PonaroApp` chiama `PhotoStore.deleteOrphans`, che elimina i file di `filesDir/photos` non referenziati da `chickens.photos`, `breeds.photos` o `breeds.photo` insieme alle relative thumbnail, e cancella le thumbnail senza originale referenziato.
 
 ### Thumbnail e “Velocizza app”
 
@@ -350,7 +350,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 `update/UpdateViewModel` (creato in `MainActivity`) e `update/ReleaseNotes.kt` gestiscono il self-update; la UI dei dialoghi è `ui/update/UpdateDialogs.kt`.
 
 - **Controllo**: all'avvio `GET https://api.github.com/repos/ErosM04/Ponaro/releases/latest` con `User-Agent` (obbligatorio per GitHub) e `HttpURLConnection`, senza librerie HTTP. Il tag viene confrontato numericamente con `versionName` letto da `PackageManager` (`isNewerVersion`), quindi `0.10.0` risulta maggiore di `0.9.9` e il prefisso `v` è ignorato. Offline, errori HTTP o tag non più recente non mostrano nulla. `/releases/latest` esclude già draft e prerelease; il codice controlla comunque `draft`/`prerelease`.
-- **Note**: `parseReleaseNotes` legge il `body` markdown della release: i titoli (`#`, `##`, `###` o una riga di solo grassetto) aprono una sezione e solo le voci di elenco (`-`, `*`, `+` o numerate) diventano righe, quindi la prosa prima o dopo un elenco viene ignorata; le sezioni senza voci vengono scartate (così sparisce il titolo `## App - v1.0.0` in testa). Bullet e formattazione inline (grassetto, backtick, link markdown) vengono normalizzati in testo semplice. Ogni sezione è una card tinta con l'icona del titolo, il numero di voci in un badge arrotondato a destra e ogni voce in un box più scuro (scrim nero al 10% in tema chiaro e al 35% in tema scuro sopra la card, così resta più scuro della sezione in entrambi i temi) con pallino `primary`; oltre 5 voci compare "Mostra tutto (N nascoste)" che espande la sezione e diventa "Mostra meno" (`rememberSaveable`). Le icone dipendono dal titolo: Feature Seasonal and Gifts per "funzionalità", Construction per "modifiche" / "cambiamenti" / "changes", Bug Report per "bug fix" e Frame Bug per "problemi noti" / "known problems" / "known bugs" (`PonaroIcons`). Il dialog le mostra in un'area scorrevole, quindi il formato è libero: basta usare titoli e elenchi nel body della release.
+- **Note**: `parseReleaseNotes` legge il `body` markdown della release: i titoli (`#`, `##`, `###` o una riga di solo grassetto) aprono una sezione e solo le voci di elenco (`-`, `*`, `+` o numerate) diventano righe, quindi la prosa prima o dopo un elenco viene ignorata; le sezioni senza voci vengono scartate (così sparisce il titolo `## App - v1.0.0` in testa). Bullet e formattazione inline (grassetto, backtick, link markdown) vengono normalizzati in testo semplice. Ogni sezione è una card tinta con l'icona del titolo, il numero di voci in un badge arrotondato a destra e ogni voce in un box più scuro (scrim nero al 10% in tema chiaro e al 35% in tema scuro sopra la card, così resta più scuro della sezione in entrambi i temi) con pallino `primary`; oltre 5 voci compare "Mostra tutto (N nascoste)" che espande la sezione e diventa "Mostra meno" (`rememberSaveable`). Le icone dipendono dal titolo: Feature Seasonal and Gifts per "funzionalità", Construction per "modifiche" / "cambiamenti" / "changes", Bug Report per "bug fix" e Frame Bug per "problemi noti" / "known problems" / "known bugs" (`PonaroIcons`). I dialoghi di aggiornamento si adattano all'altezza del contenuto e occupano al massimo il 90% dell'altezza dello schermo; le note scorrono nello spazio rimanente, quindi il formato è libero: basta usare titoli ed elenchi nel body della release.
 - **Download**: al tocco di "Aggiorna" il file viene scaricato in `cacheDir/update/Ponaro.apk` con progresso determinato da `Content-Length` e dialog non dismissabile. La cartella viene svuotata all'avvio del ViewModel e prima di ogni tentativo; un download fallito cancella il parziale e mostra un dialog di errore con "Riprova". Il download riprende solo dopo che il permesso è concesso.
 - **Permesso e installazione**: `REQUEST_INSTALL_PACKAGES` è dichiarato nel manifest, ma il consenso si chiede solo dopo "Aggiorna": se `canRequestPackageInstalls()` è falso si apre `ACTION_MANAGE_UNKNOWN_APP_SOURCES` per il package e, al ritorno in `onResume`, il download parte da solo se il permesso è stato concesso. A download finito l'APK viene esposto con il `FileProvider` esistente (`cache-path` `update/` in `file_paths.xml`) e aperto con `ACTION_VIEW` + `application/vnd.android.package-archive`, lasciando l'installazione ad Android.
 - **Firma**: l'APK della release deve essere firmato con la stessa chiave dell'app installata e avere un `versionCode` maggiore, altrimenti Android rifiuta la sostituzione. I file in cache non vengono inclusi nel backup.
@@ -395,7 +395,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:assembleRelease
 ```
 
-APK di debug: `app/build/outputs/apk/release/app-release.apk`.
+APK di release: `app/build/outputs/apk/release/app-release.apk`.
 
 Perché l'aggiornamento in-app funzioni, ad ogni release vanno aumentati **sia** `versionName` sia `versionCode` in `app/build.gradle.kts`, l'APK va allegato alla release con nome `Ponaro.apk` (l'URL `releases/latest/download/Ponaro.apk` è fisso nel codice) e il testo delle novità va scritto nel body della release con titoli e elenchi, come descritto in §5.
 
@@ -436,12 +436,14 @@ Modificare `seedBreeds` in `PonaroDatabase.kt`. L'inserimento è idempotente (`i
 ---
 
 ## 8. Problemi noti e limiti attuali
-L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che per tale motivo potrebbe anche non vernir sistemato.
+L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che per tale motivo potrebbe anche non venire sistemato.
 
 ### Dati e persistenza
 
 - 🟢**Pulizia foto solo all'avvio**: `PhotoStore.deleteOrphans` gira in `PonaroApp.onCreate`; gli orfani creati durante una sessione restano fino al prossimo avvio.
+- **Aggiunta foto asincrona**: `EditChickenViewModel.addPhoto` salva su `Dispatchers.IO`. Se il form viene chiuso o si preme Salva mentre l'operazione è ancora in corso, la foto può non essere inclusa nella gallina salvata e il file restare orfano fino al prossimo avvio.
 - **Nessuna transazione foto/DB**: la vecchia foto razza viene cancellata al salvataggio ma senza transazione con il DB; un errore di salvataggio può perdere l'immagine.
+- **Import backup non atomico**: foto e database vengono sostituiti in passi separati; un errore dopo la copia delle foto ma prima/durante la sostituzione del DB può lasciare foto e database disallineati. Dopo un import riuscito il riavvio automatico può chiudere l'app sul launcher senza riaprirla (osservato su emulatore), richiedendo un avvio manuale.
 - **Pulizia delle covate legata al form**: le covate vengono cancellate solo se il sesso viene cambiato dalla form della gallina; modifiche future al sesso fatte altrove devono chiamare `PonaroRepository.saveChickenClearingClutches` (o `clearClutchesOf`) a mano.
 - **Backup senza merge**: l'import sostituisce database e foto (le foto non presenti nell'archivio vengono cancellate) e riavvia l'app; non c'è import parziale o unione dei dati. Il manifest ha `format = 1` e le preferenze: nessuna cifratura né controllo di integrità dei singoli file.
 
@@ -452,7 +454,6 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.
 - **EXIF**: vengono gestite le rotazioni 90/180/270, non le orientazioni con flip.
 - **Ritaglio**: il crop è sempre 4:3 (non scelto dall'utente) e se l'immagine non decodifica resta solo lo spinner, senza messaggio d'errore.
-- **Note di rilascio**: l'elenco delle sezioni è in un'area scorrevole alta al massimo 340 dp; con più sezioni e con “Mostra tutto” attivo si scorre dentro il dialog, su schermi bassi lo spazio è poco.
 
 ### Prestazioni e thumbnail
 
@@ -465,8 +466,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 - 🟢**Stato iniziale Home**: parte con lista vuota e può mostrare per un attimo "Il pollaio è vuoto" prima dell'emissione del Flow.
 - **Solo italiano**: i testi UI sono centralizzati in `res/values/strings.xml`, ma non c'è ancora una traduzione in altre lingue né una cartella `values-xx`; restano in codice stringhe di dominio/seed, nomi automatici e formattazione date/età.
-- **File UI**: i file oltre ~400 righe sono stati spezzati in componenti nella stessa cartella (`HomeCards`, `OvenCards`, `ClutchCards`, `BreedCard`, `BreedEditorSheet`, `SettingsComponents`/`SettingsDialogs`, `EditChicken*` section) e i componenti condivisi stanno in `ui/components`; `Common.kt` è stato diviso in `SearchComponents`, `Badges`, `CharacteristicComponents`, `FormFields` e `Dialogs`. La logica comune di ordinamento/raggruppamento è in `data/ChickenSorting.kt`, quella di filtro dei gruppi in `filterZoneGroups`.
-- **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini della note di rilascio sono decorativi e non hanno descrizione.
+- **Accessibilità**: non è stata fatta una revisione sistematica di contrasto, dimensioni minime e TalkBack; i pallini delle note di rilascio sono decorativi e non hanno descrizione.
 - 🟢**Conteggio "galline"**: la Home usa il femminile anche quando ci sono galli.
 - **Tema**: il colore dinamico di Android non è supportato, per mantenere la palette calda.
 - 🟢**Snackbar**: `PonaroSnackbarHost` usa un contenuto custom e ignora azioni e dismiss; galleggia sotto l'app bar e può coprire la prima riga della lista finché resta visibile.
@@ -474,7 +474,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ### Test e strumenti
 
-- **Solo test unitari JVM** su logica pura (nomi, covate, età, versioni, parsing note). Non ci sono test di Room, repository o UI Compose: cancellazioni a cascata, cambio sesso con pulizia delle covate, migrazioni e flussi di ritaglio non sono coperti.
+- **Solo test unitari JVM** su logica pura (nomi, covate, età, thumbnail, limiti input, ordinamento zone fissate, filtri, versioni, parsing note). Non ci sono test di Room, repository o UI Compose: cancellazioni a cascata, cambio sesso con pulizia delle covate, migrazioni e flussi di ritaglio non sono coperti.
 - **Test su emulatore**: durante lo sviluppo un emulatore headless ha mostrato un ANR della System UI; l'app si avviava e renderizzava correttamente. Non è un problema dell'app, ma va tenuto presente per test automatici.
 - **Lint/CI assenti**: nessun workflow o controllo automatico oltre alla build.
 
@@ -482,13 +482,12 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-2. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
-3. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
-4. **Test di sorteggio/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
-5. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
-6. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-7. **Albero genealogico** delle ascendenze, utile per la selezione.
-8. **Altezza note di rilascio** legata allo schermo (es. `fillMaxHeight(0.7f)`) invece dei 340 dp fissi.
+1. **Chiave asset separata** (o nome bloccato) per le razze predefinite. Nel caso di import vecchi cambiare i nomi delle razze custom che collidono
+2. **Localizzazione**: aggiungere `values-en/strings.xml` (o altre lingue) e revisione accessibilità/TalkBack; i testi sono già in un unico `strings.xml`.
+3. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
+4. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
+5. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+6. **Albero genealogico** delle ascendenze, utile per la selezione.
 
 ---
 
@@ -497,7 +496,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 - La UI è Compose; lo stato arriva dai ViewModel; il dominio sta nel repository.
 - Non toccare la configurazione Gradle senza motivo: Kotlin è integrato in AGP 9 e KSP richiede il flag in `gradle.properties`.
 - Prima di aggiungere campi, incrementare la versione, scrivere una `Migration` in `data/Migrations.kt` e committare il nuovo schema in `app/schemas/`; da 8 in poi una migrazione mancante blocca l'apertura del DB.
-- Le foto orfane vengono ripulite all'avvio; un file importato in un form e non ancora salvato viene eliminato solo se l'app viene riavviata prima del salvataggio.
+- Le foto orfane vengono ripulite all'avvio; `EditChickenViewModel.onCleared` elimina le foto non salvate del form, ma un'aggiunta asincrona ancora in corso o un processo terminato prima del cleanup può lasciare orfani fino al prossimo avvio.
 - Le thumbnail per “Velocizza app” stanno in `filesDir/thumbnails`, non nel DB né nei backup; `thumbFile` fa fallback sull'originale. Attivare/disattivare l'opzione e l'import cancellano o rigenerano le copie.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
 - I filtri galline passano da `filterChickens` in `data/ChickenFilters.kt`: Home usa `includeDeath = false`, Forno `includeDeath = true`; i valori normalizzati vanno riscritti nello stato della schermata.
