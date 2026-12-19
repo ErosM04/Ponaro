@@ -12,13 +12,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Egg
-import androidx.compose.material.icons.rounded.Grass
-import androidx.compose.material.icons.rounded.Pets
-import androidx.compose.material.icons.rounded.SetMeal
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -33,27 +32,61 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.formatSignedEuro
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
+import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 
-/** Icona Material associata a una categoria di movimento. */
-internal fun categoryIcon(category: MovementCategory): ImageVector = when (category) {
-    MovementCategory.EGGS -> Icons.Rounded.Egg
-    MovementCategory.FEED -> Icons.Rounded.Grass
-    MovementCategory.MEAT -> Icons.Rounded.SetMeal
-    MovementCategory.CHICKEN -> Icons.Rounded.Pets
-    MovementCategory.OTHER -> Icons.Rounded.Category
+/** Colore dei glifi delle categorie: bianco in tema scuro, scuro in tema chiaro. */
+@Composable
+internal fun categoryIconTint(): Color = if (ponaroDarkTheme()) Color.White else Color(0xFF2A1B12)
+
+/** Icona della categoria: asset Coil per Carne e Pollo, vettoriale per le altre. */
+@Composable
+internal fun MovementCategoryIcon(
+    category: MovementCategory,
+    modifier: Modifier = Modifier,
+    tint: Color = categoryIconTint(),
+) {
+    val asset = when (category) {
+        MovementCategory.MEAT -> "file:///android_asset/icons/meat.png"
+        MovementCategory.CHICKEN -> "file:///android_asset/icons/chicken.png"
+        else -> null
+    }
+    if (asset != null) {
+        AsyncImage(
+            model = asset,
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.tint(tint),
+            contentScale = ContentScale.Fit,
+        )
+    } else {
+        Icon(
+            when (category) {
+                MovementCategory.EGGS -> Icons.Rounded.Egg
+                MovementCategory.FEED -> PonaroIcons.Wheat
+                else -> Icons.Rounded.Category
+            },
+            contentDescription = null,
+            tint = tint,
+            modifier = modifier,
+        )
+    }
 }
 
 /** Menu di ordinamento dei movimenti nell'app bar dei Conti. */
@@ -79,30 +112,58 @@ internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy)
     }
 }
 
-/** Widget con il bilancio totale dei movimenti visibili. */
+/** Widget con il bilancio attuale, il valore precedente e la varianza. */
 @Composable
-internal fun BalanceCard(balanceCents: Long, modifier: Modifier = Modifier) {
+internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifier: Modifier = Modifier) {
     Surface(
         shape = PonaroShape,
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(
+        Row(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 stringResource(R.string.conti_balance),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
             )
-            Text(
-                formatSignedEuro(balanceCents),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = amountColor(balanceCents),
-            )
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        formatSignedEuro(balanceCents),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = amountColor(balanceCents),
+                    )
+                    if (balanceCents > previousBalanceCents) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.TrendingUp,
+                            contentDescription = null,
+                            tint = amountColor(1),
+                            modifier = Modifier.size(26.dp),
+                        )
+                    } else if (balanceCents < previousBalanceCents) {
+                        Icon(
+                            Icons.AutoMirrored.Rounded.TrendingDown,
+                            contentDescription = null,
+                            tint = amountColor(-1),
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                }
+                Text(
+                    formatSignedEuro(previousBalanceCents),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -134,12 +195,7 @@ internal fun MovementCard(
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    categoryIcon(movement.category),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp),
-                )
+                MovementCategoryIcon(movement.category, Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(

@@ -34,8 +34,9 @@ fun defaultIncome(category: MovementCategory): Boolean = when (category) {
     MovementCategory.FEED, MovementCategory.OTHER -> false
 }
 
-/** La carne usa i kg di default; le altre categorie i pezzi. */
-fun defaultIsKg(category: MovementCategory): Boolean = category == MovementCategory.MEAT
+/** Carne e Mangime usano i kg di default; le altre categorie i pezzi. */
+fun defaultIsKg(category: MovementCategory): Boolean =
+    category == MovementCategory.MEAT || category == MovementCategory.FEED
 
 /** Compone il nome mostrato: prefisso di vendita/acquisto solo se il movimento non e a zero. */
 fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: String): String =

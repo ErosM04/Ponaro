@@ -101,6 +101,8 @@ fun ContiScreen(
         titleOf,
     ) { categoryLabels.getValue(it) }
     val balance = visible.sumOf { it.amountCents }
+    val latestMovement = visible.maxWithOrNull(compareBy<Movement> { it.date }.thenBy { it.id })
+    val previousBalance = balance - (latestMovement?.amountCents ?: 0L)
     val (fabContainer, fabContent) = ponaroFabColors()
 
     Scaffold(
@@ -176,7 +178,7 @@ fun ContiScreen(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             shape = PonaroShape,
                             elevation = FloatingActionButtonDefaults.elevation(4.dp),
-                            icon = { Icon(categoryIcon(category), contentDescription = null) },
+                            icon = { MovementCategoryIcon(category, Modifier.size(24.dp)) },
                             text = { Text(stringResource(category.labelRes)) },
                         )
                     }
@@ -211,7 +213,7 @@ fun ContiScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "balance") {
-                BalanceCard(balance)
+                BalanceCard(balance, previousBalance)
             }
             item(key = "movements_header") {
                 Text(

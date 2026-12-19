@@ -220,6 +220,7 @@ class PonaroLogicTest {
         assertFalse(defaultIncome(MovementCategory.FEED))
         assertFalse(defaultIncome(MovementCategory.OTHER))
         assertTrue(defaultIsKg(MovementCategory.MEAT))
+        assertTrue(defaultIsKg(MovementCategory.FEED))
         assertFalse(defaultIsKg(MovementCategory.EGGS))
 
         val eggs = Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = 10)

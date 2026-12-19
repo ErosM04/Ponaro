@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
@@ -33,6 +34,10 @@ data class MovementEditorState(
     val amount: String = "",
     val income: Boolean = true,
     val date: Long = LocalDate.now().toEpochDay(),
+    val ovenChickens: List<Chicken> = emptyList(),
+    val nameError: String? = null,
+    val quantityError: String? = null,
+    val amountError: String? = null,
     val saving: Boolean = false,
     val error: String? = null,
 )
@@ -48,7 +53,10 @@ class MovementEditorViewModel(
         MovementEditorState(
             loading = movementId != 0L,
             category = category,
-            name = if (category == MovementCategory.OTHER) "" else application.getString(category.labelRes),
+            name = when (category) {
+                MovementCategory.EGGS, MovementCategory.FEED -> application.getString(category.labelRes)
+                else -> ""
+            },
             isKg = defaultIsKg(category),
             income = defaultIncome(category),
         ),
@@ -56,38 +64,48 @@ class MovementEditorViewModel(
     val state = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repository.chickens().collect { list ->
+                _state.update { it.copy(ovenChickens = list.filter { chicken -> chicken.inOven }) }
+            }
+        }
         if (movementId != 0L) {
             viewModelScope.launch {
-                repository.movementOnce(movementId)?.let { movement ->
-                    _state.value = MovementEditorState(
-                        loading = false,
-                        id = movement.id,
-                        category = movement.category,
-                        name = movement.name,
-                        quantity = formatQuantityInput(movement.quantity),
-                        isKg = movement.isKg,
-                        amount = centsToInput(movement.amountCents),
-                        income = if (movement.amountCents > 0) true
-                        else if (movement.amountCents < 0) false
-                        else defaultIncome(movement.category),
-                        date = movement.date,
-                    )
-                } ?: _state.update { it.copy(loading = false) }
+                val movement = repository.movementOnce(movementId)
+                _state.update { previous ->
+                    if (movement == null) {
+                        previous.copy(loading = false)
+                    } else {
+                        previous.copy(
+                            loading = false,
+                            id = movement.id,
+                            category = movement.category,
+                            name = movement.name,
+                            quantity = formatQuantityInput(movement.quantity),
+                            isKg = movement.isKg,
+                            amount = centsToInput(movement.amountCents),
+                            income = if (movement.amountCents > 0) true
+                            else if (movement.amountCents < 0) false
+                            else defaultIncome(movement.category),
+                            date = movement.date,
+                        )
+                    }
+                }
             }
         }
     }
 
     /** Imposta il nome prodotto. */
-    fun setName(value: String) = _state.update { it.copy(name = value) }
+    fun setName(value: String) = _state.update { it.copy(name = value, nameError = null) }
 
     /** Imposta il testo della quantita. */
-    fun setQuantity(value: String) = _state.update { it.copy(quantity = value, error = null) }
+    fun setQuantity(value: String) = _state.update { it.copy(quantity = value, quantityError = null) }
 
     /** Imposta se la quantita e espressa in kg (solo categoria Altro). */
-    fun setQuantityType(isKg: Boolean) = _state.update { it.copy(isKg = isKg, error = null) }
+    fun setQuantityType(isKg: Boolean) = _state.update { it.copy(isKg = isKg, quantityError = null) }
 
     /** Imposta il testo dell'importo in euro, senza segno. */
-    fun setAmount(value: String) = _state.update { it.copy(amount = value, error = null) }
+    fun setAmount(value: String) = _state.update { it.copy(amount = value, amountError = null) }
 
     /** Sceglie tra entrata (valore positivo) e uscita (valore negativo). */
     fun setIncome(value: Boolean) = _state.update { it.copy(income = value) }
@@ -100,21 +118,33 @@ class MovementEditorViewModel(
         val quantity = parseQuantity(s.quantity)
         val cents = parseEuroToCents(s.amount)
         val app = getApplication<Application>()
-        val error = when {
-            name.isEmpty() -> app.getString(R.string.conti_error_name)
-            quantity == null -> app.getString(R.string.conti_error_quantity)
-            cents == null -> app.getString(R.string.conti_error_amount)
-            else -> null
-        }
-        if (error != null) {
-            _state.update { it.copy(error = error) }
+        val nameError = if (name.isEmpty()) app.getString(R.string.conti_error_name) else null
+        val quantityError = if (quantity == null) app.getString(R.string.conti_error_quantity) else null
+        val amountError = if (cents == null) app.getString(R.string.conti_error_amount) else null
+        if (nameError != null || quantityError != null || amountError != null) {
+            _state.update {
+                it.copy(
+                    nameError = nameError,
+                    quantityError = quantityError,
+                    amountError = amountError,
+                    error = null,
+                )
+            }
             return
         }
-        _state.update { it.copy(saving = true, error = null) }
+        _state.update {
+            it.copy(
+                saving = true,
+                nameError = null,
+                quantityError = null,
+                amountError = null,
+                error = null,
+            )
+        }
         viewModelScope.launch {
             try {
                 val isKg = when (s.category) {
-                    MovementCategory.MEAT -> true
+                    MovementCategory.MEAT, MovementCategory.FEED -> true
                     MovementCategory.OTHER -> s.isKg
                     else -> false
                 }

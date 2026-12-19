@@ -452,10 +452,12 @@
     <string name="conti_editor_edit">Modifica movimento</string>
     <string name="conti_back">Indietro</string>
     <string name="conti_product_label">Nome prodotto</string>
+    <string name="conti_chicken_label">Nome pollo</string>
+    <string name="conti_chicken_choose">Scegli</string>
     <string name="conti_quantity_label">Quantità</string>
     <string name="conti_quantity_label_kg">Quantità (kg)</string>
     <string name="conti_quantity_number">Numero</string>
-    <string name="conti_quantity_kg">kg</string>
+    <string name="conti_quantity_kg">Kilogrammi</string>
     <string name="conti_quantity_slider_cd">Tipo di quantità</string>
     <string name="conti_amount_label">Movimento (€)</string>
     <string name="conti_amount_slider_cd">Tipo di movimento</string>

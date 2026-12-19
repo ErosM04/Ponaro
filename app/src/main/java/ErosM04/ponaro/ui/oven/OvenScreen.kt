@@ -20,8 +20,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +77,8 @@ import ErosM04.ponaro.ui.components.SortMenu
 import ErosM04.ponaro.ui.components.ZoneHeaderTile
 import ErosM04.ponaro.ui.components.filterZoneGroups
 import ErosM04.ponaro.ui.components.matchesSearch
+import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.ui.theme.ponaroFabColors
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -83,6 +88,7 @@ import kotlinx.coroutines.launch
 fun OvenScreen(
     repository: PonaroRepository,
     onEdit: (Long) -> Unit,
+    onHome: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -105,6 +111,7 @@ fun OvenScreen(
     }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
+    val (fabContainer, fabContent) = ponaroFabColors()
     val filterResult = remember(state.chickens, state.clutchCounts, filters) {
         filterChickens(
             state.chickens,
@@ -203,6 +210,17 @@ fun OvenScreen(
                 }
             }
             }
+        },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(
+                onClick = onHome,
+                containerColor = fabContainer,
+                contentColor = fabContent,
+                shape = PonaroShape,
+                elevation = FloatingActionButtonDefaults.elevation(6.dp),
+                icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                text = { Text(stringResource(R.string.nav_home)) },
+            )
         },
     ) { padding ->
         if (state.chickens.isEmpty()) {

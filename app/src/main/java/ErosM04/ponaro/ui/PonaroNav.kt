@@ -214,11 +214,11 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     LaunchedEffect(currentRoute) {
         when (currentRoute) {
             "oven" -> ovenMode = true
-            "home", "conti" -> ovenMode = false
+            "home" -> ovenMode = false
         }
     }
     val tabs = if (ovenMode) {
-        listOf(ovenDestination) + topLevel.subList(1, topLevel.lastIndex) + homeDestination
+        listOf(ovenDestination) + topLevel.subList(1, topLevel.size)
     } else {
         topLevel
     }
@@ -261,10 +261,6 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
             "home" -> {
                 ovenMode = false
                 openTopLevel("home")
-            }
-            "conti" -> {
-                ovenMode = false
-                openTopLevel("conti")
             }
             else -> openTopLevel(route)
         }
@@ -386,6 +382,7 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                         OvenScreen(
                             repository = repository,
                             onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                            onHome = { navigateTab("home") },
                             onOpenSettings = openSettings,
                         )
                     }
