@@ -218,7 +218,12 @@ object Backup {
             }
             val tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null)
                 .use { cursor -> buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) } }
-            require(tables.containsAll(listOf("chickens", "breeds", "zones", "clutches"))) {
+            val required = if (db.version >= 12) {
+                listOf("chickens", "breeds", "zones", "clutches", "movements")
+            } else {
+                listOf("chickens", "breeds", "zones", "clutches")
+            }
+            require(tables.containsAll(required)) {
                 context.getString(R.string.backup_error_not_ponaro_db)
             }
         }

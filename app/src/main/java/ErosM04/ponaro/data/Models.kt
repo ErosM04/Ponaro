@@ -1,11 +1,13 @@
 package ErosM04.ponaro.data
 
+import androidx.annotation.StringRes
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import androidx.room.ColumnInfo
+import ErosM04.ponaro.R
 
 /** Sesso di una gallina. */
 enum class Sex { MALE, FEMALE }
@@ -191,6 +193,30 @@ data class Clutch(
     val endDay: Long? = null,
     val eggs: Int? = null,
     val chicks: Int? = null,
+)
+
+/** Categoria di un movimento economico. */
+enum class MovementCategory(@StringRes val labelRes: Int) {
+    EGGS(R.string.conti_category_eggs),
+    FEED(R.string.conti_category_feed),
+    MEAT(R.string.conti_category_meat),
+    CHICKEN(R.string.conti_category_chicken),
+    OTHER(R.string.conti_category_other),
+}
+
+/** Entrata o uscita economica registrata nella schermata Conti. */
+@Entity(tableName = "movements")
+data class Movement(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val category: MovementCategory,
+    val name: String,
+    val quantity: Double = 1.0,
+    /** True when [quantity] is expressed in kilograms instead of pieces. */
+    val isKg: Boolean = false,
+    /** Positive for income, negative for expense, zero for a neutral movement. */
+    val amountCents: Long = 0,
+    /** Epoch day. */
+    val date: Long = 0,
 )
 
 /** Impostazioni globali salvate nel database. */

@@ -12,6 +12,13 @@ enum class SortBy(@StringRes val labelRes: Int) {
     DEPARTURE(R.string.data_sort_departure),
 }
 
+/** Criteri di ordinamento disponibili per la schermata Conti. */
+enum class MovementSortBy(@StringRes val labelRes: Int) {
+    DATE(R.string.data_sort_date),
+    NAME(R.string.data_sort_name),
+    CATEGORY(R.string.data_sort_category),
+}
+
 /** Defaults used when Home and Forno open; changed from Settings. */
 data class AppDefaults(
     val sortBy: SortBy = SortBy.NAME,
@@ -19,8 +26,15 @@ data class AppDefaults(
     val grid: Boolean = false,
 )
 
+/** Defaults used when Conti opens; changed from Settings. */
+data class MovementDefaults(
+    val sortBy: MovementSortBy = MovementSortBy.DATE,
+    val ascending: Boolean = false,
+)
+
 /** The screen whose defaults are being edited in Settings. */
 enum class DefaultTarget(@StringRes val labelRes: Int) {
     HOME(R.string.data_target_home),
     OVEN(R.string.data_target_oven),
+    CONTI(R.string.data_target_conti),
 }

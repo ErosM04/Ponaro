@@ -8,6 +8,11 @@ import ErosM04.ponaro.data.ExifTransform
 import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
 import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
 import ErosM04.ponaro.data.FILTER_NO_ID
+import ErosM04.ponaro.data.Movement
+import ErosM04.ponaro.data.MovementCategory
+import ErosM04.ponaro.data.MovementFilters
+import ErosM04.ponaro.data.MovementSortBy
+import ErosM04.ponaro.data.MovementTypeFilter
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.SexFilter
@@ -17,6 +22,17 @@ import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.data.customCollisionBreedName
+import ErosM04.ponaro.data.decodeMovementFilters
+import ErosM04.ponaro.data.defaultIncome
+import ErosM04.ponaro.data.defaultIsKg
+import ErosM04.ponaro.data.filterMovements
+import ErosM04.ponaro.data.formatQuantityInput
+import ErosM04.ponaro.data.formatSignedEuro
+import ErosM04.ponaro.data.movementDisplayName
+import ErosM04.ponaro.data.movementSignedCents
+import ErosM04.ponaro.data.parseEuroToCents
+import ErosM04.ponaro.data.parseQuantity
+import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.data.exifTransform
 import ErosM04.ponaro.data.decodeChickenFilters
 import ErosM04.ponaro.data.encode
@@ -167,6 +183,64 @@ class PonaroLogicTest {
         assertTrue(clutchIsFull(3, 3))
         assertTrue(clutchIsFull(3, 4))
         assertTrue(clutchIsFull(0, 0))
+    }
+
+    @Test
+    fun movementAmountParsingQuantityAndSignWork() {
+        assertEquals(1250L, parseEuroToCents("12,50"))
+        assertEquals(1250L, parseEuroToCents("12.5"))
+        assertEquals(0L, parseEuroToCents("0"))
+        assertEquals(null, parseEuroToCents(""))
+        assertEquals(null, parseEuroToCents("12,345"))
+        assertEquals(null, parseEuroToCents("-5"))
+        assertEquals(null, parseEuroToCents("abc"))
+        assertEquals(1.0, parseQuantity("1")!!, 0.0)
+        assertEquals(1.5, parseQuantity("1,5")!!, 0.0)
+        assertEquals(null, parseQuantity("0"))
+        assertEquals(null, parseQuantity("x"))
+        assertEquals("1", formatQuantityInput(1.0))
+        assertEquals("1,5", formatQuantityInput(1.5))
+        assertEquals(1250L, movementSignedCents(1250L, true))
+        assertEquals(-1250L, movementSignedCents(1250L, false))
+        assertTrue(formatSignedEuro(1250L).startsWith("+"))
+        assertTrue(formatSignedEuro(-1250L).startsWith("-"))
+        assertFalse(formatSignedEuro(0L).startsWith("+"))
+        assertFalse(formatSignedEuro(0L).startsWith("-"))
+    }
+
+    @Test
+    fun movementTitlesCategoriesAndFiltersWork() {
+        assertTrue(defaultIncome(MovementCategory.EGGS))
+        assertTrue(defaultIncome(MovementCategory.MEAT))
+        assertTrue(defaultIncome(MovementCategory.CHICKEN))
+        assertFalse(defaultIncome(MovementCategory.FEED))
+        assertFalse(defaultIncome(MovementCategory.OTHER))
+        assertTrue(defaultIsKg(MovementCategory.MEAT))
+        assertFalse(defaultIsKg(MovementCategory.EGGS))
+
+        val eggs = Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = 10)
+        val feed = Movement(id = 2, category = MovementCategory.FEED, name = "Mangime", amountCents = -1200, date = 11)
+        val zero = Movement(id = 3, category = MovementCategory.OTHER, name = "Regalo", amountCents = 0, date = 12)
+        assertEquals("Vend. Uova", movementDisplayName(eggs, "Vend.", "Acq."))
+        assertEquals("Acq. Mangime", movementDisplayName(feed, "Vend.", "Acq."))
+        assertEquals("Regalo", movementDisplayName(zero, "Vend.", "Acq."))
+
+        val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
+        val all = listOf(eggs, feed, zero)
+        assertEquals(listOf(1L), filterMovements(all, MovementFilters(type = MovementTypeFilter.INCOME), "", titleOf).movements.map { it.id })
+        assertEquals(listOf(2L), filterMovements(all, MovementFilters(type = MovementTypeFilter.EXPENSE), "", titleOf).movements.map { it.id })
+        assertEquals(listOf(1L, 3L), filterMovements(all, MovementFilters(maxAbsCents = 600), "", titleOf).movements.map { it.id })
+        assertEquals(listOf(2L), filterMovements(all, MovementFilters(minAbsCents = 600), "", titleOf).movements.map { it.id })
+        assertEquals(listOf(2L), filterMovements(all, MovementFilters(categories = setOf(MovementCategory.FEED)), "", titleOf).movements.map { it.id })
+        assertEquals(listOf(1L), filterMovements(all, MovementFilters(), "uova", titleOf).movements.map { it.id })
+
+        val labels = { c: MovementCategory -> c.name }
+        assertEquals(listOf(3L, 2L, 1L), sortMovements(all, MovementSortBy.DATE, false, titleOf, labels).map { it.id })
+        assertEquals(listOf(2L, 3L, 1L), sortMovements(all, MovementSortBy.NAME, true, titleOf, labels).map { it.id })
+        assertEquals(listOf(1L, 2L, 3L), sortMovements(all, MovementSortBy.CATEGORY, true, titleOf, labels).map { it.id })
+
+        val filters = MovementFilters(MovementTypeFilter.INCOME, setOf(MovementCategory.EGGS), 100, 900)
+        assertEquals(filters, decodeMovementFilters(filters.encode()))
     }
 
     @Test

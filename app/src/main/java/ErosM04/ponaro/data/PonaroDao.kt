@@ -55,6 +55,22 @@ interface PonaroDao {
     @Query("SELECT * FROM breeds")
     suspend fun allBreedsOnce(): List<Breed>
 
+    /** Elenco di tutti i movimenti, dal piu recente. */
+    @Query("SELECT * FROM movements ORDER BY date DESC, id DESC")
+    fun movements(): Flow<List<Movement>>
+
+    /** Restituisce un movimento per identificativo. */
+    @Query("SELECT * FROM movements WHERE id = :id")
+    suspend fun movementOnce(id: Long): Movement?
+
+    /** Inserisce un movimento e ne restituisce l'id. */
+    @Insert
+    suspend fun insertMovement(movement: Movement): Long
+
+    /** Aggiorna un movimento esistente. */
+    @Update
+    suspend fun updateMovement(movement: Movement)
+
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun settings(): Flow<AppSettings?>

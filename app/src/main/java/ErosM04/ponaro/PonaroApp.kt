@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.core.content.edit
 import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.DefaultTarget
+import ErosM04.ponaro.data.MovementDefaults
+import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
@@ -35,8 +37,12 @@ class PonaroApp : Application() {
 
     lateinit var ovenDefaults: StateFlow<AppDefaults>
         private set
+
+    lateinit var contiDefaults: StateFlow<MovementDefaults>
+        private set
     private val _homeDefaults = MutableStateFlow(AppDefaults())
     private val _ovenDefaults = MutableStateFlow(AppDefaults())
+    private val _contiDefaults = MutableStateFlow(MovementDefaults())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -58,8 +64,15 @@ class PonaroApp : Application() {
             ascending = prefs.getBoolean("ascendingOven", true),
             grid = prefs.getBoolean("gridOven", false),
         )
+        _contiDefaults.value = MovementDefaults(
+            sortBy = runCatching {
+                MovementSortBy.valueOf(prefs.getString("sortByConti", null) ?: MovementSortBy.DATE.name)
+            }.getOrDefault(MovementSortBy.DATE),
+            ascending = prefs.getBoolean("ascendingConti", false),
+        )
         homeDefaults = _homeDefaults.asStateFlow()
         ovenDefaults = _ovenDefaults.asStateFlow()
+        contiDefaults = _contiDefaults.asStateFlow()
         repository = PonaroRepository(PonaroDatabase.build(this).also { database = it })
         // shortcut: startup sweep only, new orphans wait for the next launch.
         cleanupScope.launch {
@@ -102,6 +115,18 @@ class PonaroApp : Application() {
         prefs.edit { putBoolean(if (target == DefaultTarget.HOME) "grid" else "gridOven", grid) }
     }
 
+    /** Salva l'ordinamento predefinito dei Conti. */
+    fun setDefaultMovementSort(value: MovementSortBy) {
+        _contiDefaults.value = _contiDefaults.value.copy(sortBy = value)
+        prefs.edit { putString("sortByConti", value.name) }
+    }
+
+    /** Salva l'ordine predefinito dei Conti. */
+    fun setDefaultMovementOrder(ascending: Boolean) {
+        _contiDefaults.value = _contiDefaults.value.copy(ascending = ascending)
+        prefs.edit { putBoolean("ascendingConti", ascending) }
+    }
+
     /** Legge un criterio di ordinamento dalle preferenze. */
     private fun readSort(key: String): SortBy =
         runCatching { SortBy.valueOf(prefs.getString(key, null) ?: SortBy.NAME.name) }.getOrDefault(SortBy.NAME)
@@ -117,6 +142,9 @@ class PonaroApp : Application() {
             .put("theme", theme.value.name)
             .put("home", defaults(homeDefaults.value))
             .put("oven", defaults(ovenDefaults.value))
+            .put("conti", JSONObject()
+                .put("sortBy", contiDefaults.value.sortBy.name)
+                .put("ascending", contiDefaults.value.ascending))
     }
 
     /** Restores settings from a backup manifest; missing values keep the current ones. */
@@ -125,9 +153,11 @@ class PonaroApp : Application() {
         val mode = runCatching { ThemeMode.valueOf(settings.optString("theme")) }.getOrDefault(theme.value)
         val home = readDefaults(settings.optJSONObject("home"), homeDefaults.value)
         val oven = readDefaults(settings.optJSONObject("oven"), ovenDefaults.value)
+        val conti = readMovementDefaults(settings.optJSONObject("conti"), contiDefaults.value)
         theme.value = mode
         _homeDefaults.value = home
         _ovenDefaults.value = oven
+        _contiDefaults.value = conti
         // The app restarts right after an import, so write synchronously.
         prefs.edit(commit = true) {
             putString("theme", mode.name)
@@ -137,7 +167,18 @@ class PonaroApp : Application() {
             putString("sortByOven", oven.sortBy.name)
             putBoolean("ascendingOven", oven.ascending)
             putBoolean("gridOven", oven.grid)
+            putString("sortByConti", conti.sortBy.name)
+            putBoolean("ascendingConti", conti.ascending)
         }
+    }
+
+    /** Legge le preferenze predefinite dei Conti da un oggetto JSON. */
+    private fun readMovementDefaults(json: JSONObject?, fallback: MovementDefaults): MovementDefaults {
+        if (json == null) return fallback
+        return MovementDefaults(
+            sortBy = runCatching { MovementSortBy.valueOf(json.optString("sortBy")) }.getOrDefault(fallback.sortBy),
+            ascending = json.optBoolean("ascending", fallback.ascending),
+        )
     }
 
     /** Legge le preferenze predefinite da un oggetto JSON. */

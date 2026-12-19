@@ -75,8 +75,11 @@
     <string name="data_sort_added">Data di aggiunta</string>
     <string name="data_sort_zone">Zona</string>
     <string name="data_sort_departure">Data di dipartita</string>
+    <string name="data_sort_date">Data</string>
+    <string name="data_sort_category">Categoria</string>
     <string name="data_target_home">Home</string>
     <string name="data_target_oven">Forno</string>
+    <string name="data_target_conti">Conti</string>
     <!-- home -->
 
     <string name="home_title">Ponaro</string>
@@ -317,6 +320,7 @@
     <string name="nav_zones">Zone</string>
     <string name="nav_clutches">Covate</string>
     <string name="nav_oven">Forno</string>
+    <string name="nav_conti">Conti</string>
     <!-- settings -->
 
     <!-- Settings screen -->
@@ -328,6 +332,7 @@
     <string name="settings_section_screen">Schermata</string>
     <string name="settings_target_home_subtitle">Ordinamento della Home</string>
     <string name="settings_target_oven_subtitle">Ordinamento del Forno, con data di dipartita</string>
+    <string name="settings_target_conti_subtitle">Ordinamento della schermata Conti</string>
     <string name="settings_section_sort">Ordinamento predefinito</string>
     <string name="settings_section_order">Ordine predefinito</string>
     <string name="settings_order_ascending">Crescente</string>
@@ -370,7 +375,7 @@
     <string name="backup_exported">Backup esportato</string>
     <string name="backup_export_failed">Esportazione non riuscita: %1$s</string>
     <string name="backup_import_confirm_title">Importare il backup?</string>
-    <string name="backup_import_confirm_text">Tutte le galline, razze, zone, covate e foto attuali verranno sostituite dai dati dell\'archivio. L\'app si riavvierà.</string>
+    <string name="backup_import_confirm_text">Tutte le galline, razze, zone, covate, movimenti e foto attuali verranno sostituite dai dati dell\'archivio. L\'app si riavvierà.</string>
     <string name="backup_import_confirm_button">Importa</string>
     <string name="backup_unknown_version">sconosciuta</string>
     <string name="backup_import_error_title">Errore nell\'import del backup</string>
@@ -408,6 +413,59 @@
     <string name="update_show_all">Mostra tutto (%1$d)</string>
     <string name="update_error_http">HTTP %1$d</string>
     <string name="update_error_unstable">release non stabile</string>
+
+    <!-- Conti -->
+    <string name="conti_title">Conti</string>
+    <string name="conti_balance">Bilancio</string>
+    <string name="conti_movements">Movimenti</string>
+    <string name="conti_add">Aggiungi</string>
+    <string name="conti_cancel">Annulla</string>
+    <string name="conti_search_placeholder">Cerca movimenti</string>
+    <string name="conti_no_movements">Nessun movimento registrato.</string>
+    <string name="conti_no_results">Nessun movimento trovato.</string>
+    <string name="conti_order_asc">Ordinamento crescente</string>
+    <string name="conti_order_desc">Ordinamento decrescente</string>
+    <string name="conti_sort">Ordina movimenti</string>
+    <string name="conti_edit_cd">Modifica movimento</string>
+    <string name="conti_category_eggs">Uova</string>
+    <string name="conti_category_feed">Mangime</string>
+    <string name="conti_category_meat">Carne</string>
+    <string name="conti_category_chicken">Pollo</string>
+    <string name="conti_category_other">Altro</string>
+    <string name="conti_sale_prefix">Vend.</string>
+    <string name="conti_purchase_prefix">Acq.</string>
+    <string name="conti_unit_kg">kg</string>
+    <string name="conti_unit_pieces">pz</string>
+
+    <!-- Conti: filtri -->
+    <string name="conti_filter_type">Tipo</string>
+    <string name="conti_filter_all">Tutti</string>
+    <string name="conti_filter_income">Entrate</string>
+    <string name="conti_filter_expense">Uscite</string>
+    <string name="conti_filter_category">Categoria</string>
+    <string name="conti_filter_amount">Importo</string>
+    <string name="conti_filter_amount_range">%1$s - %2$s</string>
+    <string name="conti_filter_amount_hint">Dagli importi della lista, in valore assoluto</string>
+
+    <!-- Conti: editor movimento -->
+    <string name="conti_editor_new">Nuovo movimento</string>
+    <string name="conti_editor_edit">Modifica movimento</string>
+    <string name="conti_back">Indietro</string>
+    <string name="conti_product_label">Nome prodotto</string>
+    <string name="conti_quantity_label">Quantità</string>
+    <string name="conti_quantity_label_kg">Quantità (kg)</string>
+    <string name="conti_quantity_number">Numero</string>
+    <string name="conti_quantity_kg">kg</string>
+    <string name="conti_quantity_slider_cd">Tipo di quantità</string>
+    <string name="conti_amount_label">Movimento (€)</string>
+    <string name="conti_amount_slider_cd">Tipo di movimento</string>
+    <string name="conti_income">Entrata</string>
+    <string name="conti_expense">Uscita</string>
+    <string name="conti_confirm">Conteggia</string>
+    <string name="conti_error_name">Inserisci il nome del prodotto</string>
+    <string name="conti_error_quantity">Inserisci una quantità valida</string>
+    <string name="conti_error_amount">Inserisci un importo valido</string>
+    <string name="conti_error_save">Salvataggio non riuscito</string>
 
     <!-- Scorciatoie statiche -->
     <string name="shortcut_new_chicken_short">Nuova gallina</string>

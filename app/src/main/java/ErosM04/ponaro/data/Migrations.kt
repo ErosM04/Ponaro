@@ -97,3 +97,20 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
         resolveBreedNameCollisions(db, PonaroDatabase.defaultBreedNames())
     }
 }
+
+/** Adds the movements table used by the Conti screen. */
+internal val MIGRATION_11_12 = object : Migration(11, 12) {
+    /** Crea la tabella dei movimenti economici. */
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `movements` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`category` TEXT NOT NULL, " +
+                "`name` TEXT NOT NULL, " +
+                "`quantity` REAL NOT NULL, " +
+                "`isKg` INTEGER NOT NULL, " +
+                "`amountCents` INTEGER NOT NULL, " +
+                "`date` INTEGER NOT NULL)",
+        )
+    }
+}

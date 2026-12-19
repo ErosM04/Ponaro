@@ -19,6 +19,19 @@ class PonaroRepository(private val db: PonaroDatabase) {
     fun chicken(id: Long) = dao.chicken(id)
     /** Osserva le covate di una gallina. */
     fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
+    /** Osserva tutti i movimenti. */
+    fun movements() = dao.movements()
+
+    /** Restituisce un movimento per identificativo. */
+    suspend fun movementOnce(id: Long) = dao.movementOnce(id)
+
+    /** Salva un movimento nuovo o esistente. */
+    suspend fun saveMovement(movement: Movement): Long =
+        if (movement.id == 0L) dao.insertMovement(movement) else {
+            dao.updateMovement(movement)
+            movement.id
+        }
+
     /** Osserva le impostazioni globali. */
     fun settings() = dao.settings()
     /** Indica se la modalità veloce è attiva. */
