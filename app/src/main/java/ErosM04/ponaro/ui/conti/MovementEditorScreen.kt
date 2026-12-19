@@ -72,10 +72,10 @@ private fun FieldError(message: String?) {
     }
 }
 
-/** Pallino accanto all'etichetta non selezionata di uno slider a due opzioni. */
+/** Pallino mostrato dentro la barra dal lato dell'opzione non selezionata. */
 @Composable
-private fun SliderDot(color: Color) {
-    Box(Modifier.size(7.dp).background(color, CircleShape))
+private fun SliderDot(color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(7.dp).background(color, CircleShape))
 }
 
 /** Slider a due opzioni con barra sempre colorata e pallino sull'opzione non selezionata. */
@@ -89,53 +89,49 @@ private fun MovementOptionSlider(
     contentDesc: String,
     modifier: Modifier = Modifier,
 ) {
-    val inactiveColor = color.copy(alpha = 0.28f)
+    val inactiveColor = androidx.compose.ui.graphics.lerp(MaterialTheme.colorScheme.surface, color, 0.28f)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                Text(
-                    leftLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (!rightSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (!rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (rightSelected) SliderDot(inactiveColor)
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp),
-            ) {
-                if (!rightSelected) SliderDot(inactiveColor)
-                Text(
-                    rightLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (rightSelected) FontWeight.Bold else FontWeight.Normal,
-                    color = if (rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                leftLabel,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (!rightSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (!rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                rightLabel,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (rightSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Slider(
-            value = if (rightSelected) 1f else 0f,
-            onValueChange = { onSelectedChange(it >= 0.5f) },
-            valueRange = 0f..1f,
-            colors = SliderDefaults.colors(
-                thumbColor = color,
-                activeTrackColor = color,
-                inactiveTrackColor = color,
-                activeTickColor = Color.Transparent,
-                inactiveTickColor = Color.Transparent,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = contentDesc },
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Slider(
+                value = if (rightSelected) 1f else 0f,
+                onValueChange = { onSelectedChange(it >= 0.5f) },
+                valueRange = 0f..1f,
+                colors = SliderDefaults.colors(
+                    thumbColor = color,
+                    activeTrackColor = color,
+                    inactiveTrackColor = color,
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = contentDesc },
+            )
+            SliderDot(
+                inactiveColor,
+                Modifier
+                    .align(if (rightSelected) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = 12.dp),
+            )
+        }
     }
 }
 
@@ -170,6 +166,7 @@ fun MovementEditorScreen(
     )
     val amountSignColor = if (state.income) amountColor(1) else amountColor(-1)
     val pickerChicken = state.category == MovementCategory.MEAT || state.category == MovementCategory.CHICKEN
+    val hideQuantity = state.category == MovementCategory.CHICKEN
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -239,7 +236,7 @@ fun MovementEditorScreen(
                     )
                     FieldError(state.nameError)
                 }
-                if (!pickerChicken) {
+                if (!hideQuantity) {
                     OutlinedTextField(
                         value = state.quantity,
                         onValueChange = viewModel::setQuantity,

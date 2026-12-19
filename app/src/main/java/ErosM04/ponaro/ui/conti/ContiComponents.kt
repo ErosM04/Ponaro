@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
@@ -124,49 +126,66 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(R.string.conti_balance),
-                style = MaterialTheme.typography.titleLarge,
-                color = if (ponaroDarkTheme()) Color.White else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        formatSignedEuro(balanceCents),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = amountColor(balanceCents),
-                    )
-                    if (balanceCents > previousBalanceCents) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.TrendingUp,
-                            contentDescription = null,
-                            tint = amountColor(1),
-                            modifier = Modifier.size(26.dp),
-                        )
-                    } else if (balanceCents < previousBalanceCents) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.TrendingDown,
-                            contentDescription = null,
-                            tint = amountColor(-1),
-                            modifier = Modifier.size(26.dp),
-                        )
-                    }
-                }
+        Layout(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+            content = {
                 Text(
-                    formatSignedEuro(previousBalanceCents),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.conti_balance),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (ponaroDarkTheme()) Color.White else MaterialTheme.colorScheme.onSurface,
                 )
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            formatSignedEuro(balanceCents),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = amountColor(balanceCents),
+                        )
+                        if (balanceCents > previousBalanceCents) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.TrendingUp,
+                                contentDescription = null,
+                                tint = amountColor(1),
+                                modifier = Modifier.size(26.dp),
+                            )
+                        } else if (balanceCents < previousBalanceCents) {
+                            Icon(
+                                Icons.AutoMirrored.Rounded.TrendingDown,
+                                contentDescription = null,
+                                tint = amountColor(-1),
+                                modifier = Modifier.size(26.dp),
+                            )
+                        }
+                    }
+                    Text(
+                        formatSignedEuro(previousBalanceCents),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+        ) { measurables, constraints ->
+            val title = measurables[0].measure(Constraints())
+            val values = measurables[1].measure(Constraints())
+            val spacing = 12.dp.roundToPx()
+            val width = constraints.maxWidth
+            if (title.width + spacing + values.width <= width) {
+                val height = maxOf(title.height, values.height)
+                layout(width, height) {
+                    title.placeRelative(0, (height - title.height) / 2)
+                    values.placeRelative(width - values.width, (height - values.height) / 2)
+                }
+            } else {
+                val gap = 4.dp.roundToPx()
+                val height = title.height + gap + values.height
+                layout(width, height) {
+                    title.placeRelative(0, 0)
+                    values.placeRelative(0, title.height + gap)
+                }
             }
         }
     }

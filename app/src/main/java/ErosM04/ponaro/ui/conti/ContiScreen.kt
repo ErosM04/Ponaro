@@ -250,6 +250,7 @@ fun ContiScreen(
                 items(visible, key = { it.id }) { movement ->
                     val isChickenTile = movement.category == MovementCategory.MEAT ||
                         movement.category == MovementCategory.CHICKEN
+                    val hideQuantity = movement.category == MovementCategory.CHICKEN
                     val unit = stringResource(
                         if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
                     )
@@ -257,7 +258,7 @@ fun ContiScreen(
                         movement = movement,
                         title = titleOf(movement),
                         dateText = formatDate(movement.date),
-                        quantityText = if (isChickenTile) null
+                        quantityText = if (hideQuantity) null
                         else "${formatQuantityInput(movement.quantity)} $unit",
                         chicken = if (isChickenTile) state.chickensByName[movement.name] else null,
                         onEdit = { onEditMovement(movement) },

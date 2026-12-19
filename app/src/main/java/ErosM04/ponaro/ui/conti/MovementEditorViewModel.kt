@@ -115,8 +115,8 @@ class MovementEditorViewModel(
         val s = _state.value
         if (s.saving) return
         val name = s.name.trim()
-        val isChickenCategory = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
-        val quantity = if (isChickenCategory) 1.0 else parseQuantity(s.quantity)
+        val hideQuantity = s.category == MovementCategory.CHICKEN
+        val quantity = if (hideQuantity) 1.0 else parseQuantity(s.quantity)
         val cents = parseEuroToCents(s.amount)
         val app = getApplication<Application>()
         val nameError = if (name.isEmpty()) app.getString(R.string.conti_error_name) else null
