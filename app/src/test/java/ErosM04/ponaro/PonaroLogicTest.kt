@@ -15,6 +15,7 @@ import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
+import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.data.customCollisionBreedName
 import ErosM04.ponaro.data.exifTransform
 import ErosM04.ponaro.data.decodeChickenFilters
@@ -157,6 +158,15 @@ class PonaroLogicTest {
         val numbered = breedNameWithSuffix(longName, "_1")
         assertEquals(BREED_NAME_MAX_CHARS, numbered.length)
         assertEquals("x".repeat(48) + "_1", numbered)
+    }
+
+    @Test
+    fun clutchIsFullWhenAssociatedChickensReachChicks() {
+        assertFalse(clutchIsFull(null, 5))
+        assertFalse(clutchIsFull(3, 2))
+        assertTrue(clutchIsFull(3, 3))
+        assertTrue(clutchIsFull(3, 4))
+        assertTrue(clutchIsFull(0, 0))
     }
 
     @Test

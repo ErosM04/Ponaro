@@ -30,6 +30,7 @@ import ErosM04.ponaro.data.CHICKEN_NAME_MAX_CHARS
 import ErosM04.ponaro.data.CHICKEN_NOTES_MAX_CHARS
 import ErosM04.ponaro.data.PARTICOLARITA_MAX_CHARS
 import ErosM04.ponaro.data.Sex
+import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.ui.components.BreedAvatarSmall
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.DateField
@@ -266,11 +267,24 @@ internal fun ChickenLineageSection(
                 viewModel.setOriginClutch(if (index == 0) null else clutchOptions[index - 1].id)
                 if (index > 0) {
                     val clutch = clutchOptions[index - 1]
+                    val clutchTitle = clutchName(
+                        nameById[clutch.henId]?.name ?: "?",
+                        clutch.startDay,
+                        clutchEnd(clutch.startDay, clutch.endDay),
+                        clutchFormat,
+                    )
+                    val associated = state.chickens.count {
+                        it.id != state.id && it.originClutchId == clutch.id
+                    }
                     snackbar.show(
-                        context.getString(
-                            R.string.edit_birth_date_set,
-                            formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
-                        ),
+                        if (clutchIsFull(clutch.chicks, associated)) {
+                            context.getString(R.string.edit_origin_clutch_full, clutchTitle)
+                        } else {
+                            context.getString(
+                                R.string.edit_birth_date_set,
+                                formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
+                            )
+                        },
                     )
                 }
             },

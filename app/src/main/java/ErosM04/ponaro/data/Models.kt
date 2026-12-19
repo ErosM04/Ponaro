@@ -27,6 +27,10 @@ internal fun customCollisionBreedName(name: String): String =
 internal fun breedNameWithSuffix(name: String, suffix: String): String =
     name.take((BREED_NAME_MAX_CHARS - suffix.length).coerceAtLeast(0)) + suffix
 
+/** Indica se una covata non ha più posti da pulcino rispetto ai polli già associati. */
+internal fun clutchIsFull(chicks: Int?, associatedChickens: Int): Boolean =
+    chicks != null && associatedChickens >= chicks
+
 /** Zona in cui vivono le galline. */
 @Entity(tableName = "zones")
 data class Zone(

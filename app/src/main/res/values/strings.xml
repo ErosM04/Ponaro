@@ -233,6 +233,7 @@
     <string name="edit_origin_clutch_label">Covata di origine</string>
     <string name="edit_origin_clutch_option">%1$s (%2$s)</string>
     <string name="edit_birth_date_set">Data di nascita impostata a %1$s</string>
+    <string name="edit_origin_clutch_full">Aumentare il numero di pulcini della covata "%1$s" per aggiungervi un altro pollo</string>
     <string name="edit_ancestry1_label">Prima ascendenza</string>
     <string name="edit_ancestry2_label">Seconda ascendenza</string>
     <string name="edit_section_clutches">Covate</string>
