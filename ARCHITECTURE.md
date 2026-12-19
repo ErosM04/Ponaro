@@ -29,7 +29,9 @@ Caratteristiche principali:
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
-- Swipe orizzontale tra le schermate principali (Home, Razze, Zone, Covate, Forno).
+- Forno accessibile da un FAB rosso in Home sopra "Aggiungi": sostituisce Home nella prima voce della bottom bar e la voce del Forno diventa Home; il cambio Home/Forno resta cambiando scheda ma si azzera chiudendo l'app. Al posto del vecchio tasto Forno la bottom bar ha "Conti" con icona wallet.
+- Conti con widget Bilancio (verde/rosso/normale), elenco Movimenti in box con icona categoria, data, quantità, importo colorato e modifica; ricerca, filtri (tipo, categoria, range di importo assoluto), ordinamento per data (default), nome o categoria e direzione; Aggiungi diventa Annulla e apre le categorie Uova, Mangime, Carne, Pollo, Altro; editor con nome prodotto, quantità, slider numero/kg (solo Altro), importo in €, slider Entrata/Uscita e tasto Conteggia.
+- Swipe orizzontale tra le schermate principali (Home/Forno, Razze, Zone, Covate, Conti).
 - Scorciatoie statiche dal long-press dell'icona: "Nuova gallina" apre il form di una nuova gallina, "Nuova covata" apre Covate con il dialogo di creazione già aperto; per ora entrambe usano l'icona dell'app.
 - Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in cima alla schermata, sotto l'app bar, focus e tastiera automatici all'apertura e X che svuota e annulla il filtro.
 - Filtri strutturati per le galline in Home e Forno: tasto a destra del campo di ricerca che apre un pannello con sesso, fa uova, zona, covate minime, razza, caratteristiche (senza particolarità), range di età con slider a due estremità e range delle date di nascita (più dipartita nel Forno), con limiti aggiornati sulla lista corrente.
@@ -53,8 +55,9 @@ app/src/main/
 │   ├── MainActivity.kt              Entry point Compose, edge-to-edge, tema scelto dall'utente
 │   ├── PonaroApp.kt                 Application: database, repository e preferenza del tema
 │   ├── data/
-│   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch), enum Sex, Converters
+│   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch, Movement), enum, Converters
 │   │   ├── ChickenFilters.kt        Modello e motore puro dei filtri galline (range, normalizzazione)
+│   │   ├── MovementLogic.kt         Modello/motore puro di filtri, ordinamento, importi e quantità dei movimenti
 │   │   ├── ChickenSorting.kt        Ordinamento condiviso Home/Forno, ZoneGroup e raggruppamento per zona
 │   │   ├── PonaroDao.kt             Query e operazioni Room
 │   │   ├── PonaroDatabase.kt        Database, seed, reset distruttivo delle versioni
@@ -84,6 +87,7 @@ app/src/main/
 │   │   ├── breeds/                  BreedsScreen + BreedCard + BreedEditorSheet + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchCards + ClutchesViewModel + ClutchDialog
+│   │   ├── conti/                   ContiScreen + ContiComponents + ContiFilterSheet + ContiViewModel + MovementEditorScreen/ViewModel
 │   │   ├── oven/                    OvenScreen + OvenCards (tile Forno, dettagli, stato vuoto) + OvenViewModel (galline mangiate/vendute)
 │   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
 │   │   └── settings/                SettingsScreen + SettingsComponents (righe impostazioni) + SettingsDialogs (conferme/errori) + backup/info
@@ -131,7 +135,7 @@ PonaroRepository
 PonaroDao → Room (ponaro.db)      PhotoStore (filesDir/photos)
 ```
 
-- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `homeDefaults` / `ovenDefaults` (`AppDefaults`: criterio, verso e disposizione), persistiti separatamente e osservati rispettivamente da Home e Forno: cambiare le impostazioni di una schermata aggiorna subito quella già aperta. Dalle Impostazioni si sceglie prima se configurare Home o Forno: Home non offre "Data di dipartita", Forno non offre "Data di aggiunta".
+- `PonaroApp` crea `PonaroDatabase` e `PonaroRepository`; le schermate li ottengono da `Application`. Espone anche `theme`, uno `StateFlow<ThemeMode>` salvato in `SharedPreferences` e osservato da `MainActivity` per applicare subito il tema, e `homeDefaults` / `ovenDefaults` (`AppDefaults`: criterio, verso e disposizione), persistiti separatamente e osservati rispettivamente da Home e Forno, più `contiDefaults` (`MovementDefaults`: criterio e verso): cambiare le impostazioni di una schermata aggiorna subito quella già aperta. Dalle Impostazioni si sceglie prima se configurare Home, Forno o Conti: Home non offre "Data di dipartita", Forno non offre "Data di aggiunta", Conti offre Data/Nome/Categoria e Crescente/Decrescente.
 - I ViewModel sono creati con `viewModelFactory { initializer { ... } }`. `EditChickenViewModel` riceve l'id della gallina dalla route e usa `APPLICATION_KEY` per il contesto.
 - Le liste sono esposte come `Flow` Room; Home combina galline, razze, zone e covate; Zone e Covate combinano più sorgenti con `combine`.
 - Le modifiche sono sempre fatte tramite repository (`saveChicken`, `saveClutch`, `deleteZone`, ...), che centralizza regole e pulizia dei riferimenti.
@@ -147,11 +151,13 @@ Route in `ui/PonaroNav.kt`:
 | `breeds` | Razze | sì |
 | `zones` | Zone | sì |
 | `clutches` | Covate | sì |
-| `oven` | Forno | sì |
+| `conti` | Conti | sì |
+| `oven` | Forno (raggiunto dal FAB rosso di Home o dalla voce Forno in modalità Forno) | sì in modalità Forno |
 | `settings` | Impostazioni (aperta dall'icona ingranaggio in ogni schermata) | no |
 | `edit?chickenId={id}` | Nuova/modifica gallina (`0` = nuova) | no |
+| `movement?category={cat}&movementId={id}` | Nuovo/modifica movimento (`0` = nuovo) | no |
 
-Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha il proprio `Scaffold`/`TopAppBar`.
+Il `PonaroRoot` applica sfondo gradiente e bottom bar, mentre ogni schermata ha il proprio `Scaffold`/`TopAppBar`. La bottom bar è dinamica: in modalità Home mostra `[Home, Razze, Zone, Covate, Conti]`, in modalità Forno mostra `[Forno, Razze, Zone, Covate, Home]`. La modalità è uno stato locale (`remember`) di `PonaroRoot`: toccare il FAB rosso Forno in Home (o navigare a `oven`) imposta la modalità Forno, toccare la voce Home (ultima in modalità Forno) o navigare a `home`/`conti` la azzera; resta invariata cambiando scheda (es. Forno -> Zone -> Forno) ma si perde alla chiusura dell'app. Anche le route passate a `SwipeScreen` seguono l'ordine corrente delle schede.
 
 Nella bottom bar le etichette restano su una riga con font serif bold da 11 sp (lo stesso carattere dei titoli): `NavLabel` le accorcia finché entrano e chiude con un punto (es. `Impost.`). Le voci sono componenti custom (`NavItem`) invece di `NavigationBarItem`: icone da 24 dp, box selezionato 52×30 dp e ripple del click limitato a quel box.
 
@@ -212,6 +218,10 @@ Campi anagrafici (`name`) e fino a 3 foto in `photos`; `photo` resta come colonn
 
 `henId`, `startDay` (epoch day), `endDay` opzionale (`null` = 21 giorni), `eggs`, `chicks`. Il nome non è salvato: è derivato da nome della covatrice e mese con `clutchName(...)` in `util/Dates.kt`.
 
+### `Movement` — tabella `movements`
+
+`category` (`MovementCategory`: `EGGS`, `FEED`, `MEAT`, `CHICKEN`, `OTHER`), `name` (nome prodotto), `quantity` (`Double`, default 1), `isKg` (true = kg, false = pezzi; la carne è sempre kg), `amountCents` (`Long` con segno: positivo entrata, negativo uscita, zero movimento neutro), `date` (epoch day, default giorno di creazione). Il nome mostrato è derivato: `Vend. <nome>` se `amountCents > 0`, `Acq. <nome>` se `< 0`, solo `<nome>` se zero. Nessuna foreign key.
+
 ### `AppSettings` — tabella `app_settings`
 
 Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È nel database (quindi inclusa nei backup), ma non contiene né nomi né dati delle thumbnail.
@@ -220,7 +230,7 @@ Riga singola (`id = 1`) con `fastMode: Boolean`, l'opzione "Velocizza app". È n
 
 `PonaroDatabase.Seed` inserisce la zona `Zona principale` (colore 0, `isMain = true`, fissata con `pinned = true`, `pinOrder = 1`) e le razze predefinite (`isDefault = true`): Padovana, Ardennese, Livorno, Orpington, Moroseta, Andalusa blu, Brahma, Cocincina, Amrocks, New Hampshire, Marans, Sussex, Serama e Ibrido. `Brahma` e `Cocincina` hanno `gigante = true`, Serama `nana = true`; le altre hanno `gigante = false`.
 
-Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 11; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta `isMain` sulla `Zona principale` esistente (o sulla prima zona); `MIGRATION_10_11` aggiunge `zones.pinned` e `zones.pinOrder`, fissa la zona principale (`pinned = 1`, `pinOrder = 1`), così un database vecchio parte con la zona principale pinnata, e risolve le collisioni dei nomi razza: le razze custom che collidevano con una predefinita ricevono il suffisso ` custom`, mentre due razze custom con lo stesso nome vengono distinte con `_1`, `_2`, ecc.; il nome viene troncato dalla fine se supera i 50 caratteri. La stessa pulizia viene eseguita da `Seed` a ogni apertura, così vale anche per database già alla versione 11 e per eventuali collisioni future. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota). Finché la versione 11 non viene rilasciata, ogni ulteriore modifica di schema va accumulata in `MIGRATION_10_11` senza incrementare la versione.
+Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`exportSchema = true` e `room.schemaLocation` in `app/build.gradle.kts`). La versione corrente è 12; le migrazioni vivono in `data/Migrations.kt`: `MIGRATION_8_9` ricrea le tabelle con foreign key e indici, copia i dati e azzera i riferimenti orfani; `MIGRATION_9_10` aggiunge `app_settings` e `zones.isMain` e imposta `isMain` sulla `Zona principale` esistente (o sulla prima zona); `MIGRATION_10_11` aggiunge `zones.pinned` e `zones.pinOrder`, fissa la zona principale (`pinned = 1`, `pinOrder = 1`), così un database vecchio parte con la zona principale pinnata, e risolve le collisioni dei nomi razza: le razze custom che collidevano con una predefinita ricevono il suffisso ` custom`, mentre due razze custom con lo stesso nome vengono distinte con `_1`, `_2`, ecc.; il nome viene troncato dalla fine se supera i 50 caratteri. La stessa pulizia viene eseguita da `Seed` a ogni apertura, così vale anche per database già alla versione 11 e per eventuali collisioni future. `MIGRATION_11_12` crea la tabella `movements`. `fallbackToDestructiveMigrationFrom(1..7)` resta solo per le vecchie installazioni di test: da 8 in poi una migrazione mancante fallisce invece di cancellare i dati. Il reset distruttivo non esegue `onCreate`, perciò `Seed.onOpen` reintegra zona e razze predefinite a ogni apertura (idempotente per le razze, inserisce la zona solo se la tabella è vuota).
 
 ---
 
@@ -244,7 +254,23 @@ Nel form gallina "Covata di origine" elenca tutte le covate tranne quelle della 
 
 ### Forno
 
-Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse; la tile espansa non mostra foto, la principale resta solo come miniatura della tile chiusa. Ogni tile ha l'icona Edit che apre la stessa schermata di modifica della Home: le foto sono in sola lettura e sotto la data di nascita compare la data di dipartita, con snackbar e azzeramento della selezione se è precedente alla nascita. Il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma chiama `resurrect`, che azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). La voce Forno nella bottom bar usa l'icona `PonaroIcons.OvenGen` (Material Symbol "oven_gen"). L'ordinamento è quello della Home più `DEPARTURE` e senza `ADDED` (un default salvato con `ADDED` ripiega su `NAME`); con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
+Dalla tile di una gallina in Home il pulsante fiamma (con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse; la tile espansa non mostra foto, la principale resta solo come miniatura della tile chiusa. Ogni tile ha l'icona Edit che apre la stessa schermata di modifica della Home: le foto sono in sola lettura e sotto la data di nascita compare la data di dipartita, con snackbar e azzeramento della selezione se è precedente alla nascita. Il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma chiama `resurrect`, che azzera `inOven` e `deathDate`. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). Il Forno si apre dal FAB rosso in Home (sopra "Aggiungi", icona `PonaroIcons.OvenGen`, titolo "Forno"); in modalità Forno la prima voce della bottom bar diventa Forno (attiva) e l'ultima diventa Home, il FAB "Aggiungi" non è presente, e toccare Home torna alla modalità normale con Conti nell'ultima voce. L'ordinamento è quello della Home più `DEPARTURE` e senza `ADDED` (un default salvato con `ADDED` ripiega su `NAME`); con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
+
+### Conti e movimenti
+
+La schermata Conti (`ui/conti/`) mostra in cima il widget Bilancio (somma di `amountCents` dei movimenti visibili: verde se > 0, rosso se < 0, colore normale se 0) e sotto il titolo "Movimenti" con una card per movimento: icona categoria, nome composto, data e quantità in piccolo, importo con segno a destra (verde/rosso/normale) e icona Edit. Il FAB "Aggiungi" diventa "Annulla" e mostra sopra le opzioni Uova, Mangime, Carne, Pollo, Altro; sceglierne una apre `MovementEditorScreen`.
+
+Regole di dominio in `data/MovementLogic.kt`:
+
+- Uova, Carne e Pollo sono entrate di default; Mangime e Altro uscite. La carne usa sempre i kg; le altre categorie i pezzi, tranne Altro che ha lo slider Numero/kg.
+- Il nome prodotto è prefilled con la label della categoria per le prime quattro, vuoto per Altro. La quantità default è 1; l'importo è inserito come valore assoluto in euro e lo slider Entrata/Uscita applica il segno (`movementSignedCents`). Importi in centesimi interi (`parseEuroToCents` accetta virgola o punto, max 2 decimali); 0 è ammesso e non genera il prefisso Vend./Acq. nel titolo.
+- Il titolo mostrato è `movementDisplayName`: `Vend. <nome>` se positivo, `Acq. <nome>` se negativo, `<nome>` se zero.
+- Ricerca per nome mostrato, filtri per tipo (tutti/entrate/uscite), categorie multiple e range di importo assoluto (`filterMovements`); i limiti del range sono normalizzati sul massimo importo della lista. Ordinamento per data (default, decrescente), nome o categoria, in direzione crescente/decrescente (`sortMovements`); i default sono in `PonaroApp.contiDefaults` e si modificano in Impostazioni → Schermata → Conti.
+- L'editor crea il movimento con data odierna; in modifica carica i valori esistenti e conserva data e categoria. Validazione: nome non vuoto, quantità > 0, importo valido; errori mostrarli nel form.
+
+### Impostazioni: ordinamenti
+
+Nella sezione "Schermata" si sceglie Home, Forno o Conti. Le tre sezioni sottostanti (Ordinamento predefinito, Ordine predefinito, Disposizione predefinita) sono larghe il 93% della sezione "Schermata" e stanno dentro un box colorato (`primaryContainer` al 42%) che parte dal bordo inferiore di "Schermata" e si estende poco sotto l'ultima sezione. Per Conti la sezione Disposizione non è mostrata e l'ordinamento offre Data/Nome/Categoria.
 
 ### Foto e ritaglio
 
@@ -321,8 +347,8 @@ Il calcolo si ripete fino a stabilizzarsi (max 8 passaggi) perché i range si in
 
 `data/Backup.kt` esporta e importa un archivio ZIP con database, foto e `manifest.json`.
 
-- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, appVersion, createdAt, photos, settings}`. `appVersion` è il `versionName` dell'app che ha creato il backup. `settings` contiene `theme`, `home` e `oven`, ognuno con `sortBy`, `ascending` e `grid` (da `PonaroApp.exportSettings()`). Le thumbnail non vengono incluse: sono ricostruibili dal DB (`app_settings` è dentro `ponaro.db`).
-- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente; se coincide con la versione corrente si confronta anche l'`identity_hash` di `room_master_table`, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio, si eliminano tutte le thumbnail e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Al riavvio, se il DB importato ha `app_settings.fastMode = true`, le thumbnail vengono ricreate subito. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali. Un backup con schema 8, 9 o 10 viene migrato a 11; quelli con schema 1-7 vengono ancora azzerati dal reset distruttivo, quindi conviene importare backup da 8 in su.
+- Export (nome `ponaro-backup-<data>.zip`, `CreateDocument` `application/zip`): `PRAGMA wal_checkpoint(TRUNCATE)` svuota il WAL; il DB viene copiato in cache, si raccolgono i nomi foto referenziati (`chickens.photos`, `breeds.photos`, `breeds.photo`) via `SQLiteDatabase` read-only e si scrivono `ponaro.db`, `photos/<nome>` e il manifest `{format:1, dbVersion, appVersion, createdAt, photos, settings}`. `appVersion` è il `versionName` dell'app che ha creato il backup. `settings` contiene `theme`, `home`, `oven` (ognuno con `sortBy`, `ascending`, `grid`) e `conti` (`sortBy`, `ascending`) (da `PonaroApp.exportSettings()`); i backup senza `conti` mantengono i default attuali. Le thumbnail non vengono incluse: sono ricostruibili dal DB (`app_settings` è dentro `ponaro.db`).
+- Import: lo ZIP viene copiato in cache ed estratto con controllo zip-slip e limite di dimensione. Si richiede `format = 1`, si valida il DB (`user_version` tra 1 e la versione corrente; se coincide con la versione corrente si confronta anche l'`identity_hash` di `room_master_table`, tabelle `chickens`, `breeds`, `zones`, `clutches`), si copiano le foto (sovrascrivendo i nomi uguali), poi si chiude Room, si sostituisce `ponaro.db`, si eliminano `-wal`/`-shm`/`-journal`, si cancellano le foto non presenti nell'archivio, si eliminano tutte le thumbnail e si riapplicano le preferenze con `PonaroApp.importSettings()`, infine si riavvia l'app con un intent di launcher + `exitProcess(0)`. Al riavvio, se il DB importato ha `app_settings.fastMode = true`, le thumbnail vengono ricreate subito. Le foto vengono copiate prima di chiudere il DB: se falliscono, i dati attuali restano intatti. I backup precedenti senza `settings` mantengono le preferenze attuali. Un backup con schema 8, 9, 10 o 11 viene migrato a 12; la validazione richiede la tabella `movements` solo per i backup con schema >= 12. Quelli con schema 1-7 vengono ancora azzerati dal reset distruttivo, quindi conviene importare backup da 8 in su.
 - Import non compatibile: se il formato o la versione del database non sono supportati, `Backup.import` fallisce con `BackupImportException(backupAppVersion, ...)` senza chiudere né toccare il DB corrente. `SettingsScreen` intercetta il fallimento e mostra un `AlertDialog` con titolo "Errore nell'import del backup": se il manifest riporta `appVersion` X diversa da quella corrente Y, spiega che il backup è specificato per X, che l'app attuale è alla Y e consiglia di installare X, ri-effettuare l'export e riprovare con Y; se `appVersion` manca (backup vecchi), dice di provare ad aprire il backup con una versione differente dell'app. Altri errori di import mostrano lo stesso titolo con `ErrorMessage(message)` (`ui/components/Dialogs.kt`), lo stesso box rosso con messaggio scorrevole e pulsante "Copia" (negli appunti) usato dal dialog di errore di aggiornamento in `UpdateDialogs.kt`.
 - `PonaroApp` espone `database` oltre a `repository`; il nome `ponaro.db` è `PonaroDatabase.NAME`.
 
@@ -364,7 +390,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), trasformazioni EXIF (`exifTransform` per tutti gli 8 valori), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), rinomina delle razze custom in collisione (`customCollisionBreedName`), pienezza di una covata (`clutchIsFull`), filtri galline (`filterChickens`: tutti i campi, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni e parsing delle note di rilascio.
+I test unitari coprono nomi automatici, nome covata, durata, età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), trasformazioni EXIF (`exifTransform` per tutti gli 8 valori), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), rinomina delle razze custom in collisione (`customCollisionBreedName`), pienezza di una covata (`clutchIsFull`), movimenti (`parseEuroToCents`, `parseQuantity`, `formatSignedEuro`, `centsToInput`, `movementDisplayName`, `movementSignedCents`, categorie di default, `filterMovements`, `sortMovements`, round-trip `MovementFilters`), filtri galline (`filterChickens`: tutti i campi, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni e parsing delle note di rilascio.
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 
@@ -458,6 +484,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 - 🟢**Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar; Home e Forno hanno anche i filtri strutturati descritti in §5, mentre Razze, Zone e Covate filtrano solo per nome. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un **albero genealogico**.
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.
+- **Conti**: non si possono eliminare movimenti né cambiare categoria o data in modifica (si modifica nome, quantità, unità, importo e segno); il filtro importo lavora in valore assoluto. La modalità Forno in `PonaroRoot` è solo in memoria, quindi un ricreamento totale dell'app torna alla modalità Home.
 - **Ritaglio**: il crop è sempre 4:3 (non scelto dall'utente) e se l'immagine non decodifica resta solo lo spinner, senza messaggio d'errore.
 
 ### Prestazioni e thumbnail
@@ -487,10 +514,11 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
-2. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
-3. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
-4. **Albero genealogico** delle ascendenze, utile per la selezione.
+1. **Conti**: eliminazione movimento con conferma, modifica di categoria/data, riepilogo per mese/periodo, filtro per data e export CSV.
+2. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
+3. **Backup incrementale/merge** e manifest più ricco (hash dei file, cifratura opzionale).
+4. **Notifiche** per la fine covata (giorno 21) e promemoria opzionali.
+5. **Albero genealogico** delle ascendenze, utile per la selezione.
 
 ---
 
