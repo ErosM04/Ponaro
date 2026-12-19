@@ -2,6 +2,7 @@ package ErosM04.ponaro.ui.conti
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementDefaults
 import ErosM04.ponaro.data.MovementSortBy
@@ -19,11 +20,12 @@ data class ContiState(
     val movements: List<Movement> = emptyList(),
     val sortBy: MovementSortBy = MovementSortBy.DATE,
     val ascending: Boolean = false,
+    val chickensByName: Map<String, Chicken> = emptyMap(),
 )
 
-/** ViewModel dei Conti: osserva i movimenti e gestisce ordinamento e direzione. */
+/** ViewModel dei Conti: osserva i movimenti e gestisce ordinamento, direzione ed eliminazione. */
 class ContiViewModel(
-    repository: PonaroRepository,
+    private val repository: PonaroRepository,
     private val defaults: StateFlow<MovementDefaults>,
 ) : ViewModel() {
     private val sortBy = MutableStateFlow(defaults.value.sortBy)
@@ -38,8 +40,18 @@ class ContiViewModel(
         }
     }
 
-    val state = combine(repository.movements(), sortBy, ascending) { list, sort, asc ->
-        ContiState(list, sort, asc)
+    val state = combine(
+        repository.movements(),
+        repository.chickens(),
+        sortBy,
+        ascending,
+    ) { list, chickens, sort, asc ->
+        ContiState(
+            movements = list,
+            sortBy = sort,
+            ascending = asc,
+            chickensByName = chickens.sortedByDescending { it.inOven }.associateBy { it.name },
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ContiState())
 
     /** Imposta il criterio di ordinamento. */
@@ -47,4 +59,9 @@ class ContiViewModel(
 
     /** Alterna l'ordine crescente e decrescente. */
     fun toggleOrder() = ascending.update { !it }
+
+    /** Elimina un movimento. */
+    fun delete(movement: Movement) {
+        viewModelScope.launch { repository.deleteMovement(movement) }
+    }
 }

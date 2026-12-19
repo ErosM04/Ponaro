@@ -427,6 +427,10 @@
     <string name="conti_order_desc">Ordinamento decrescente</string>
     <string name="conti_sort">Ordina movimenti</string>
     <string name="conti_edit_cd">Modifica movimento</string>
+    <string name="conti_delete_cd">Elimina movimento</string>
+    <string name="conti_delete_button">Elimina movimento</string>
+    <string name="conti_delete_title">Eliminare il movimento?</string>
+    <string name="conti_delete_text">Il movimento verrà eliminato definitivamente.</string>
     <string name="conti_category_eggs">Uova</string>
     <string name="conti_category_feed">Mangime</string>
     <string name="conti_category_meat">Carne</string>

@@ -115,7 +115,8 @@ class MovementEditorViewModel(
         val s = _state.value
         if (s.saving) return
         val name = s.name.trim()
-        val quantity = parseQuantity(s.quantity)
+        val isChickenCategory = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
+        val quantity = if (isChickenCategory) 1.0 else parseQuantity(s.quantity)
         val cents = parseEuroToCents(s.amount)
         val app = getApplication<Application>()
         val nameError = if (name.isEmpty()) app.getString(R.string.conti_error_name) else null
@@ -161,6 +162,22 @@ class MovementEditorViewModel(
                 withContext(Dispatchers.Main) { onSaved() }
             } catch (e: Exception) {
                 _state.update { it.copy(saving = false, error = e.message ?: app.getString(R.string.conti_error_save)) }
+            }
+        }
+    }
+
+    /** Elimina il movimento esistente e invoca [onDeleted]. */
+    fun delete(onDeleted: () -> Unit) {
+        val s = _state.value
+        if (s.id == 0L) return
+        viewModelScope.launch {
+            try {
+                repository.movementOnce(s.id)?.let { repository.deleteMovement(it) }
+                withContext(Dispatchers.Main) { onDeleted() }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(error = e.message ?: getApplication<Application>().getString(R.string.conti_error_save))
+                }
             }
         }
     }

@@ -56,6 +56,7 @@ import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.ui.components.ChickenFilterButton
+import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
@@ -89,6 +90,7 @@ fun ContiScreen(
     }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var pendingDelete by remember { mutableStateOf<Movement?>(null) }
     val keyboard = LocalSoftwareKeyboardController.current
     val filterResult = filterMovements(state.movements, filters, query, titleOf)
     LaunchedEffect(filterResult.filters) {
@@ -246,6 +248,8 @@ fun ContiScreen(
                 }
             } else {
                 items(visible, key = { it.id }) { movement ->
+                    val isChickenTile = movement.category == MovementCategory.MEAT ||
+                        movement.category == MovementCategory.CHICKEN
                     val unit = stringResource(
                         if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
                     )
@@ -253,8 +257,11 @@ fun ContiScreen(
                         movement = movement,
                         title = titleOf(movement),
                         dateText = formatDate(movement.date),
-                        quantityText = "${formatQuantityInput(movement.quantity)} $unit",
+                        quantityText = if (isChickenTile) null
+                        else "${formatQuantityInput(movement.quantity)} $unit",
+                        chicken = if (isChickenTile) state.chickensByName[movement.name] else null,
                         onEdit = { onEditMovement(movement) },
+                        onDelete = { pendingDelete = movement },
                     )
                 }
             }
@@ -267,6 +274,15 @@ fun ContiScreen(
             onChange = { filters = it },
             onReset = { filters = MovementFilters() },
             onDismiss = { showFilters = false },
+        )
+    }
+
+    pendingDelete?.let { movement ->
+        ConfirmDialog(
+            title = stringResource(R.string.conti_delete_title),
+            text = stringResource(R.string.conti_delete_text),
+            onConfirm = { viewModel.delete(movement) },
+            onDismiss = { pendingDelete = null },
         )
     }
 }

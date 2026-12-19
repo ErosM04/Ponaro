@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material3.DropdownMenu
@@ -42,10 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.formatSignedEuro
+import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
@@ -129,6 +132,7 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
             Text(
                 stringResource(R.string.conti_balance),
                 style = MaterialTheme.typography.titleLarge,
+                color = if (ponaroDarkTheme()) Color.White else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -174,10 +178,13 @@ internal fun MovementCard(
     movement: Movement,
     title: String,
     dateText: String,
-    quantityText: String,
+    quantityText: String?,
+    chicken: Chicken?,
     onEdit: () -> Unit,
+    onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isChickenTile = movement.category == MovementCategory.MEAT || movement.category == MovementCategory.CHICKEN
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -189,13 +196,23 @@ internal fun MovementCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                MovementCategoryIcon(movement.category, Modifier.size(24.dp))
+            if (isChickenTile && chicken != null) {
+                ChickenPhoto(
+                    chicken,
+                    Modifier.size(46.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    oven = chicken.inOven,
+                    emojiSize = 22.sp,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    MovementCategoryIcon(movement.category, Modifier.size(24.dp))
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -205,7 +222,7 @@ internal fun MovementCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "$dateText · $quantityText",
+                    if (quantityText != null) "$dateText · $quantityText" else dateText,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -220,13 +237,23 @@ internal fun MovementCard(
                     color = amountColor(movement.amountCents),
                     maxLines = 1,
                 )
-                IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        Icons.Rounded.Edit,
-                        contentDescription = stringResource(R.string.conti_edit_cd),
-                        modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
+                Row {
+                    IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Rounded.Delete,
+                            contentDescription = stringResource(R.string.conti_delete_cd),
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
+                        Icon(
+                            Icons.Rounded.Edit,
+                            contentDescription = stringResource(R.string.conti_edit_cd),
+                            modifier = Modifier.size(18.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                 }
             }
         }

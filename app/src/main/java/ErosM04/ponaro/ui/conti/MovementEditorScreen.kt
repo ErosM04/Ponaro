@@ -1,5 +1,7 @@
 package ErosM04.ponaro.ui.conti
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,17 +9,21 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -27,6 +33,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,6 +53,7 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
+import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -58,6 +68,73 @@ private fun FieldError(message: String?) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.padding(start = 4.dp),
+        )
+    }
+}
+
+/** Pallino accanto all'etichetta non selezionata di uno slider a due opzioni. */
+@Composable
+private fun SliderDot(color: Color) {
+    Box(Modifier.size(7.dp).background(color, CircleShape))
+}
+
+/** Slider a due opzioni con barra sempre colorata e pallino sull'opzione non selezionata. */
+@Composable
+private fun MovementOptionSlider(
+    leftLabel: String,
+    rightLabel: String,
+    rightSelected: Boolean,
+    color: Color,
+    onSelectedChange: (Boolean) -> Unit,
+    contentDesc: String,
+    modifier: Modifier = Modifier,
+) {
+    val inactiveColor = color.copy(alpha = 0.28f)
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Text(
+                    leftLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (!rightSelected) FontWeight.Bold else FontWeight.Normal,
+                    color = if (!rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (rightSelected) SliderDot(inactiveColor)
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                if (!rightSelected) SliderDot(inactiveColor)
+                Text(
+                    rightLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (rightSelected) FontWeight.Bold else FontWeight.Normal,
+                    color = if (rightSelected) color else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Slider(
+            value = if (rightSelected) 1f else 0f,
+            onValueChange = { onSelectedChange(it >= 0.5f) },
+            valueRange = 0f..1f,
+            colors = SliderDefaults.colors(
+                thumbColor = color,
+                activeTrackColor = color,
+                inactiveTrackColor = color,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = contentDesc },
         )
     }
 }
@@ -85,6 +162,7 @@ fun MovementEditorScreen(
         },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var confirmDelete by remember { mutableStateOf(false) }
     val quantitySliderCd = stringResource(R.string.conti_quantity_slider_cd)
     val amountSliderCd = stringResource(R.string.conti_amount_slider_cd)
     val quantityLabel = stringResource(
@@ -161,31 +239,26 @@ fun MovementEditorScreen(
                     )
                     FieldError(state.nameError)
                 }
-                OutlinedTextField(
-                    value = state.quantity,
-                    onValueChange = viewModel::setQuantity,
-                    label = { Text(quantityLabel) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = PonaroShape,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FieldError(state.quantityError)
-                if (state.category == MovementCategory.OTHER) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(stringResource(R.string.conti_quantity_number), style = MaterialTheme.typography.labelLarge)
-                        Slider(
-                            value = if (state.isKg) 1f else 0f,
-                            onValueChange = { viewModel.setQuantityType(it >= 0.5f) },
-                            valueRange = 0f..1f,
-                            modifier = Modifier
-                                .weight(1f)
-                                .semantics { contentDescription = quantitySliderCd },
+                if (!pickerChicken) {
+                    OutlinedTextField(
+                        value = state.quantity,
+                        onValueChange = viewModel::setQuantity,
+                        label = { Text(quantityLabel) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        shape = PonaroShape,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    FieldError(state.quantityError)
+                    if (state.category == MovementCategory.OTHER) {
+                        MovementOptionSlider(
+                            leftLabel = stringResource(R.string.conti_quantity_number),
+                            rightLabel = stringResource(R.string.conti_quantity_kg),
+                            rightSelected = state.isKg,
+                            color = MaterialTheme.colorScheme.primary,
+                            onSelectedChange = viewModel::setQuantityType,
+                            contentDesc = quantitySliderCd,
                         )
-                        Text(stringResource(R.string.conti_quantity_kg), style = MaterialTheme.typography.labelLarge)
                     }
                 }
                 OutlinedTextField(
@@ -199,42 +272,14 @@ fun MovementEditorScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 FieldError(state.amountError)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            stringResource(R.string.conti_expense),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (!state.income) FontWeight.Bold else FontWeight.Normal,
-                            color = if (!state.income) amountColor(-1)
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            stringResource(R.string.conti_income),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (state.income) FontWeight.Bold else FontWeight.Normal,
-                            color = if (state.income) amountColor(1)
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Slider(
-                        value = if (state.income) 1f else 0f,
-                        onValueChange = { viewModel.setIncome(it >= 0.5f) },
-                        valueRange = 0f..1f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = amountSignColor,
-                            activeTrackColor = amountSignColor,
-                            inactiveTrackColor = amountSignColor.copy(alpha = 0.28f),
-                            activeTickColor = amountSignColor,
-                            inactiveTickColor = amountSignColor.copy(alpha = 0.28f),
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics { contentDescription = amountSliderCd },
-                    )
-                }
+                MovementOptionSlider(
+                    leftLabel = stringResource(R.string.conti_expense),
+                    rightLabel = stringResource(R.string.conti_income),
+                    rightSelected = state.income,
+                    color = amountSignColor,
+                    onSelectedChange = viewModel::setIncome,
+                    contentDesc = amountSliderCd,
+                )
             }
             state.error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
@@ -247,6 +292,36 @@ fun MovementEditorScreen(
             ) {
                 Text(stringResource(R.string.conti_confirm))
             }
+            if (state.id != 0L) {
+                OutlinedButton(
+                    onClick = { confirmDelete = true },
+                    shape = PonaroShape,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Icon(
+                        Icons.Rounded.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                        stringResource(R.string.conti_delete_button),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 6.dp),
+                    )
+                }
+            }
         }
     }
+
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.conti_delete_title),
+            text = stringResource(R.string.conti_delete_text),
+            onConfirm = { viewModel.delete(onBack) },
+            onDismiss = { confirmDelete = false },
+        )
+    }
 }
+

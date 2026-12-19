@@ -71,6 +71,10 @@ interface PonaroDao {
     @Update
     suspend fun updateMovement(movement: Movement)
 
+    /** Elimina un movimento. */
+    @Delete
+    suspend fun deleteMovement(movement: Movement)
+
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun settings(): Flow<AppSettings?>

@@ -32,6 +32,9 @@ class PonaroRepository(private val db: PonaroDatabase) {
             movement.id
         }
 
+    /** Elimina un movimento. */
+    suspend fun deleteMovement(movement: Movement) = dao.deleteMovement(movement)
+
     /** Osserva le impostazioni globali. */
     fun settings() = dao.settings()
     /** Indica se la modalità veloce è attiva. */
