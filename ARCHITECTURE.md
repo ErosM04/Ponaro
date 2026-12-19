@@ -30,6 +30,7 @@ Caratteristiche principali:
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
 - Swipe orizzontale tra le schermate principali (Home, Razze, Zone, Covate, Forno).
+- Scorciatoie statiche dal long-press dell'icona: "Nuova gallina" apre il form di una nuova gallina, "Nuova covata" apre Covate con il dialogo di creazione già aperto; per ora entrambe usano l'icona dell'app.
 - Ricerca per nome in tutte le schermate principali (galline in Home e Forno, covate per nome della covatrice in Covate, razze in Razze, zone in Zone) con campo in cima alla schermata, sotto l'app bar, focus e tastiera automatici all'apertura e X che svuota e annulla il filtro.
 - Filtri strutturati per le galline in Home e Forno: tasto a destra del campo di ricerca che apre un pannello con sesso, fa uova, zona, covate minime, razza, caratteristiche (senza particolarità), range di età con slider a due estremità e range delle date di nascita (più dipartita nel Forno), con limiti aggiornati sulla lista corrente.
 - Covate modificabili (date, uova, pulcini) con nome aggiornato automaticamente.
@@ -98,7 +99,7 @@ app/src/main/
 │   ├── drawable/ e drawable-nodpi/ Icona adattiva: sfondo azzurro (2/3) e verde (1/3) + pollaio foreground/monochrome
 │   ├── values/strings.xml           Tutti i testi UI dell'app (stringhe, plurals, argomenti formattati)
 │   ├── values/ e values-night/      Tema XML di base (solo window/status bar) e colori
-│   └── xml/file_paths.xml           Path cache per foto della fotocamera e APK di aggiornamento
+│   └── xml/                         file_paths.xml (path cache fotocamera/APK) e shortcuts.xml (scorciatoie statiche)
 └── test/java/ErosM04/ponaro/
     └── PonaroLogicTest.kt           Test JVM su nomi, covate, durata, età, thumbnail, versioni e note di rilascio
 ```
@@ -233,9 +234,13 @@ Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`ex
 
 `util/Dates.kt` gestisce date e età: `shortAgeLabel` produce il formato compatto `2A 4M` usato dal badge torta in Home e arrotonda il mese parziale solo se è trascorsa più della metà. `clutchName` conta i giorni di ogni mese tra inizio e fine inclusi. Vince il mese con più giorni; in caso di parità vince il mese cronologicamente successivo ("secondo mese"). La fine effettiva è `startDay + 20` se `endDay` è null.
 
+### Scorciatoie statiche e deep link
+
+`res/xml/shortcuts.xml` (dichiarato nel manifest con `android.app.shortcuts`) definisce due scorciatoie statiche con l'icona dell'app (`@mipmap/ic_launcher`): "Nuova gallina" con URI `ponaro://edit/0` e "Nuova covata" con URI `ponaro://clutches?newClutch=true`. Le label stanno in `strings.xml`. `MainActivity` ha `launchMode="singleTop"`, raccoglie `intent.data` in un `MutableStateFlow` (`onCreate` solo se `savedInstanceState == null`, e `onNewIntent`) e lo passa a `PonaroRoot`, che interpreta l'URI e naviga esplicitamente con `navigate(...) { popUpTo("home") }`: `ponaro://edit/{id}` apre `edit?chickenId={id}`, `ponaro://clutches?...` apre `clutches?newClutch=true`. Si evita `NavController.handleDeepLink` perché il suo overload con `Intent` senza `FLAG_ACTIVITY_NEW_TASK` svuota il back stack e lascia la destinazione senza Home sotto, bloccando freccia e gesto indietro. La route `clutches?newClutch={newClutch}` fa aprire il `ClutchDialog` una sola volta quando `openNew = true` (consumato in `rememberSaveable`). La bottom bar confronta la route senza query.
+
 ### Covata di origine
 
-Nel form gallina "Covata di origine" elenca tutte le covate tranne quelle della gallina stessa, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Finché la covatrice non è scelta, ogni voce mostra la foto principale della gallina che ha fatto la covata; poi le immagini spariscono. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice. Scegliere una covata imposta anche la data di nascita alla fine della covata (`clutchEnd`, quindi 21 giorni di default) e mostra la snackbar "Data di nascita impostata a <data>"; la data resta modificabile a mano. Se i polli già associati alla covata (esclusa la gallina in modifica) raggiungono il numero di pulcini della covata (`clutchIsFull`), al posto di quella snackbar compare `Aumentare il numero di pulcini della covata "<nome>" per aggiungervi un altro pollo`.
+Nel form gallina "Covata di origine" elenca tutte le covate tranne quelle della gallina stessa, filtrate sulla covatrice solo se ne è già stata scelta una; le covate delle galline in forno restano selezionabili quando la covatrice è vuota. Finché la covatrice non è scelta, ogni voce mostra la foto principale della gallina che ha fatto la covata; poi le immagini spariscono. Scegliendo una covata viene impostata automaticamente anche la relativa gallina covatrice, anche se è in forno: in quel caso il picker la mostra come selezionata ma non la offre tra le opzioni. Svuotare la covata non cancella la covatrice. Scegliere una covata imposta anche la data di nascita alla fine della covata (`clutchEnd`, quindi 21 giorni di default) e mostra la snackbar "Data di nascita impostata a <data>"; la data resta modificabile a mano. Se i polli già associati alla covata (esclusa la gallina in modifica) raggiungono il numero di pulcini della covata (`clutchIsFull`), al posto di quella snackbar compare per 8 secondi `Aumentare il numero di pulcini della covata "<nome>" per aggiungervi un altro pollo`.
 
 ### Forno
 
@@ -339,7 +344,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ### Snackbar
 
-`ui/components/Snackbars.kt` espone `rememberPonaroSnackbar()`, che restituisce un `PonaroSnackbar` con `show(message, long = false)`: dismissa l'eventuale snackbar visibile e ne mostra una nuova, senza accodare. `PonaroSnackbarHost(snackbar.hostState, modifier)` è l'host grafico: card con `secondaryContainer`, icona dell'app a sinistra e testo centrato. Le schermate lo mettono in un `Box` allineato in alto con `padding(top = calcolo della top bar)`, così la snackbar galleggia sotto l'app bar senza spostare il contenuto. La usano Covate (toggle "galline in forno") e il form gallina (data di dipartita non valida, data di nascita impostata dalla covata).
+`ui/components/Snackbars.kt` espone `rememberPonaroSnackbar()`, che restituisce un `PonaroSnackbar` con `show(message, long = false, durationMillis = null)`: dismissa l'eventuale snackbar visibile e ne mostra una nuova, senza accodare. Con `durationMillis` la snackbar resta esattamente quella durata (usata per 8 secondi dall'avviso di covata piena). `PonaroSnackbarHost(snackbar.hostState, modifier)` è l'host grafico: card con `secondaryContainer`, icona dell'app a sinistra e testo centrato. Le schermate lo mettono in un `Box` allineato in alto con `padding(top = calcolo della top bar)`, così la snackbar galleggia sotto l'app bar senza spostare il contenuto. La usano Covate (toggle "galline in forno") e il form gallina (data di dipartita non valida, data di nascita impostata dalla covata).
 
 ### Calendario
 
@@ -449,6 +454,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ### Funzionalità
 
+- 🟢**Scorciatoie statiche**: "Nuova gallina" e "Nuova covata" non hanno icone dedicate (usano `@mipmap/ic_launcher`) e non possono cambiare senza un aggiornamento dell'app; il numero e la resa dipendono dal launcher.
 - 🟢**Ricerca solo per nome**: ogni schermata principale ha il campo di ricerca sotto l'app bar; Home e Forno hanno anche i filtri strutturati descritti in §5, mentre Razze, Zone e Covate filtrano solo per nome. In Covate il filtro guarda solo il nome della covatrice, non quello dei pulcini.
 - **Nessuna vista pedigree completa**: le ascendenze della gallina si scelgono da due menu, ma non c'è un **albero genealogico**.
 - **Foto**: ci sono ritaglio 4:3, viewer a schermo intero (senza zoom) e, nel form gallina, il riordino con le frecce (la prima è la principale). Con “Velocizza app” le liste usano thumbnail da 600 px (o metà schermo), mentre viewer e cropper usano l'originale. Le foto delle razze non si riordinano e non c'è rotazione manuale.

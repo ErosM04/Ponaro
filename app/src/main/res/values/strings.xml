@@ -408,4 +408,10 @@
     <string name="update_show_all">Mostra tutto (%1$d)</string>
     <string name="update_error_http">HTTP %1$d</string>
     <string name="update_error_unstable">release non stabile</string>
+
+    <!-- Scorciatoie statiche -->
+    <string name="shortcut_new_chicken_short">Nuova gallina</string>
+    <string name="shortcut_new_chicken_long">Aggiungi una nuova gallina</string>
+    <string name="shortcut_new_clutch_short">Nuova covata</string>
+    <string name="shortcut_new_clutch_long">Aggiungi una nuova covata</string>
 </resources>

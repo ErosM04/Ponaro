@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_chicken"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_chicken_short"
+        android:shortcutLongLabel="@string/shortcut_new_chicken_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="ponaro://edit/0"
+            android:targetPackage="ErosM04.ponaro"
+            android:targetClass="ErosM04.ponaro.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_clutch"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_clutch_short"
+        android:shortcutLongLabel="@string/shortcut_new_clutch_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="ponaro://clutches?newClutch=true"
+            android:targetPackage="ErosM04.ponaro"
+            android:targetClass="ErosM04.ponaro.MainActivity" />
+    </shortcut>
+</shortcuts>

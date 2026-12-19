@@ -276,16 +276,19 @@ internal fun ChickenLineageSection(
                     val associated = state.chickens.count {
                         it.id != state.id && it.originClutchId == clutch.id
                     }
-                    snackbar.show(
-                        if (clutchIsFull(clutch.chicks, associated)) {
-                            context.getString(R.string.edit_origin_clutch_full, clutchTitle)
-                        } else {
+                    if (clutchIsFull(clutch.chicks, associated)) {
+                        snackbar.show(
+                            context.getString(R.string.edit_origin_clutch_full, clutchTitle),
+                            durationMillis = 8_000L,
+                        )
+                    } else {
+                        snackbar.show(
                             context.getString(
                                 R.string.edit_birth_date_set,
                                 formatDate(clutchEnd(clutch.startDay, clutch.endDay)),
-                            )
-                        },
-                    )
+                            ),
+                        )
+                    }
                 }
             },
             enabled = clutchOptions.isNotEmpty(),

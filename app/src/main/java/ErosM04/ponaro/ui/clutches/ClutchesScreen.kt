@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,13 +74,20 @@ import ErosM04.ponaro.util.shortAgeLabel
 /** Schermata delle covate raggruppate per gallina. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
+fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, openNew: Boolean = false) {
     val viewModel: ClutchesViewModel = viewModel(factory = viewModelFactory {
         initializer { ClutchesViewModel(repository) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showAdd by remember { mutableStateOf(false) }
+    var pendingNew by rememberSaveable { mutableStateOf(openNew) }
+    LaunchedEffect(pendingNew) {
+        if (pendingNew) {
+            showAdd = true
+            pendingNew = false
+        }
+    }
     var toDelete by remember { mutableStateOf<Clutch?>(null) }
     var editing by remember { mutableStateOf<Clutch?>(null) }
     var hiddenHens by remember { mutableStateOf(setOf<Long>()) }

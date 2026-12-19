@@ -26,6 +26,7 @@ import androidx.core.graphics.drawable.toBitmap
 import ErosM04.ponaro.ui.theme.PonaroShape
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Snackbar state shared by a screen: [show] replaces the current message instead of queueing it.
@@ -34,14 +35,20 @@ class PonaroSnackbar internal constructor(
     val hostState: SnackbarHostState,
     private val scope: CoroutineScope,
 ) {
-    /** Mostra un messaggio, sostituendo quello eventualmente visibile. */
-    fun show(message: String, long: Boolean = false) {
+    /** Mostra un messaggio, sostituendo quello eventualmente visibile; [durationMillis] forza una durata precisa. */
+    fun show(message: String, long: Boolean = false, durationMillis: Long? = null) {
         scope.launch {
             hostState.currentSnackbarData?.dismiss()
-            hostState.showSnackbar(
-                message,
-                duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
-            )
+            if (durationMillis != null) {
+                withTimeoutOrNull(durationMillis) {
+                    hostState.showSnackbar(message, duration = SnackbarDuration.Indefinite)
+                }
+            } else {
+                hostState.showSnackbar(
+                    message,
+                    duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
+                )
+            }
         }
     }
 }

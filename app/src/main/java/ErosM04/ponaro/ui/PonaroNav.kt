@@ -35,7 +35,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,6 +92,7 @@ private val topLevel = listOf(
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"
+private const val CLUTCHES_ROUTE = "clutches?newClutch={newClutch}"
 
 /** Horizontal drag needed to move to the next tab. */
 private const val SWIPE_DP = 72
@@ -191,15 +194,33 @@ private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClic
 
 /** Radice dell'app con navigazione a schede e barra inferiore. */
 @Composable
-fun PonaroRoot() {
+fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     val context = LocalContext.current
     val repository = remember(context) {
         (context.applicationContext as PonaroApp).repository
     }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
+    val currentRoute = backStackEntry?.destination?.route?.substringBefore("?")
     val showBottomBar = topLevel.any { it.route == currentRoute }
+
+    LaunchedEffect(deepLink) {
+        val link = deepLink ?: return@LaunchedEffect
+        when {
+            link.scheme == "ponaro" && link.host == "edit" -> {
+                val id = link.lastPathSegment?.toLongOrNull() ?: 0L
+                navController.navigate("edit?chickenId=$id") {
+                    popUpTo("home")
+                }
+            }
+            link.scheme == "ponaro" && link.host == "clutches" -> {
+                navController.navigate("clutches?newClutch=true") {
+                    popUpTo("home")
+                }
+            }
+        }
+        onDeepLinkHandled()
+    }
     // Tabs share one stateful stack, so re-visiting a tab restores its scroll and view state.
     val openTopLevel: (String) -> Unit = { route ->
         navController.navigate(route) {
@@ -290,9 +311,21 @@ fun PonaroRoot() {
                         ZonesScreen(repository, onOpenSettings = openSettings)
                     }
                 }
-                composable("clutches") {
+                composable(
+                    route = CLUTCHES_ROUTE,
+                    arguments = listOf(
+                        navArgument("newClutch") {
+                            type = NavType.StringType
+                            defaultValue = "false"
+                        },
+                    ),
+                ) { entry ->
                     SwipeScreen("clutches", openTopLevel) {
-                        ClutchesScreen(repository, onOpenSettings = openSettings)
+                        ClutchesScreen(
+                            repository,
+                            onOpenSettings = openSettings,
+                            openNew = entry.arguments?.getString("newClutch") == "true",
+                        )
                     }
                 }
                 composable("oven") {
