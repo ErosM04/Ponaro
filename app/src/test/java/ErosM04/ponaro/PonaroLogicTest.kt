@@ -21,6 +21,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
 import ErosM04.ponaro.data.clutchIsFull
+import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.customCollisionBreedName
 import ErosM04.ponaro.data.decodeMovementFilters
 import ErosM04.ponaro.data.defaultIncome
@@ -200,6 +201,9 @@ class PonaroLogicTest {
         assertEquals(null, parseQuantity("x"))
         assertEquals("1", formatQuantityInput(1.0))
         assertEquals("1,5", formatQuantityInput(1.5))
+        assertEquals("12", centsToInput(1200))
+        assertEquals("12,50", centsToInput(1250))
+        assertEquals("12,05", centsToInput(-1205))
         assertEquals(1250L, movementSignedCents(1250L, true))
         assertEquals(-1250L, movementSignedCents(1250L, false))
         assertTrue(formatSignedEuro(1250L).startsWith("+"))

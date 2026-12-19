@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Place
@@ -67,9 +68,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.ui.breeds.BreedsScreen
 import ErosM04.ponaro.ui.clutches.ClutchesScreen
 import ErosM04.ponaro.ui.components.PonaroIcons
+import ErosM04.ponaro.ui.conti.ContiScreen
+import ErosM04.ponaro.ui.conti.MovementEditorScreen
 import ErosM04.ponaro.ui.edit.EditChickenScreen
 import ErosM04.ponaro.ui.home.HomeScreen
 import ErosM04.ponaro.ui.oven.OvenScreen
@@ -83,16 +87,19 @@ private data class Destination(
     val icon: ImageVector,
 )
 
+private val homeDestination = Destination("home", R.string.nav_home, Icons.Rounded.Home)
+private val ovenDestination = Destination("oven", R.string.nav_oven, PonaroIcons.OvenGen)
 private val topLevel = listOf(
-    Destination("home", R.string.nav_home, Icons.Rounded.Home),
+    homeDestination,
     Destination("breeds", R.string.nav_breeds, Icons.AutoMirrored.Rounded.MenuBook),
     Destination("zones", R.string.nav_zones, Icons.Rounded.Place),
     Destination("clutches", R.string.nav_clutches, Icons.Rounded.Egg),
-    Destination("oven", R.string.nav_oven, PonaroIcons.OvenGen),
+    Destination("conti", R.string.nav_conti, Icons.Rounded.AccountBalanceWallet),
 )
 
 private const val EDIT_ROUTE = "edit?chickenId={chickenId}"
 private const val CLUTCHES_ROUTE = "clutches?newClutch={newClutch}"
+private const val MOVEMENT_ROUTE = "movement?category={category}&movementId={movementId}"
 
 /** Horizontal drag needed to move to the next tab. */
 private const val SWIPE_DP = 72
@@ -101,15 +108,16 @@ private const val SWIPE_DP = 72
 @Composable
 private fun SwipeScreen(
     route: String,
+    routes: List<String>,
     onNavigate: (String) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val index = topLevel.indexOfFirst { it.route == route }
+    val index = routes.indexOf(route)
     val threshold = with(LocalDensity.current) { SWIPE_DP.dp.toPx() }
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .pointerInput(index, threshold) {
+            .pointerInput(index, routes, threshold) {
                 var total = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
@@ -119,7 +127,7 @@ private fun SwipeScreen(
                             total < -threshold -> index + 1
                             else -> index
                         }
-                        if (target in topLevel.indices) onNavigate(topLevel[target].route)
+                        if (target in routes.indices) onNavigate(routes[target])
                     },
                     onHorizontalDrag = { _, dragAmount -> total += dragAmount },
                 )
@@ -202,7 +210,20 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route?.substringBefore("?")
-    val showBottomBar = topLevel.any { it.route == currentRoute }
+    var ovenMode by remember { mutableStateOf(false) }
+    LaunchedEffect(currentRoute) {
+        when (currentRoute) {
+            "oven" -> ovenMode = true
+            "home", "conti" -> ovenMode = false
+        }
+    }
+    val tabs = if (ovenMode) {
+        listOf(ovenDestination) + topLevel.subList(1, topLevel.lastIndex) + homeDestination
+    } else {
+        topLevel
+    }
+    val tabRoutes = tabs.map { it.route }
+    val showBottomBar = tabs.any { it.route == currentRoute }
 
     LaunchedEffect(deepLink) {
         val link = deepLink ?: return@LaunchedEffect
@@ -229,6 +250,23 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
             }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+    val navigateTab: (String) -> Unit = { route ->
+        when (route) {
+            "oven" -> {
+                ovenMode = true
+                openTopLevel("oven")
+            }
+            "home" -> {
+                ovenMode = false
+                openTopLevel("home")
+            }
+            "conti" -> {
+                ovenMode = false
+                openTopLevel("conti")
+            }
+            else -> openTopLevel(route)
         }
     }
 
@@ -265,11 +303,11 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                         tonalElevation = 0.dp,
                         windowInsets = WindowInsets(0, 0, 0, 0),
                     ) {
-                        topLevel.forEach { destination ->
+                        tabs.forEach { destination ->
                             NavItem(
                                 destination = destination,
                                 selected = currentRoute == destination.route,
-                                onClick = { openTopLevel(destination.route) },
+                                onClick = { navigateTab(destination.route) },
                             )
                         }
                     }
@@ -292,22 +330,23 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
             ) {
                 val openSettings = { navController.navigate("settings") }
                 composable("home") {
-                    SwipeScreen("home", openTopLevel) {
+                    SwipeScreen("home", tabRoutes, navigateTab) {
                         HomeScreen(
                             repository = repository,
                             onAdd = { navController.navigate("edit?chickenId=0") },
                             onEdit = { id -> navController.navigate("edit?chickenId=$id") },
+                            onOpenOven = { navigateTab("oven") },
                             onOpenSettings = openSettings,
                         )
                     }
                 }
                 composable("breeds") {
-                    SwipeScreen("breeds", openTopLevel) {
+                    SwipeScreen("breeds", tabRoutes, navigateTab) {
                         BreedsScreen(repository, onOpenSettings = openSettings)
                     }
                 }
                 composable("zones") {
-                    SwipeScreen("zones", openTopLevel) {
+                    SwipeScreen("zones", tabRoutes, navigateTab) {
                         ZonesScreen(repository, onOpenSettings = openSettings)
                     }
                 }
@@ -320,7 +359,7 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                         },
                     ),
                 ) { entry ->
-                    SwipeScreen("clutches", openTopLevel) {
+                    SwipeScreen("clutches", tabRoutes, navigateTab) {
                         ClutchesScreen(
                             repository,
                             onOpenSettings = openSettings,
@@ -328,8 +367,22 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                         )
                     }
                 }
+                composable("conti") {
+                    SwipeScreen("conti", tabRoutes, navigateTab) {
+                        ContiScreen(
+                            repository = repository,
+                            onOpenSettings = openSettings,
+                            onAddMovement = { category ->
+                                navController.navigate("movement?category=${category.name}&movementId=0")
+                            },
+                            onEditMovement = { movement ->
+                                navController.navigate("movement?category=${movement.category.name}&movementId=${movement.id}")
+                            },
+                        )
+                    }
+                }
                 composable("oven") {
-                    SwipeScreen("oven", openTopLevel) {
+                    SwipeScreen("oven", tabRoutes, navigateTab) {
                         OvenScreen(
                             repository = repository,
                             onEdit = { id -> navController.navigate("edit?chickenId=$id") },
@@ -350,6 +403,29 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                     EditChickenScreen(
                         repository = repository,
                         chickenId = entry.arguments?.getLong("chickenId") ?: 0L,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable(
+                    route = MOVEMENT_ROUTE,
+                    arguments = listOf(
+                        navArgument("category") {
+                            type = NavType.StringType
+                            defaultValue = MovementCategory.OTHER.name
+                        },
+                        navArgument("movementId") {
+                            type = NavType.LongType
+                            defaultValue = 0L
+                        },
+                    ),
+                ) { entry ->
+                    val category = runCatching {
+                        MovementCategory.valueOf(entry.arguments?.getString("category") ?: "")
+                    }.getOrDefault(MovementCategory.OTHER)
+                    MovementEditorScreen(
+                        repository = repository,
+                        category = category,
+                        movementId = entry.arguments?.getLong("movementId") ?: 0L,
                         onBack = { navController.popBackStack() },
                     )
                 }

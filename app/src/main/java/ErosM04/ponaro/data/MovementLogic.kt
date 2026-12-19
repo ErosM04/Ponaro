@@ -70,8 +70,11 @@ fun formatSignedEuro(cents: Long): String = when {
 }
 
 /** Converte il testo dell'importo (senza segno) in un valore per il campo di modifica. */
-fun centsToInput(cents: Long): String =
-    BigDecimal.valueOf(abs(cents), 2).stripTrailingZeros().toPlainString().replace('.', ',')
+fun centsToInput(cents: Long): String {
+    val absCents = abs(cents)
+    return if (absCents % 100 == 0L) (absCents / 100).toString()
+    else "%d,%02d".format(absCents / 100, absCents % 100)
+}
 
 /** Converte il testo della quantita in un numero positivo, accettando virgola o punto. */
 fun parseQuantity(input: String): Double? {

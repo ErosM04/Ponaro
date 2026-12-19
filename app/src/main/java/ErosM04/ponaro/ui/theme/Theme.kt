@@ -128,6 +128,14 @@ fun ponaroDarkTheme(): Boolean = LocalPonaroDark.current
 @Composable
 fun ovenTileColor(): Color = if (LocalPonaroDark.current) Color(0xFF44332A) else Color(0xFFE6E4E2)
 
+/** Verde per importi positivi, rosso per negativi, colore normale per zero. */
+@Composable
+fun amountColor(cents: Long): Color = when {
+    cents > 0 -> if (LocalPonaroDark.current) Color(0xFF9BD79A) else Color(0xFF2E7D32)
+    cents < 0 -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.onSurface
+}
+
 /** FAB colours shared by every screen: solid primary in light, primaryContainer in dark. */
 @Composable
 fun ponaroFabColors(): Pair<Color, Color> = if (LocalPonaroDark.current) {

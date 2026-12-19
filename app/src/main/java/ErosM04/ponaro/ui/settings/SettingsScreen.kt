@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -28,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -50,6 +52,7 @@ import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Backup
 import ErosM04.ponaro.data.DefaultTarget
+import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -71,8 +74,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     val current by app.theme.collectAsState()
     val homeDefaults by app.homeDefaults.collectAsState()
     val ovenDefaults by app.ovenDefaults.collectAsState()
+    val contiDefaults by app.contiDefaults.collectAsState()
     var target by remember { mutableStateOf(DefaultTarget.HOME) }
-    val defaults = if (target == DefaultTarget.HOME) homeDefaults else ovenDefaults
+    val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
     val scope = rememberCoroutineScope()
     var importing by remember { mutableStateOf<Uri?>(null) }
     var importError by remember { mutableStateOf<Throwable?>(null) }
@@ -158,55 +162,106 @@ fun SettingsScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            FormSection(stringResource(R.string.settings_section_screen), spacing = 2.dp) {
-                DefaultTarget.entries.forEach { option ->
-                    SettingsRadio(
-                        selected = target == option,
-                        title = stringResource(option.labelRes),
-                        subtitle = stringResource(
-                            if (option == DefaultTarget.HOME) R.string.settings_target_home_subtitle
-                            else R.string.settings_target_oven_subtitle,
-                        ),
-                        onClick = { target = option },
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                FormSection(stringResource(R.string.settings_section_screen), spacing = 2.dp) {
+                    DefaultTarget.entries.forEach { option ->
+                        SettingsRadio(
+                            selected = target == option,
+                            title = stringResource(option.labelRes),
+                            subtitle = stringResource(
+                                when (option) {
+                                    DefaultTarget.HOME -> R.string.settings_target_home_subtitle
+                                    DefaultTarget.OVEN -> R.string.settings_target_oven_subtitle
+                                    DefaultTarget.CONTI -> R.string.settings_target_conti_subtitle
+                                },
+                            ),
+                            onClick = { target = option },
+                        )
+                    }
                 }
-            }
-            FormSection(stringResource(R.string.settings_section_sort), spacing = 2.dp) {
-                SortBy.entries.filter {
-                    if (target == DefaultTarget.OVEN) it != SortBy.ADDED else it != SortBy.DEPARTURE
-                }.forEach { option ->
-                    SettingsRadio(
-                        selected = defaults.sortBy == option,
-                        title = stringResource(option.labelRes),
-                        onClick = { app.setDefaultSort(target, option) },
-                    )
+                Surface(
+                    shape = RoundedCornerShape(bottomStart = 22.dp, bottomEnd = 22.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val subSectionModifier = Modifier.fillMaxWidth(0.93f)
+                        FormSection(
+                            stringResource(R.string.settings_section_sort),
+                            modifier = subSectionModifier,
+                            spacing = 2.dp,
+                        ) {
+                            if (target == DefaultTarget.CONTI) {
+                                MovementSortBy.entries.forEach { option ->
+                                    SettingsRadio(
+                                        selected = contiDefaults.sortBy == option,
+                                        title = stringResource(option.labelRes),
+                                        onClick = { app.setDefaultMovementSort(option) },
+                                    )
+                                }
+                            } else {
+                                SortBy.entries.filter {
+                                    if (target == DefaultTarget.OVEN) it != SortBy.ADDED else it != SortBy.DEPARTURE
+                                }.forEach { option ->
+                                    SettingsRadio(
+                                        selected = defaults.sortBy == option,
+                                        title = stringResource(option.labelRes),
+                                        onClick = { app.setDefaultSort(target, option) },
+                                    )
+                                }
+                            }
+                        }
+                        FormSection(
+                            stringResource(R.string.settings_section_order),
+                            modifier = subSectionModifier,
+                            spacing = 2.dp,
+                        ) {
+                            val ascending = if (target == DefaultTarget.CONTI) contiDefaults.ascending else defaults.ascending
+                            SettingsRadio(
+                                selected = ascending,
+                                title = stringResource(R.string.settings_order_ascending),
+                                onClick = {
+                                    if (target == DefaultTarget.CONTI) app.setDefaultMovementOrder(true)
+                                    else app.setDefaultOrder(target, true)
+                                },
+                            )
+                            SettingsRadio(
+                                selected = !ascending,
+                                title = stringResource(R.string.settings_order_descending),
+                                onClick = {
+                                    if (target == DefaultTarget.CONTI) app.setDefaultMovementOrder(false)
+                                    else app.setDefaultOrder(target, false)
+                                },
+                            )
+                        }
+                        if (target != DefaultTarget.CONTI) {
+                            FormSection(
+                                stringResource(R.string.settings_section_layout),
+                                modifier = subSectionModifier,
+                                spacing = 2.dp,
+                            ) {
+                                SettingsRadio(
+                                    selected = !defaults.grid,
+                                    title = stringResource(R.string.settings_layout_list),
+                                    subtitle = stringResource(R.string.settings_layout_list_subtitle),
+                                    onClick = { app.setDefaultLayout(target, false) },
+                                )
+                                SettingsRadio(
+                                    selected = defaults.grid,
+                                    title = stringResource(R.string.settings_layout_grid),
+                                    subtitle = stringResource(R.string.settings_layout_grid_subtitle),
+                                    onClick = { app.setDefaultLayout(target, true) },
+                                )
+                            }
+                        }
+                    }
                 }
-            }
-            FormSection(stringResource(R.string.settings_section_order), spacing = 2.dp) {
-                SettingsRadio(
-                    selected = defaults.ascending,
-                    title = stringResource(R.string.settings_order_ascending),
-                    onClick = { app.setDefaultOrder(target, true) },
-                )
-                SettingsRadio(
-                    selected = !defaults.ascending,
-                    title = stringResource(R.string.settings_order_descending),
-                    onClick = { app.setDefaultOrder(target, false) },
-                )
-            }
-            FormSection(stringResource(R.string.settings_section_layout), spacing = 2.dp) {
-                SettingsRadio(
-                    selected = !defaults.grid,
-                    title = stringResource(R.string.settings_layout_list),
-                    subtitle = stringResource(R.string.settings_layout_list_subtitle),
-                    onClick = { app.setDefaultLayout(target, false) },
-                )
-                SettingsRadio(
-                    selected = defaults.grid,
-                    title = stringResource(R.string.settings_layout_grid),
-                    subtitle = stringResource(R.string.settings_layout_grid_subtitle),
-                    onClick = { app.setDefaultLayout(target, true) },
-                )
             }
             FormSection(stringResource(R.string.settings_section_performance), spacing = 2.dp) {
                 SettingsSwitch(
