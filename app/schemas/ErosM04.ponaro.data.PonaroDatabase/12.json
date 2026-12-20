@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 12,
-    "identityHash": "aac1a96c732d525e5c1358f71eab98a4",
+    "identityHash": "ccabb7802a2f05c630b653c2c8abcb5e",
     "entities": [
       {
         "tableName": "chickens",
@@ -539,7 +539,7 @@
       },
       {
         "tableName": "movements",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `category` TEXT NOT NULL, `name` TEXT NOT NULL, `quantity` REAL NOT NULL, `isKg` INTEGER NOT NULL, `amountCents` INTEGER NOT NULL, `date` INTEGER NOT NULL, `chickenId` INTEGER, `feedType` TEXT NOT NULL, FOREIGN KEY(`chickenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `category` TEXT NOT NULL, `name` TEXT NOT NULL, `quantity` REAL NOT NULL, `isKg` INTEGER NOT NULL, `amountCents` INTEGER NOT NULL, `date` INTEGER NOT NULL, `chickenId` INTEGER, `feedType` TEXT, FOREIGN KEY(`chickenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`feedType`) REFERENCES `feed_types`(`name`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -591,8 +591,7 @@
           {
             "fieldPath": "feedType",
             "columnName": "feedType",
-            "affinity": "TEXT",
-            "notNull": true
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -610,6 +609,15 @@
             ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_movements_chickenId` ON `${TABLE_NAME}` (`chickenId`)"
+          },
+          {
+            "name": "index_movements_feedType",
+            "unique": false,
+            "columnNames": [
+              "feedType"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_movements_feedType` ON `${TABLE_NAME}` (`feedType`)"
           }
         ],
         "foreignKeys": [
@@ -622,6 +630,17 @@
             ],
             "referencedColumns": [
               "id"
+            ]
+          },
+          {
+            "table": "feed_types",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "feedType"
+            ],
+            "referencedColumns": [
+              "name"
             ]
           }
         ]
@@ -647,7 +666,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'aac1a96c732d525e5c1358f71eab98a4')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ccabb7802a2f05c630b653c2c8abcb5e')"
     ]
   }
 }

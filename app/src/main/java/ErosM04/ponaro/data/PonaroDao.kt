@@ -88,6 +88,10 @@ interface PonaroDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFeedType(feedType: FeedType)
 
+    /** Elimina i tipi di mangime non referenziati da nessun movimento. */
+    @Query("DELETE FROM feed_types WHERE NOT EXISTS (SELECT 1 FROM movements WHERE movements.feedType = feed_types.name)")
+    suspend fun deleteUnusedFeedTypes()
+
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun settings(): Flow<AppSettings?>

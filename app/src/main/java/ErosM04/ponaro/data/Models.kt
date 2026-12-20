@@ -214,8 +214,14 @@ enum class MovementCategory(@StringRes val labelRes: Int) {
             childColumns = ["chickenId"],
             onDelete = ForeignKey.SET_NULL,
         ),
+        ForeignKey(
+            entity = FeedType::class,
+            parentColumns = ["name"],
+            childColumns = ["feedType"],
+            onDelete = ForeignKey.NO_ACTION,
+        ),
     ],
-    indices = [Index(value = ["chickenId"], unique = true)],
+    indices = [Index(value = ["chickenId"], unique = true), Index(value = ["feedType"])],
 )
 data class Movement(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -230,8 +236,8 @@ data class Movement(
     val date: Long = 0,
     /** Gallina in forno associata (Carne/Pollo); l'indice unico la limita a un solo movimento. */
     val chickenId: Long? = null,
-    /** Chiave minuscola del tipo di mangime (solo Mangime), accodata a [name] per il titolo. */
-    val feedType: String = "",
+    /** Chiave minuscola del tipo di mangime (solo Mangime), accodata a [name] per il titolo; null se assente. */
+    val feedType: String? = null,
 )
 
 /** Tipo di mangime gia inserito, salvato in minuscolo per il confronto case-insensitive. */

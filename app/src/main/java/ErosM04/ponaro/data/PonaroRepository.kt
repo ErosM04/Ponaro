@@ -27,24 +27,30 @@ class PonaroRepository(private val db: PonaroDatabase) {
     /** Restituisce un movimento per identificativo. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
 
-    /** Salva un movimento nuovo o esistente e ricorda il tipo di mangime usato. */
+    /** Salva un movimento nuovo o esistente, ricorda il tipo di mangime usato e rimuove quelli non piu referenziati. */
     suspend fun saveMovement(movement: Movement): Long = db.withTransaction {
-        val value = if (movement.category == MovementCategory.FEED) {
-            movement.copy(feedType = normalizeFeedType(movement.feedType))
+        val feedType = if (movement.category == MovementCategory.FEED) {
+            normalizeFeedType(movement.feedType.orEmpty()).takeIf { it.isNotEmpty() }
         } else {
-            movement.copy(feedType = "")
+            null
         }
-        if (value.category == MovementCategory.FEED && value.feedType.isNotEmpty()) {
-            dao.insertFeedType(FeedType(value.feedType))
+        val value = movement.copy(feedType = feedType)
+        if (feedType != null) {
+            dao.insertFeedType(FeedType(feedType))
         }
-        if (value.id == 0L) dao.insertMovement(value) else {
+        val id = if (value.id == 0L) dao.insertMovement(value) else {
             dao.updateMovement(value)
             value.id
         }
+        dao.deleteUnusedFeedTypes()
+        id
     }
 
-    /** Elimina un movimento. */
-    suspend fun deleteMovement(movement: Movement) = dao.deleteMovement(movement)
+    /** Elimina un movimento e i tipi di mangime rimasti senza movimenti. */
+    suspend fun deleteMovement(movement: Movement) = db.withTransaction {
+        dao.deleteMovement(movement)
+        dao.deleteUnusedFeedTypes()
+    }
 
     /** Osserva le impostazioni globali. */
     fun settings() = dao.settings()

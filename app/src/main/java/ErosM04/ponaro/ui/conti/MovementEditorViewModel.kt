@@ -99,11 +99,11 @@ class MovementEditorViewModel(
                             id = movement.id,
                             category = movement.category,
                             name = if (isFeed) {
-                                feedProductName(movement.name, movement.feedType)
+                                feedProductName(movement.name, movement.feedType.orEmpty())
                             } else {
                                 movement.name
                             },
-                            feedType = if (isFeed) feedTypeDisplay(movement.feedType) else "",
+                            feedType = if (isFeed) feedTypeDisplay(movement.feedType.orEmpty()) else "",
                             chickenId = movement.chickenId,
                             quantity = formatQuantityInput(movement.quantity),
                             isKg = movement.isKg,
@@ -156,8 +156,8 @@ class MovementEditorViewModel(
         val app = getApplication<Application>()
         val pickerChicken = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
         val isFeed = s.category == MovementCategory.FEED
-        val feedType = if (isFeed) normalizeFeedType(s.feedType) else ""
-        val movementName = if (isFeed) feedMovementName(name, feedType) else name
+        val feedType = if (isFeed) normalizeFeedType(s.feedType).takeIf { it.isNotEmpty() } else null
+        val movementName = if (isFeed) feedMovementName(name, feedType.orEmpty()) else name
         val nameError = if (name.isEmpty() || (pickerChicken && s.chickenId == null)) {
             app.getString(R.string.conti_error_name)
         } else {
