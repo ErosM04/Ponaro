@@ -29,7 +29,7 @@ data class MovementEditorState(
     val id: Long = 0,
     val category: MovementCategory = MovementCategory.OTHER,
     val name: String = "",
-    val quantity: String = "1",
+    val quantity: String = "",
     val isKg: Boolean = false,
     val amount: String = "",
     val income: Boolean = true,
