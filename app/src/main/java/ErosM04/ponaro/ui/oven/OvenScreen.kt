@@ -357,6 +357,7 @@ fun OvenScreen(
 
     pendingResurrect?.let { chicken ->
         val male = chicken.sex == Sex.MALE
+        val hasMovement = chicken.id in state.movementChickenIds
         ConfirmDialog(
             title = buildAnnotatedString {
                 val full = stringResource(R.string.oven_resurrect_title, chicken.name)
@@ -366,7 +367,12 @@ fun OvenScreen(
                 append(full.substring(start + chicken.name.length))
             },
             text = stringResource(
-                if (male) R.string.oven_resurrect_text_male else R.string.oven_resurrect_text_female,
+                when {
+                    male && hasMovement -> R.string.oven_resurrect_text_male_movement
+                    male -> R.string.oven_resurrect_text_male
+                    hasMovement -> R.string.oven_resurrect_text_female_movement
+                    else -> R.string.oven_resurrect_text_female
+                },
             ),
             confirmLabel = stringResource(R.string.oven_resurrect_confirm),
             onConfirm = { scope.launch { repository.resurrect(chicken) } },

@@ -98,9 +98,11 @@ class PonaroRepository(private val db: PonaroDatabase) {
         return extra
     }
 
-    /** Riporta una gallina dal Forno all'elenco attivo. */
-    suspend fun resurrect(chicken: Chicken) =
+    /** Riporta una gallina dal Forno all'elenco attivo eliminando il movimento associato. */
+    suspend fun resurrect(chicken: Chicken) = db.withTransaction {
+        dao.deleteMovementByChicken(chicken.id)
         dao.updateChicken(chicken.copy(inOven = false, deathDate = null))
+    }
 
     /** Returns the photo file names of the deleted chicken so the caller can clean up files. */
     suspend fun deleteChicken(id: Long): List<String> = db.withTransaction {

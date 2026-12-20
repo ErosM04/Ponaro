@@ -9,6 +9,7 @@ import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ZoneGroup
+import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.sortChickens
 import ErosM04.ponaro.data.zoneGroupsOf
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ data class OvenState(
     val breeds: Map<Long, Breed> = emptyMap(),
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
+    val movementChickenIds: Set<Long> = emptySet(),
     val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.DEPARTURE,
     val grid: Boolean = false,
@@ -59,6 +61,7 @@ class OvenViewModel(
         val breeds: Map<Long, Breed>,
         val zones: Map<Long, Zone>,
         val clutchCounts: Map<Long, Int>,
+        val movementChickenIds: Set<Long>,
     )
 
     private val data = combine(
@@ -66,12 +69,14 @@ class OvenViewModel(
         repository.breeds(),
         repository.zones(),
         repository.clutches(),
-    ) { chickens, breeds, zones, clutches ->
+        repository.movements(),
+    ) { chickens, breeds, zones, clutches, movements ->
         Data(
             chickens = chickens.filter { it.inOven },
             breeds = breeds.associateBy { it.id },
             zones = zones.associateBy { it.id },
             clutchCounts = clutches.groupingBy { it.henId }.eachCount(),
+            movementChickenIds = assignedChickenIds(movements),
         )
     }
 
@@ -92,6 +97,7 @@ class OvenViewModel(
             breeds = d.breeds,
             zones = d.zones,
             clutchCounts = d.clutchCounts,
+            movementChickenIds = d.movementChickenIds,
             zoneGroups = if (sort == SortBy.ZONE) {
                 zoneGroupsOf(ordered, d.zones)
             } else {

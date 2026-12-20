@@ -125,7 +125,9 @@
     <string name="oven_no_results">Nessuna gallina trovata.</string>
     <string name="oven_resurrect_title">Riportare %1$s in vita?</string>
     <string name="oven_resurrect_text_male">Il gallo tornerà tra quelle vive in Home.</string>
+    <string name="oven_resurrect_text_male_movement">Il gallo tornerà tra quelle vive in Home. Verrà eliminato anche il movimento associato nei Conti.</string>
     <string name="oven_resurrect_text_female">La gallina tornerà tra quelle vive in Home.</string>
+    <string name="oven_resurrect_text_female_movement">La gallina tornerà tra quelle vive in Home. Verrà eliminato anche il movimento associato nei Conti.</string>
     <string name="oven_resurrect_confirm">Riporta in vita</string>
 
     <string name="oven_resurrect">Riporta in vita</string>
