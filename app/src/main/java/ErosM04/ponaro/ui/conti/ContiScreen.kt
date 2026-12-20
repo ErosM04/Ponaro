@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -114,7 +115,18 @@ fun ContiScreen(
                 TopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     title = {
-                        Text(stringResource(R.string.conti_title), style = MaterialTheme.typography.headlineMedium)
+                        Column {
+                            Text(stringResource(R.string.conti_title), style = MaterialTheme.typography.headlineMedium)
+                            Text(
+                                pluralStringResource(
+                                    R.plurals.conti_movement_count,
+                                    state.movements.size,
+                                    state.movements.size,
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     },
                     actions = {
                         SearchIconButton(searchActive) {
