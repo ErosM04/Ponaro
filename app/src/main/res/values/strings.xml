@@ -492,4 +492,6 @@
     <string name="shortcut_new_chicken_long">Aggiungi una nuova gallina</string>
     <string name="shortcut_new_clutch_short">Nuova covata</string>
     <string name="shortcut_new_clutch_long">Aggiungi una nuova covata</string>
+    <string name="shortcut_new_movement_short">Nuovo movimento</string>
+    <string name="shortcut_new_movement_long">Apri la pagina Conti</string>
 </resources>

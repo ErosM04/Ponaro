@@ -244,6 +244,11 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                     popUpTo("home")
                 }
             }
+            link.scheme == "ponaro" && link.host == "conti" -> {
+                navController.navigate("conti") {
+                    popUpTo("home")
+                }
+            }
         }
         onDeepLinkHandled()
     }
