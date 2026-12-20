@@ -109,7 +109,7 @@
     <string name="home_clutches">Covate</string>
     <string name="home_notes">Note: %1$s</string>
     <string name="home_empty_title">Il pollaio è vuoto</string>
-    <string name="home_empty_text">Aggiungi la tua prima gallina per iniziare a tenerne traccia.</string>
+    <string name="home_empty_text">Aggiungi la tua prima gallina per iniziare a tenerne traccia. Oppure importa un backup dalle Impostazioni.</string>
     <string name="home_empty_add">Aggiungi gallina</string>
 
     <string name="oven_title">Forno</string>
