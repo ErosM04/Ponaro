@@ -307,6 +307,7 @@ fun MovementEditorScreen(
                             ) { snackbar.show(nameLimitMessage) }
                         },
                         label = { Text(stringResource(R.string.conti_product_label)) },
+                        readOnly = state.category == MovementCategory.FEED,
                         singleLine = true,
                         shape = PonaroShape,
                         modifier = Modifier.fillMaxWidth(),
