@@ -44,7 +44,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +58,7 @@ import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.formatSignedEuro
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -122,9 +126,74 @@ internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy)
     }
 }
 
-/** Widget con il bilancio attuale, il valore precedente e la varianza. */
+/** Totali di entrate e uscite: su una riga se entrano, altrimenti una riga per ciascuno. */
 @Composable
-internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifier: Modifier = Modifier) {
+private fun BalanceTotals(incomeCents: Long, expenseCents: Long, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelSmall
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val incomeColor = amountColor(1)
+    val expenseColor = amountColor(-1)
+    val separatorColor = if (ponaroDarkTheme()) Color.White else labelColor
+    val singleLabel = stringResource(R.string.conti_balance_totals_label)
+    val incomeLabel = stringResource(R.string.conti_balance_income_label)
+    val expenseLabel = stringResource(R.string.conti_balance_expense_label)
+    val incomeText = formatEuro(incomeCents)
+    val expenseText = formatEuro(expenseCents)
+    val combined = buildAnnotatedString {
+        withStyle(SpanStyle(color = incomeColor)) { append(incomeText) }
+        withStyle(SpanStyle(color = separatorColor)) { append(" / ") }
+        withStyle(SpanStyle(color = expenseColor)) { append(expenseText) }
+    }
+    SubcomposeLayout(modifier) { constraints ->
+        val width = constraints.maxWidth
+        val spacing = 12.dp.roundToPx()
+        val label = subcompose("label") {
+            Text(singleLabel, style = style, color = labelColor, maxLines = 1, softWrap = false)
+        }.first().measure(Constraints())
+        val value = subcompose("value") {
+            Text(combined, style = style, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        }.first().measure(Constraints())
+        if (label.width + spacing + value.width <= width) {
+            val height = maxOf(label.height, value.height)
+            layout(width, height) {
+                label.placeRelative(0, (height - label.height) / 2)
+                value.placeRelative(width - value.width, (height - value.height) / 2)
+            }
+        } else {
+            val stack = subcompose("stack") {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(incomeLabel, style = style, color = labelColor, maxLines = 1)
+                        Text(incomeText, style = style, fontWeight = FontWeight.SemiBold, color = incomeColor, maxLines = 1)
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(expenseLabel, style = style, color = labelColor, maxLines = 1)
+                        Text(expenseText, style = style, fontWeight = FontWeight.SemiBold, color = expenseColor, maxLines = 1)
+                    }
+                }
+            }.first().measure(Constraints(maxWidth = width))
+            layout(width, stack.height) { stack.placeRelative(0, 0) }
+        }
+    }
+}
+
+/** Widget con il bilancio attuale, il valore precedente, la varianza e i totali di entrate/uscite. */
+@Composable
+internal fun BalanceCard(
+    balanceCents: Long,
+    previousBalanceCents: Long,
+    incomeCents: Long,
+    expenseCents: Long,
+    modifier: Modifier = Modifier,
+) {
     val dark = ponaroDarkTheme()
     val containerColor = if (dark) {
         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
@@ -142,67 +211,73 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
         border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Layout(
+        Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
-            content = {
-                Text(
-                    stringResource(R.string.conti_balance),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = if (dark) Color.White else MaterialTheme.colorScheme.onSurface,
-                )
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            formatSignedEuro(balanceCents),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = amountColor(balanceCents),
-                        )
-                        if (balanceCents > previousBalanceCents) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.TrendingUp,
-                                contentDescription = null,
-                                tint = amountColor(1),
-                                modifier = Modifier.size(26.dp),
-                            )
-                        } else if (balanceCents < previousBalanceCents) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.TrendingDown,
-                                contentDescription = null,
-                                tint = amountColor(-1),
-                                modifier = Modifier.size(26.dp),
-                            )
-                        }
-                    }
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Layout(
+                modifier = Modifier.fillMaxWidth(),
+                content = {
                     Text(
-                        formatSignedEuro(previousBalanceCents),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        stringResource(R.string.conti_balance),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = if (dark) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
-                }
-            },
-        ) { measurables, constraints ->
-            val title = measurables[0].measure(Constraints())
-            val values = measurables[1].measure(Constraints())
-            val spacing = 12.dp.roundToPx()
-            val width = constraints.maxWidth
-            if (title.width + spacing + values.width <= width) {
-                val height = maxOf(title.height, values.height)
-                layout(width, height) {
-                    title.placeRelative(0, (height - title.height) / 2)
-                    values.placeRelative(width - values.width, (height - values.height) / 2)
-                }
-            } else {
-                val gap = 4.dp.roundToPx()
-                val height = title.height + gap + values.height
-                layout(width, height) {
-                    title.placeRelative((width - title.width) / 2, 0)
-                    values.placeRelative((width - values.width) / 2, title.height + gap)
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                formatSignedEuro(balanceCents),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = amountColor(balanceCents),
+                            )
+                            if (balanceCents > previousBalanceCents) {
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.TrendingUp,
+                                    contentDescription = null,
+                                    tint = amountColor(1),
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            } else if (balanceCents < previousBalanceCents) {
+                                Icon(
+                                    Icons.AutoMirrored.Rounded.TrendingDown,
+                                    contentDescription = null,
+                                    tint = amountColor(-1),
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            }
+                        }
+                        Text(
+                            formatSignedEuro(previousBalanceCents),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            ) { measurables, constraints ->
+                val title = measurables[0].measure(Constraints())
+                val values = measurables[1].measure(Constraints())
+                val spacing = 12.dp.roundToPx()
+                val width = constraints.maxWidth
+                if (title.width + spacing + values.width <= width) {
+                    val height = maxOf(title.height, values.height)
+                    layout(width, height) {
+                        title.placeRelative(0, (height - title.height) / 2)
+                        values.placeRelative(width - values.width, (height - values.height) / 2)
+                    }
+                } else {
+                    val gap = 4.dp.roundToPx()
+                    val height = title.height + gap + values.height
+                    layout(width, height) {
+                        title.placeRelative((width - title.width) / 2, 0)
+                        values.placeRelative((width - values.width) / 2, title.height + gap)
+                    }
                 }
             }
+            BalanceTotals(incomeCents, expenseCents, Modifier.fillMaxWidth())
         }
     }
 }

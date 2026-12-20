@@ -423,6 +423,9 @@
         <item quantity="other">%1$d movimenti</item>
     </plurals>
     <string name="conti_balance">Bilancio</string>
+    <string name="conti_balance_totals_label">Entrate/Uscite tot.</string>
+    <string name="conti_balance_income_label">Entrate tot.</string>
+    <string name="conti_balance_expense_label">Uscite tot.</string>
     <string name="conti_movements">Movimenti</string>
     <string name="conti_add">Aggiungi</string>
     <string name="conti_cancel">Annulla</string>

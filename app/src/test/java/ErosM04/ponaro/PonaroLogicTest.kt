@@ -36,6 +36,7 @@ import ErosM04.ponaro.data.feedProductName
 import ErosM04.ponaro.data.feedTypeDisplay
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
+import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.parseEuroToCents
@@ -272,6 +273,10 @@ class PonaroLogicTest {
 
         val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
         val all = listOf(eggs, feed, zero)
+        assertEquals(500L, movementTotals(all).incomeCents)
+        assertEquals(1200L, movementTotals(all).expenseCents)
+        assertEquals(0L, movementTotals(emptyList()).incomeCents)
+        assertEquals(0L, movementTotals(emptyList()).expenseCents)
         assertEquals(listOf(1L), filterMovements(all, MovementFilters(type = MovementTypeFilter.INCOME), "", titleOf).movements.map { it.id })
         assertEquals(listOf(2L), filterMovements(all, MovementFilters(type = MovementTypeFilter.EXPENSE), "", titleOf).movements.map { it.id })
         assertEquals(listOf(1L, 3L), filterMovements(all, MovementFilters(maxAbsCents = 600), "", titleOf).movements.map { it.id })

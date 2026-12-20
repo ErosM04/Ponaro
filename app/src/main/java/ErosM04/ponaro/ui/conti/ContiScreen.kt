@@ -58,6 +58,7 @@ import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.movementPricePerKgCents
+import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.ui.LocalBottomBarInset
@@ -109,6 +110,7 @@ fun ContiScreen(
         titleOf,
     ) { categoryLabels.getValue(it) }
     val balance = visible.sumOf { it.amountCents }
+    val totals = movementTotals(visible)
     val latestMovement = visible.maxWithOrNull(compareBy<Movement> { it.date }.thenBy { it.id })
     val previousBalance = balance - (latestMovement?.amountCents ?: 0L)
     val (fabContainer, fabContent) = ponaroFabColors()
@@ -235,7 +237,7 @@ fun ContiScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "balance") {
-                BalanceCard(balance, previousBalance)
+                BalanceCard(balance, previousBalance, totals.incomeCents, totals.expenseCents)
             }
             item(key = "movements_header") {
                 Text(

@@ -76,6 +76,20 @@ fun assignedChickenIds(movements: List<Movement>, excludeMovementId: Long = 0L):
         .mapNotNull { it.chickenId }
         .toSet()
 
+/** Totali di entrate e uscite (entrambi in valore assoluto) dei movimenti indicati. */
+data class MovementTotals(val incomeCents: Long, val expenseCents: Long)
+
+/** Somma separatamente entrate e uscite in valore assoluto. */
+fun movementTotals(movements: List<Movement>): MovementTotals {
+    var income = 0L
+    var expense = 0L
+    movements.forEach { movement ->
+        if (movement.amountCents > 0) income += movement.amountCents
+        else if (movement.amountCents < 0) expense -= movement.amountCents
+    }
+    return MovementTotals(income, expense)
+}
+
 /** Compone il nome mostrato: prefisso di vendita/acquisto solo se il movimento non e a zero. */
 fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: String): String =
     when {
