@@ -15,18 +15,24 @@ data class MovementFilters(
     val categories: Set<MovementCategory> = emptySet(),
     val minAbsCents: Long? = null,
     val maxAbsCents: Long? = null,
+    val dateFrom: Long? = null,
+    val dateTo: Long? = null,
 ) {
     /** Indica se almeno un filtro restringe la lista. */
     val isActive: Boolean
         get() = type != MovementTypeFilter.ALL || categories.isNotEmpty() ||
-            minAbsCents != null || maxAbsCents != null
+            minAbsCents != null || maxAbsCents != null ||
+            dateFrom != null || dateTo != null
 }
 
 /** Risultato dell'applicazione dei filtri ai movimenti. */
 data class MovementFilterResult(
     val movements: List<Movement>,
     val filters: MovementFilters,
+    val minAbsCents: Long,
     val maxAbsCents: Long,
+    val dateMin: Long?,
+    val dateMax: Long?,
 )
 
 /** Le categorie Uova, Carne e Pollo sono entrate di default; Mangime e Altro uscite. */
@@ -94,42 +100,133 @@ fun parseQuantity(input: String): Double? {
 fun formatQuantityInput(value: Double): String =
     BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
 
-/** Normalizza i filtri rispetto al massimo importo presente nella lista. */
-private fun normalizeMovementFilters(filters: MovementFilters, maxAbs: Long): MovementFilters {
-    if (maxAbs <= 0L) return filters.copy(minAbsCents = null, maxAbsCents = null)
-    val min = filters.minAbsCents?.coerceIn(0L, maxAbs)?.takeIf { it > 0L }
-    val max = filters.maxAbsCents?.coerceIn(0L, maxAbs)?.takeIf { it < maxAbs }
-    return filters.copy(
-        minAbsCents = min,
-        maxAbsCents = max,
-        categories = filters.categories.filterTo(mutableSetOf()) { it in MovementCategory.entries },
-    )
+/** Risolve i sentinella dei limiti data del filtro movimenti. */
+fun resolveMovementFilterDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
+    FILTER_FOLLOW_MIN_DAY -> min
+    FILTER_FOLLOW_MAX_DAY -> max
+    else -> value
 }
 
-/** Applica ricerca per nome, tipo, categoria e range di importo assoluto ai movimenti. */
+/** Verifica tipo e categoria del movimento. */
+private fun MovementFilters.matchesTypeAndCategory(movement: Movement): Boolean {
+    val typeOk = when (type) {
+        MovementTypeFilter.ALL -> true
+        MovementTypeFilter.INCOME -> movement.amountCents > 0
+        MovementTypeFilter.EXPENSE -> movement.amountCents < 0
+    }
+    return typeOk && (categories.isEmpty() || movement.category in categories)
+}
+
+/** Verifica il range di importo assoluto del movimento. */
+private fun MovementFilters.matchesAmount(movement: Movement): Boolean {
+    val absCents = abs(movement.amountCents)
+    return (minAbsCents == null || absCents >= minAbsCents) &&
+        (maxAbsCents == null || absCents <= maxAbsCents)
+}
+
+/** Verifica il range data del movimento; i sentinella passano tutte le date. */
+private fun MovementFilters.matchesDate(movement: Movement): Boolean =
+    (dateFrom == null || movement.date >= dateFrom) &&
+        (dateTo == null || movement.date <= dateTo)
+
+/** Limiti di importo assoluto della lista filtrata con tutti gli altri filtri. */
+private fun amountBoundsFor(base: List<Movement>, filters: MovementFilters): Pair<Long, Long>? {
+    val amounts = base.filter { filters.matchesTypeAndCategory(it) && filters.matchesDate(it) }
+        .map { abs(it.amountCents) }
+    if (amounts.isEmpty()) return null
+    return amounts.min() to amounts.max()
+}
+
+/** Limiti data della lista filtrata con tutti gli altri filtri. */
+private fun dateBoundsFor(base: List<Movement>, filters: MovementFilters): Pair<Long, Long>? {
+    val dates = base.filter { filters.matchesTypeAndCategory(it) && filters.matchesAmount(it) }
+        .map { it.date }
+    if (dates.isEmpty()) return null
+    return dates.min() to dates.max()
+}
+
+/** Normalizza il range importo: gli estremi sui limiti correnti li seguono. */
+private fun normalizeAmountRange(
+    filters: MovementFilters,
+    minBound: Long?,
+    maxBound: Long?,
+): Pair<Long?, Long?> {
+    if (minBound == null || maxBound == null) return null to null
+    val min = filters.minAbsCents?.coerceIn(minBound, maxBound)?.takeIf { it > minBound }
+    val resolvedMin = min ?: minBound
+    val max = filters.maxAbsCents?.coerceIn(resolvedMin, maxBound)?.takeIf { it < maxBound }
+    return min to max
+}
+
+/** Normalizza il limite iniziale data; il minimo corrente diventa sentinella. */
+private fun normalizeDateFrom(value: Long?, min: Long?, max: Long?): Long? {
+    if (min == null || max == null || value == null) return null
+    if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
+    val clamped = value.coerceIn(min, max)
+    return if (clamped == min) FILTER_FOLLOW_MIN_DAY else clamped
+}
+
+/** Normalizza il limite finale data; il massimo corrente diventa sentinella. */
+private fun normalizeDateTo(value: Long?, min: Long?, max: Long?): Long? {
+    if (min == null || max == null || value == null) return null
+    if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
+    val clamped = value.coerceIn(min, max)
+    return if (clamped == max) FILTER_FOLLOW_MAX_DAY else clamped
+}
+
+/**
+ * Applica ricerca per nome, tipo, categoria, periodo e range di importo assoluto.
+ * I limiti dei range sono calcolati dalla lista filtrata con gli altri filtri,
+ * così restringere un range non nasconde i valori per riaprirlo.
+ */
 fun filterMovements(
     base: List<Movement>,
     filters: MovementFilters,
     query: String,
     titleOf: (Movement) -> String,
 ): MovementFilterResult {
-    val maxAbs = base.maxOfOrNull { abs(it.amountCents) } ?: 0L
-    val normalized = normalizeMovementFilters(filters, maxAbs)
     val trimmed = query.trim()
-    val filtered = base.filter { movement ->
-        val typeOk = when (normalized.type) {
-            MovementTypeFilter.ALL -> true
-            MovementTypeFilter.INCOME -> movement.amountCents > 0
-            MovementTypeFilter.EXPENSE -> movement.amountCents < 0
+    var current = filters.copy(
+        categories = filters.categories.filterTo(mutableSetOf()) { it in MovementCategory.entries },
+    )
+    var rounds = 0
+    while (rounds < 8) {
+        rounds++
+        val amountBounds = amountBoundsFor(base, current)
+        val (minAbs, maxAbs) = normalizeAmountRange(current, amountBounds?.first, amountBounds?.second)
+        val dateBounds = dateBoundsFor(base, current)
+        val dateFrom = normalizeDateFrom(current.dateFrom, dateBounds?.first, dateBounds?.second)
+        var dateTo = normalizeDateTo(current.dateTo, dateBounds?.first, dateBounds?.second)
+        val resolvedFrom = resolveMovementFilterDay(dateFrom, dateBounds?.first, dateBounds?.second)
+        val resolvedTo = resolveMovementFilterDay(dateTo, dateBounds?.first, dateBounds?.second)
+        if (resolvedFrom != null && resolvedTo != null && resolvedFrom > resolvedTo) {
+            dateTo = normalizeDateTo(resolvedFrom, dateBounds?.first, dateBounds?.second)
         }
-        val categoryOk = normalized.categories.isEmpty() || movement.category in normalized.categories
-        val absCents = abs(movement.amountCents)
-        val minOk = normalized.minAbsCents?.let { absCents >= it } ?: true
-        val maxOk = normalized.maxAbsCents?.let { absCents <= it } ?: true
-        val queryOk = trimmed.isEmpty() || titleOf(movement).contains(trimmed, ignoreCase = true)
-        typeOk && categoryOk && minOk && maxOk && queryOk
+        val next = current.copy(
+            minAbsCents = minAbs,
+            maxAbsCents = maxAbs,
+            dateFrom = dateFrom,
+            dateTo = dateTo,
+        )
+        if (next == current) break
+        current = next
     }
-    return MovementFilterResult(filtered, normalized, maxAbs)
+    val finalAmountBounds = amountBoundsFor(base, current)
+    val finalDateBounds = dateBoundsFor(base, current)
+    val filtered = base.filter { movement ->
+        current.matchesTypeAndCategory(movement) &&
+            current.matchesAmount(movement) &&
+            current.matchesDate(movement) &&
+            (trimmed.isEmpty() || titleOf(movement).contains(trimmed, ignoreCase = true))
+    }
+    return MovementFilterResult(
+        movements = filtered,
+        filters = current,
+        minAbsCents = finalAmountBounds?.first ?: 0L,
+        maxAbsCents = finalAmountBounds?.second ?: 0L,
+        dateMin = finalDateBounds?.first,
+        dateMax = finalDateBounds?.second,
+    )
 }
 
 /** Ordina i movimenti per data, nome (gia composto) o categoria. */
@@ -156,6 +253,8 @@ fun MovementFilters.encode(): String = listOf(
     minAbsCents?.toString().orEmpty(),
     maxAbsCents?.toString().orEmpty(),
     categories.joinToString(",") { it.name },
+    dateFrom?.toString().orEmpty(),
+    dateTo?.toString().orEmpty(),
 ).joinToString("|")
 
 /** Ripristina i filtri serializzati, ignorando valori non validi. */
@@ -168,5 +267,7 @@ fun decodeMovementFilters(value: String): MovementFilters {
     val categories = parts.getOrNull(3).orEmpty().split(",").mapNotNull {
         runCatching { MovementCategory.valueOf(it) }.getOrNull()
     }.toSet()
-    return MovementFilters(type, categories, min, max)
+    val dateFrom = parts.getOrNull(4)?.toLongOrNull()
+    val dateTo = parts.getOrNull(5)?.toLongOrNull()
+    return MovementFilters(type, categories, min, max, dateFrom, dateTo)
 }

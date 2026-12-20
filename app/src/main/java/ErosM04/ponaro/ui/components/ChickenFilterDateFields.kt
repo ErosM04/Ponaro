@@ -129,7 +129,7 @@ private fun resolveDay(value: Long?, min: Long?, max: Long?): Long? = when (valu
 /** Campo data con apertura del date picker e pulsante di rimozione. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FilterDateField(
+internal fun FilterDateField(
     label: String,
     epochDay: Long?,
     minDay: Long?,

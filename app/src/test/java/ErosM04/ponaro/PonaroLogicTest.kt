@@ -34,6 +34,7 @@ import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
+import ErosM04.ponaro.data.resolveMovementFilterDay
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.data.exifTransform
 import ErosM04.ponaro.data.decodeChickenFilters
@@ -249,8 +250,100 @@ class PonaroLogicTest {
         assertEquals(listOf(2L, 3L, 1L), sortMovements(all, MovementSortBy.NAME, true, titleOf, labels).map { it.id })
         assertEquals(listOf(1L, 2L, 3L), sortMovements(all, MovementSortBy.CATEGORY, true, titleOf, labels).map { it.id })
 
-        val filters = MovementFilters(MovementTypeFilter.INCOME, setOf(MovementCategory.EGGS), 100, 900)
+        val filters = MovementFilters(
+            MovementTypeFilter.INCOME,
+            setOf(MovementCategory.EGGS),
+            100,
+            900,
+            dateFrom = 5,
+            dateTo = FILTER_FOLLOW_MAX_DAY,
+        )
         assertEquals(filters, decodeMovementFilters(filters.encode()))
+    }
+
+    @Test
+    fun movementRangeBoundsFollowTheListAndItsExtremes() {
+        val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
+        val eggs = Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = 10)
+        val feed = Movement(id = 2, category = MovementCategory.FEED, name = "Mangime", amountCents = -1200, date = 11)
+        val meat = Movement(id = 3, category = MovementCategory.MEAT, name = "Pollo", amountCents = 3000, date = 20)
+        val other = Movement(id = 4, category = MovementCategory.OTHER, name = "Altro", amountCents = -5000, date = 25)
+        val base = listOf(eggs, feed, meat, other)
+
+        // Applying a type filter recomputes both range bounds from the remaining list.
+        val income = filterMovements(base, MovementFilters(type = MovementTypeFilter.INCOME), "", titleOf)
+        assertEquals(500L, income.minAbsCents)
+        assertEquals(3000L, income.maxAbsCents)
+        assertEquals(10L, income.dateMin)
+        assertEquals(20L, income.dateMax)
+        assertEquals(listOf(1L, 3L), income.movements.map { it.id })
+
+        // A max sitting on the old upper bound follows the new upper bound when the filter is removed.
+        val atMax = filterMovements(
+            base,
+            MovementFilters(type = MovementTypeFilter.INCOME, maxAbsCents = 3000),
+            "",
+            titleOf,
+        )
+        assertEquals(null, atMax.filters.maxAbsCents)
+        assertEquals(3000L, atMax.maxAbsCents)
+        val widened = filterMovements(base, atMax.filters.copy(type = MovementTypeFilter.ALL), "", titleOf)
+        assertEquals(5000L, widened.maxAbsCents)
+        assertEquals(null, widened.filters.maxAbsCents)
+        assertEquals(listOf(1L, 2L, 3L, 4L), widened.movements.map { it.id })
+
+        // A concrete max inside the bounds stays put; a min below a raised bound follows the new min.
+        val inside = filterMovements(base, MovementFilters(maxAbsCents = 2000), "", titleOf)
+        assertEquals(2000L, inside.filters.maxAbsCents)
+        val expense = filterMovements(
+            base,
+            MovementFilters(type = MovementTypeFilter.EXPENSE, minAbsCents = 1000),
+            "",
+            titleOf,
+        )
+        assertEquals(1200L, expense.minAbsCents)
+        assertEquals(5000L, expense.maxAbsCents)
+        assertEquals(null, expense.filters.minAbsCents)
+        assertEquals(listOf(2L, 4L), expense.movements.map { it.id })
+    }
+
+    @Test
+    fun movementPeriodFilterClampsAndFollowsDateBounds() {
+        val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
+        val eggs = Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = 10)
+        val feed = Movement(id = 2, category = MovementCategory.FEED, name = "Mangime", amountCents = -1200, date = 11)
+        val meat = Movement(id = 3, category = MovementCategory.MEAT, name = "Pollo", amountCents = 3000, date = 20)
+        val base = listOf(eggs, feed, meat)
+
+        val later = filterMovements(base, MovementFilters(dateFrom = 12), "", titleOf)
+        assertEquals(10L, later.dateMin)
+        assertEquals(20L, later.dateMax)
+        assertEquals(12L, later.filters.dateFrom)
+        assertEquals(listOf(3L), later.movements.map { it.id })
+
+        // A range set on the current bounds becomes sentinels and follows the list when other filters change.
+        val full = filterMovements(base, MovementFilters(dateFrom = 10, dateTo = 20), "", titleOf)
+        assertEquals(FILTER_FOLLOW_MIN_DAY, full.filters.dateFrom)
+        assertEquals(FILTER_FOLLOW_MAX_DAY, full.filters.dateTo)
+        assertEquals(listOf(1L, 2L, 3L), full.movements.map { it.id })
+
+        val narrowed = filterMovements(base, full.filters.copy(type = MovementTypeFilter.EXPENSE), "", titleOf)
+        assertEquals(11L, narrowed.dateMin)
+        assertEquals(11L, narrowed.dateMax)
+        assertEquals(11L, resolveMovementFilterDay(narrowed.filters.dateFrom, narrowed.dateMin, narrowed.dateMax))
+        assertEquals(listOf(2L), narrowed.movements.map { it.id })
+
+        // Removing the type filter widens the bounds and the sentinels move with them.
+        val widened = filterMovements(base, narrowed.filters.copy(type = MovementTypeFilter.ALL), "", titleOf)
+        assertEquals(10L, widened.dateMin)
+        assertEquals(20L, widened.dateMax)
+        assertEquals(10L, resolveMovementFilterDay(widened.filters.dateFrom, widened.dateMin, widened.dateMax))
+        assertEquals(20L, resolveMovementFilterDay(widened.filters.dateTo, widened.dateMin, widened.dateMax))
+        assertEquals(listOf(1L, 2L, 3L), widened.movements.map { it.id })
+
+        val limited = filterMovements(base, MovementFilters(dateTo = 11), "", titleOf)
+        assertEquals(11L, limited.filters.dateTo)
+        assertEquals(listOf(1L, 2L), limited.movements.map { it.id })
     }
 
     @Test

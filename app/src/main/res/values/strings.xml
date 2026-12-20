@@ -452,6 +452,7 @@
     <string name="conti_filter_income">Entrate</string>
     <string name="conti_filter_expense">Uscite</string>
     <string name="conti_filter_category">Categoria</string>
+    <string name="conti_filter_period">Periodo</string>
     <string name="conti_filter_amount">Importo</string>
     <string name="conti_filter_amount_range">%1$s - %2$s</string>
     <string name="conti_filter_amount_hint">Dagli importi della lista, in valore assoluto</string>
