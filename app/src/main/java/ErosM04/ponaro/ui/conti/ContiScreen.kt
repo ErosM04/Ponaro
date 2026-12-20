@@ -53,8 +53,10 @@ import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementFilters
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.filterMovements
+import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
+import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.ui.components.ChickenFilterButton
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -266,12 +268,22 @@ fun ContiScreen(
                     val unit = stringResource(
                         if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
                     )
+                    val priceText = movementPricePerKgCents(movement)?.let { perKg ->
+                        stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
+                    }
+                    val detailText = if (hideQuantity) {
+                        formatDate(movement.date)
+                    } else {
+                        listOfNotNull(
+                            formatDate(movement.date),
+                            "${formatQuantityInput(movement.quantity)} $unit",
+                            priceText,
+                        ).joinToString(" · ")
+                    }
                     MovementCard(
                         movement = movement,
                         title = titleOf(movement),
-                        dateText = formatDate(movement.date),
-                        quantityText = if (hideQuantity) null
-                        else "${formatQuantityInput(movement.quantity)} $unit",
+                        detailText = detailText,
                         chicken = if (isChickenTile) state.chickensByName[movement.name] else null,
                         onEdit = { onEditMovement(movement) },
                         onDelete = { pendingDelete = movement },

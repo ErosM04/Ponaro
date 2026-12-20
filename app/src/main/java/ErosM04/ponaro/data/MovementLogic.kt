@@ -4,6 +4,7 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.round
 
 /** Filtro per direzione di un movimento. */
 enum class MovementTypeFilter { ALL, INCOME, EXPENSE }
@@ -45,6 +46,11 @@ fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: 
         movement.amountCents < 0 -> "$purchasePrefix ${movement.name}"
         else -> movement.name
     }
+
+/** Valore al kg in centesimi per i movimenti in kg; null per pezzi o quantita non valide. */
+fun movementPricePerKgCents(movement: Movement): Long? =
+    if (!movement.isKg || movement.quantity <= 0.0) null
+    else round(abs(movement.amountCents) / movement.quantity).toLong()
 
 /** Applica il segno scelto dallo slider al valore assoluto in centesimi. */
 fun movementSignedCents(absCents: Long, income: Boolean): Long =

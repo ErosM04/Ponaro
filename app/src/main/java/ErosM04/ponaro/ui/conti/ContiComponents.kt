@@ -196,8 +196,7 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
 internal fun MovementCard(
     movement: Movement,
     title: String,
-    dateText: String,
-    quantityText: String?,
+    detailText: String,
     chicken: Chicken?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -241,7 +240,7 @@ internal fun MovementCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    if (quantityText != null) "$dateText · $quantityText" else dateText,
+                    detailText,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

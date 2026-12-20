@@ -444,6 +444,7 @@
     <string name="conti_purchase_prefix">Acq.</string>
     <string name="conti_unit_kg">kg</string>
     <string name="conti_unit_pieces">pz</string>
+    <string name="conti_unit_price_kg">%1$s/kg</string>
 
     <!-- Conti: filtri -->
     <string name="conti_filter_type">Tipo</string>
