@@ -388,6 +388,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             text = stringResource(R.string.backup_import_confirm_text),
             confirmLabel = stringResource(R.string.backup_import_confirm_button),
             onConfirm = {
+                importing = null
                 scope.launch {
                     Backup.import(context, app.database, uri, app::importSettings).onFailure {
                         importError = it

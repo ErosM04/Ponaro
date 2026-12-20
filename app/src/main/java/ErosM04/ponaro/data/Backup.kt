@@ -31,6 +31,7 @@ object Backup {
     private const val MANIFEST = "manifest.json"
     private const val PHOTOS = "photos/"
     private const val MAX_UNPACKED = 1_000_000_000L
+    private const val MIN_DB_VERSION = 8
 
     /** Esporta database, foto e impostazioni in un archivio ZIP. */
     suspend fun export(
@@ -210,7 +211,7 @@ object Backup {
         val currentVersion = database.openHelper.readableDatabase.version
         val currentHash = identityHash(database.openHelper.readableDatabase)
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-            if (db.version !in 1..currentVersion) {
+            if (db.version !in MIN_DB_VERSION..currentVersion) {
                 throw BackupImportException(backupAppVersion, context.getString(R.string.backup_error_unsupported_db_version))
             }
             if (db.version == currentVersion && identityHash(db) != currentHash) {

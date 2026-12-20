@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /** Database Room dell'app. */
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class],
-    version = 14,
+    version = 12,
     exportSchema = true,
 ) 
 @TypeConverters(Converters::class)
@@ -22,13 +22,10 @@ abstract class PonaroDatabase : RoomDatabase() {
     companion object {
         const val NAME = "ponaro.db"
 
-        // Development phase: schema changes reset older installs instead of migrating their data.
+        /** Costruisce il database registrando tutte le migrazioni non distruttive. */
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                .fallbackToDestructiveMigrationFrom(
-                    dropAllTables = true,
-                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
-                )
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
                 .addCallback(Seed)
                 .build()
 
@@ -102,7 +99,7 @@ abstract class PonaroDatabase : RoomDatabase() {
             insertDefaultBreeds(db)
         }
 
-        // Destructive schema resets skip onCreate, so make sure the defaults exist on every open.
+        // Keep defaults present on every open (idempotent for breeds, inserts the zone only if empty).
         override fun onOpen(db: SupportSQLiteDatabase) {
             val hasZone = db.query("SELECT COUNT(*) FROM zones").use { it.moveToFirst() && it.getInt(0) > 0 }
             if (!hasZone) {

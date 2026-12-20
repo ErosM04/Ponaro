@@ -98,9 +98,9 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
     }
 }
 
-/** Adds the movements table used by the Conti screen. */
+/** Adds the movements table used by the Conti screen, with the changes from versions 13 and 14 merged in. */
 internal val MIGRATION_11_12 = object : Migration(11, 12) {
-    /** Crea la tabella dei movimenti economici. */
+    /** Crea i movimenti economici con gallina in forno e tipo di mangime, più la tabella dei tipi di mangime. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `movements` (" +
@@ -110,7 +110,12 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
                 "`quantity` REAL NOT NULL, " +
                 "`isKg` INTEGER NOT NULL, " +
                 "`amountCents` INTEGER NOT NULL, " +
-                "`date` INTEGER NOT NULL)",
+                "`date` INTEGER NOT NULL, " +
+                "`chickenId` INTEGER, " +
+                "`feedType` TEXT NOT NULL, " +
+                "FOREIGN KEY(`chickenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL)",
         )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_movements_chickenId` ON `movements` (`chickenId`)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `feed_types` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
     }
 }
