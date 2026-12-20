@@ -199,8 +199,8 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
                 val gap = 4.dp.roundToPx()
                 val height = title.height + gap + values.height
                 layout(width, height) {
-                    title.placeRelative(0, 0)
-                    values.placeRelative(0, title.height + gap)
+                    title.placeRelative((width - title.width) / 2, 0)
+                    values.placeRelative((width - values.width) / 2, title.height + gap)
                 }
             }
         }
