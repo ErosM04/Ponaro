@@ -45,6 +45,13 @@ fun defaultIncome(category: MovementCategory): Boolean = when (category) {
 fun defaultIsKg(category: MovementCategory): Boolean =
     category == MovementCategory.MEAT || category == MovementCategory.FEED
 
+/** Id delle galline gia assegnate a un movimento, escluso [excludeMovementId]. */
+fun assignedChickenIds(movements: List<Movement>, excludeMovementId: Long = 0L): Set<Long> =
+    movements.asSequence()
+        .filter { it.id != excludeMovementId }
+        .mapNotNull { it.chickenId }
+        .toSet()
+
 /** Compone il nome mostrato: prefisso di vendita/acquisto solo se il movimento non e a zero. */
 fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: String): String =
     when {

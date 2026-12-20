@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /** Database Room dell'app. */
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class],
-    version = 12,
+    version = 13,
     exportSchema = true,
 ) 
 @TypeConverters(Converters::class)
@@ -22,12 +22,13 @@ abstract class PonaroDatabase : RoomDatabase() {
     companion object {
         const val NAME = "ponaro.db"
 
-        // Testing phase: schema changes reset the database instead of migrating old installs.
+        // Development phase: schema changes reset older installs instead of migrating their data.
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
-                // Only pre-8 test installs are reset; from 8 on every version must migrate.
-                .fallbackToDestructiveMigrationFrom(dropAllTables = true, 1, 2, 3, 4, 5, 6, 7)
-                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                .fallbackToDestructiveMigrationFrom(
+                    dropAllTables = true,
+                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+                )
                 .addCallback(Seed)
                 .build()
 

@@ -210,13 +210,13 @@ fun MovementEditorScreen(
             FormSection(stringResource(state.category.labelRes), spacing = 16.dp) {
                 if (pickerChicken) {
                     val choose = stringResource(R.string.conti_chicken_choose)
-                    val selectedChicken = state.ovenChickens.find { it.name == state.name }
+                    val selectedChicken = state.ovenChickens.find { it.id == state.chickenId }
                     PickerField(
                         label = stringResource(R.string.conti_chicken_label),
-                        selected = state.name.ifBlank { choose },
+                        selected = selectedChicken?.name ?: choose,
                         options = listOf(choose) + state.ovenChickens.map { it.name },
                         onSelect = { index ->
-                            viewModel.setName(if (index == 0) "" else state.ovenChickens[index - 1].name)
+                            viewModel.selectChicken(state.ovenChickens.getOrNull(index - 1))
                         },
                         optionLeading = { index ->
                             state.ovenChickens.getOrNull(index - 1)?.let { ChickenAvatarSmall(it) }

@@ -205,7 +205,18 @@ enum class MovementCategory(@StringRes val labelRes: Int) {
 }
 
 /** Entrata o uscita economica registrata nella schermata Conti. */
-@Entity(tableName = "movements")
+@Entity(
+    tableName = "movements",
+    foreignKeys = [
+        ForeignKey(
+            entity = Chicken::class,
+            parentColumns = ["id"],
+            childColumns = ["chickenId"],
+            onDelete = ForeignKey.SET_NULL,
+        ),
+    ],
+    indices = [Index(value = ["chickenId"], unique = true)],
+)
 data class Movement(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val category: MovementCategory,
@@ -217,6 +228,8 @@ data class Movement(
     val amountCents: Long = 0,
     /** Epoch day. */
     val date: Long = 0,
+    /** Gallina in forno associata (Carne/Pollo); l'indice unico la limita a un solo movimento. */
+    val chickenId: Long? = null,
 )
 
 /** Impostazioni globali salvate nel database. */

@@ -8,6 +8,7 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
@@ -19,6 +20,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,6 +31,7 @@ data class MovementEditorState(
     val id: Long = 0,
     val category: MovementCategory = MovementCategory.OTHER,
     val name: String = "",
+    val chickenId: Long? = null,
     val quantity: String = "",
     val isKg: Boolean = false,
     val amount: String = "",
@@ -65,8 +68,11 @@ class MovementEditorViewModel(
 
     init {
         viewModelScope.launch {
-            repository.chickens().collect { list ->
-                _state.update { it.copy(ovenChickens = list.filter { chicken -> chicken.inOven }) }
+            combine(repository.chickens(), repository.movements()) { chickens, movements ->
+                val assigned = assignedChickenIds(movements, movementId)
+                chickens.filter { it.inOven && it.id !in assigned }
+            }.collect { list ->
+                _state.update { it.copy(ovenChickens = list) }
             }
         }
         if (movementId != 0L) {
@@ -81,6 +87,7 @@ class MovementEditorViewModel(
                             id = movement.id,
                             category = movement.category,
                             name = movement.name,
+                            chickenId = movement.chickenId,
                             quantity = formatQuantityInput(movement.quantity),
                             isKg = movement.isKg,
                             amount = centsToInput(movement.amountCents),
@@ -97,6 +104,11 @@ class MovementEditorViewModel(
 
     /** Imposta il nome prodotto. */
     fun setName(value: String) = _state.update { it.copy(name = value, nameError = null) }
+
+    /** Associa la gallina in forno scelta (solo Carne/Pollo) e ne usa il nome. */
+    fun selectChicken(chicken: Chicken?) = _state.update {
+        it.copy(chickenId = chicken?.id, name = chicken?.name.orEmpty(), nameError = null)
+    }
 
     /** Imposta il testo della quantita. */
     fun setQuantity(value: String) = _state.update { it.copy(quantity = value, quantityError = null) }
@@ -122,7 +134,12 @@ class MovementEditorViewModel(
         val quantity = if (hideQuantity) 1.0 else parseQuantity(s.quantity)
         val cents = parseEuroToCents(s.amount)
         val app = getApplication<Application>()
-        val nameError = if (name.isEmpty()) app.getString(R.string.conti_error_name) else null
+        val pickerChicken = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
+        val nameError = if (name.isEmpty() || (pickerChicken && s.chickenId == null)) {
+            app.getString(R.string.conti_error_name)
+        } else {
+            null
+        }
         val quantityError = if (quantity == null) app.getString(R.string.conti_error_quantity) else null
         val amountError = if (cents == null) app.getString(R.string.conti_error_amount) else null
         if (nameError != null || quantityError != null || amountError != null) {
@@ -160,6 +177,7 @@ class MovementEditorViewModel(
                     isKg = isKg,
                     amountCents = movementSignedCents(cents!!, s.income),
                     date = s.date,
+                    chickenId = if (pickerChicken) s.chickenId else null,
                 )
                 repository.saveMovement(movement)
                 withContext(Dispatchers.Main) { onSaved() }

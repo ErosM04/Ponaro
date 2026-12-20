@@ -75,6 +75,10 @@ interface PonaroDao {
     @Delete
     suspend fun deleteMovement(movement: Movement)
 
+    /** Elimina il movimento associato a una gallina, se esiste. */
+    @Query("DELETE FROM movements WHERE chickenId = :chickenId")
+    suspend fun deleteMovementByChicken(chickenId: Long)
+
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun settings(): Flow<AppSettings?>

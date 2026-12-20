@@ -296,7 +296,7 @@ fun ContiScreen(
                         movement = movement,
                         title = titleOf(movement),
                         detailItems = detailItems,
-                        chicken = if (isChickenTile) state.chickensByName[movement.name] else null,
+                        chicken = if (isChickenTile) movement.chickenId?.let(state.chickensById::get) else null,
                         onEdit = { onEditMovement(movement) },
                         onDelete = { pendingDelete = movement },
                     )

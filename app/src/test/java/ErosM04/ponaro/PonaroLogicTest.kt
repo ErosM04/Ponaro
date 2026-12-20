@@ -30,6 +30,7 @@ import ErosM04.ponaro.data.filterMovements
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.formatSignedEuro
 import ErosM04.ponaro.data.movementDisplayName
+import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.movementUnitPriceCents
@@ -233,6 +234,15 @@ class PonaroLogicTest {
         assertTrue(defaultIsKg(MovementCategory.MEAT))
         assertTrue(defaultIsKg(MovementCategory.FEED))
         assertFalse(defaultIsKg(MovementCategory.EGGS))
+
+        val assigned = listOf(
+            Movement(id = 10, category = MovementCategory.MEAT, name = "A", chickenId = 5),
+            Movement(id = 11, category = MovementCategory.CHICKEN, name = "B", chickenId = 6),
+            Movement(id = 12, category = MovementCategory.EGGS, name = "Uova"),
+        )
+        assertEquals(setOf(5L, 6L), assignedChickenIds(assigned))
+        assertEquals(setOf(6L), assignedChickenIds(assigned, excludeMovementId = 10))
+        assertEquals(emptySet<Long>(), assignedChickenIds(emptyList()))
 
         val eggs = Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = 10)
         val feed = Movement(id = 2, category = MovementCategory.FEED, name = "Mangime", amountCents = -1200, date = 11)

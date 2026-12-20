@@ -20,7 +20,7 @@ data class ContiState(
     val movements: List<Movement> = emptyList(),
     val sortBy: MovementSortBy = MovementSortBy.DATE,
     val ascending: Boolean = false,
-    val chickensByName: Map<String, Chicken> = emptyMap(),
+    val chickensById: Map<Long, Chicken> = emptyMap(),
 )
 
 /** ViewModel dei Conti: osserva i movimenti e gestisce ordinamento, direzione ed eliminazione. */
@@ -50,7 +50,7 @@ class ContiViewModel(
             movements = list,
             sortBy = sort,
             ascending = asc,
-            chickensByName = chickens.sortedByDescending { it.inOven }.associateBy { it.name },
+            chickensById = chickens.associateBy { it.id },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ContiState())
 
