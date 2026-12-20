@@ -6,11 +6,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
@@ -49,8 +54,8 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementSortBy
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.formatSignedEuro
-import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
@@ -120,10 +125,21 @@ internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy)
 /** Widget con il bilancio attuale, il valore precedente e la varianza. */
 @Composable
 internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifier: Modifier = Modifier) {
+    val dark = ponaroDarkTheme()
+    val containerColor = if (dark) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.primaryContainer
+    }
+    val borderColor = if (dark) {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant
+    }
     Surface(
         shape = PonaroShape,
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
         modifier = modifier.fillMaxWidth(),
     ) {
         Layout(
@@ -132,7 +148,7 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
                 Text(
                     stringResource(R.string.conti_balance),
                     style = MaterialTheme.typography.titleLarge,
-                    color = if (ponaroDarkTheme()) Color.White else MaterialTheme.colorScheme.onSurface,
+                    color = if (dark) Color.White else MaterialTheme.colorScheme.onSurface,
                 )
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(1.dp)) {
                     Row(
@@ -191,18 +207,46 @@ internal fun BalanceCard(balanceCents: Long, previousBalanceCents: Long, modifie
     }
 }
 
+/** Data, quantita e prezzo unitario: su una riga se entrano, altrimenti una voce per riga. */
+@Composable
+private fun MovementDetail(items: List<String>, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelSmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    SubcomposeLayout(modifier) { constraints ->
+        val width = constraints.maxWidth
+        val joined = subcompose("joined") {
+            Text(items.joinToString(" · "), style = style, color = color, maxLines = 1, softWrap = false)
+        }.first().measure(Constraints())
+        if (joined.width <= width) {
+            layout(width, joined.height) { joined.placeRelative(0, 0) }
+        } else {
+            val lines = subcompose("lines") {
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    items.forEach { item ->
+                        Text(item, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }.first().measure(Constraints(maxWidth = width))
+            layout(width, lines.height) { lines.placeRelative(0, 0) }
+        }
+    }
+}
+
 /** Riga di un movimento con icona categoria, nome, data, quantita, importo e modifica. */
 @Composable
 internal fun MovementCard(
     movement: Movement,
     title: String,
-    detailText: String,
+    detailItems: List<String>,
     chicken: Chicken?,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val isChickenTile = movement.category == MovementCategory.MEAT || movement.category == MovementCategory.CHICKEN
+    val chickenPhotos = chicken?.photos?.takeIf { isChickenTile && it.isNotEmpty() }
+    val tileShape = RoundedCornerShape(14.dp)
+    val tileBackground = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
@@ -214,23 +258,20 @@ internal fun MovementCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (isChickenTile && chicken != null) {
-                ChickenPhoto(
-                    chicken,
-                    Modifier.size(46.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    oven = chicken.inOven,
-                    emojiSize = 22.sp,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(46.dp)
-                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f), RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    MovementCategoryIcon(movement.category, Modifier.size(24.dp))
+            Box(
+                modifier = Modifier.size(46.dp).clip(tileShape).background(tileBackground),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (chickenPhotos != null) {
+                    val context = LocalContext.current
+                    AsyncImage(
+                        model = PhotoStore.thumbFile(context, chickenPhotos.first()),
+                        contentDescription = chicken?.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize().alpha(0.45f),
+                    )
                 }
+                MovementCategoryIcon(movement.category, Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -239,13 +280,7 @@ internal fun MovementCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    detailText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                MovementDetail(detailItems)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(

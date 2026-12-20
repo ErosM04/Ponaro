@@ -58,6 +58,7 @@ import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.movementPricePerKgCents
+import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenFilterButton
@@ -273,22 +274,28 @@ fun ContiScreen(
                     val unit = stringResource(
                         if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
                     )
-                    val priceText = movementPricePerKgCents(movement)?.let { perKg ->
-                        stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
+                    val priceText = when {
+                        hideQuantity -> null
+                        movement.isKg -> movementPricePerKgCents(movement)?.let { perKg ->
+                            stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
+                        }
+                        else -> movementUnitPriceCents(movement)?.let { perUnit ->
+                            stringResource(R.string.conti_unit_price_piece, formatEuro(perUnit))
+                        }
                     }
-                    val detailText = if (hideQuantity) {
-                        formatDate(movement.date)
+                    val detailItems = if (hideQuantity) {
+                        listOf(formatDate(movement.date))
                     } else {
                         listOfNotNull(
                             formatDate(movement.date),
                             "${formatQuantityInput(movement.quantity)} $unit",
                             priceText,
-                        ).joinToString(" · ")
+                        )
                     }
                     MovementCard(
                         movement = movement,
                         title = titleOf(movement),
-                        detailText = detailText,
+                        detailItems = detailItems,
                         chicken = if (isChickenTile) state.chickensByName[movement.name] else null,
                         onEdit = { onEditMovement(movement) },
                         onDelete = { pendingDelete = movement },

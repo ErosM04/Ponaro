@@ -58,6 +58,11 @@ fun movementPricePerKgCents(movement: Movement): Long? =
     if (!movement.isKg || movement.quantity <= 0.0) null
     else round(abs(movement.amountCents) / movement.quantity).toLong()
 
+/** Valore al pezzo in centesimi per i movimenti a numero; null per kg o quantita non valide. */
+fun movementUnitPriceCents(movement: Movement): Long? =
+    if (movement.isKg || movement.quantity <= 0.0) null
+    else round(abs(movement.amountCents) / movement.quantity).toLong()
+
 /** Applica il segno scelto dallo slider al valore assoluto in centesimi. */
 fun movementSignedCents(absCents: Long, income: Boolean): Long =
     if (income) abs(absCents) else -abs(absCents)

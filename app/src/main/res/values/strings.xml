@@ -445,6 +445,7 @@
     <string name="conti_unit_kg">kg</string>
     <string name="conti_unit_pieces">pz</string>
     <string name="conti_unit_price_kg">%1$s/kg</string>
+    <string name="conti_unit_price_piece">%1$s/l\'uno</string>
 
     <!-- Conti: filtri -->
     <string name="conti_filter_type">Tipo</string>
@@ -470,6 +471,7 @@
     <string name="conti_quantity_kg">Kilogrammi</string>
     <string name="conti_quantity_slider_cd">Tipo di quantità</string>
     <string name="conti_amount_label">Movimento (€)</string>
+    <string name="conti_date_label">Data</string>
     <string name="conti_amount_slider_cd">Tipo di movimento</string>
     <string name="conti_income">Entrata</string>
     <string name="conti_expense">Uscita</string>

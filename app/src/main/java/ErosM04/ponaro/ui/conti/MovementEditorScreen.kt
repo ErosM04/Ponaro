@@ -54,6 +54,7 @@ import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -276,6 +277,12 @@ fun MovementEditorScreen(
                     color = amountSignColor,
                     onSelectedChange = viewModel::setIncome,
                     contentDesc = amountSliderCd,
+                )
+                DateField(
+                    label = stringResource(R.string.conti_date_label),
+                    epochDay = state.date,
+                    onPick = viewModel::setDate,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             state.error?.let {

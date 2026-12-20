@@ -110,6 +110,9 @@ class MovementEditorViewModel(
     /** Sceglie tra entrata (valore positivo) e uscita (valore negativo). */
     fun setIncome(value: Boolean) = _state.update { it.copy(income = value) }
 
+    /** Imposta la data del movimento (epoch day). */
+    fun setDate(day: Long) = _state.update { it.copy(date = day) }
+
     /** Valida e salva il movimento, poi invoca [onSaved]. */
     fun save(onSaved: () -> Unit) {
         val s = _state.value

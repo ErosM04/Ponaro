@@ -32,6 +32,7 @@ import ErosM04.ponaro.data.formatSignedEuro
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
+import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import ErosM04.ponaro.data.resolveMovementFilterDay
@@ -212,6 +213,10 @@ class PonaroLogicTest {
         assertEquals(500L, movementPricePerKgCents(Movement(category = MovementCategory.FEED, name = "x", quantity = 2.0, isKg = true, amountCents = 1000)))
         assertEquals(null, movementPricePerKgCents(Movement(category = MovementCategory.EGGS, name = "x", quantity = 2.0, isKg = false, amountCents = 1000)))
         assertEquals(null, movementPricePerKgCents(Movement(category = MovementCategory.MEAT, name = "x", quantity = 0.0, isKg = true, amountCents = 1000)))
+        assertEquals(625L, movementUnitPriceCents(Movement(category = MovementCategory.EGGS, name = "x", quantity = 2.0, isKg = false, amountCents = 1250)))
+        assertEquals(500L, movementUnitPriceCents(Movement(category = MovementCategory.OTHER, name = "x", quantity = 3.0, isKg = false, amountCents = -1500)))
+        assertEquals(null, movementUnitPriceCents(Movement(category = MovementCategory.EGGS, name = "x", quantity = 2.0, isKg = true, amountCents = 1000)))
+        assertEquals(null, movementUnitPriceCents(Movement(category = MovementCategory.EGGS, name = "x", quantity = 0.0, isKg = false, amountCents = 1000)))
         assertTrue(formatSignedEuro(1250L).startsWith("+"))
         assertTrue(formatSignedEuro(-1250L).startsWith("-"))
         assertFalse(formatSignedEuro(0L).startsWith("+"))
