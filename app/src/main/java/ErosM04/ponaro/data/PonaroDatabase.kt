@@ -9,8 +9,8 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** Database Room dell'app. */
 @Database(
-    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class],
-    version = 13,
+    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class],
+    version = 14,
     exportSchema = true,
 ) 
 @TypeConverters(Converters::class)
@@ -27,7 +27,7 @@ abstract class PonaroDatabase : RoomDatabase() {
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
                 .fallbackToDestructiveMigrationFrom(
                     dropAllTables = true,
-                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+                    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13,
                 )
                 .addCallback(Seed)
                 .build()

@@ -230,6 +230,14 @@ data class Movement(
     val date: Long = 0,
     /** Gallina in forno associata (Carne/Pollo); l'indice unico la limita a un solo movimento. */
     val chickenId: Long? = null,
+    /** Chiave minuscola del tipo di mangime (solo Mangime), accodata a [name] per il titolo. */
+    val feedType: String = "",
+)
+
+/** Tipo di mangime gia inserito, salvato in minuscolo per il confronto case-insensitive. */
+@Entity(tableName = "feed_types")
+data class FeedType(
+    @PrimaryKey val name: String,
 )
 
 /** Impostazioni globali salvate nel database. */

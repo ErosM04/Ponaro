@@ -21,16 +21,27 @@ class PonaroRepository(private val db: PonaroDatabase) {
     fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
     /** Osserva tutti i movimenti. */
     fun movements() = dao.movements()
+    /** Osserva i tipi di mangime gia usati. */
+    fun feedTypes() = dao.feedTypes()
 
     /** Restituisce un movimento per identificativo. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
 
-    /** Salva un movimento nuovo o esistente. */
-    suspend fun saveMovement(movement: Movement): Long =
-        if (movement.id == 0L) dao.insertMovement(movement) else {
-            dao.updateMovement(movement)
-            movement.id
+    /** Salva un movimento nuovo o esistente e ricorda il tipo di mangime usato. */
+    suspend fun saveMovement(movement: Movement): Long = db.withTransaction {
+        val value = if (movement.category == MovementCategory.FEED) {
+            movement.copy(feedType = normalizeFeedType(movement.feedType))
+        } else {
+            movement.copy(feedType = "")
         }
+        if (value.category == MovementCategory.FEED && value.feedType.isNotEmpty()) {
+            dao.insertFeedType(FeedType(value.feedType))
+        }
+        if (value.id == 0L) dao.insertMovement(value) else {
+            dao.updateMovement(value)
+            value.id
+        }
+    }
 
     /** Elimina un movimento. */
     suspend fun deleteMovement(movement: Movement) = dao.deleteMovement(movement)

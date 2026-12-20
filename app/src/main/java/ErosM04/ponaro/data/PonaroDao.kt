@@ -3,6 +3,7 @@ package ErosM04.ponaro.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -78,6 +79,14 @@ interface PonaroDao {
     /** Elimina il movimento associato a una gallina, se esiste. */
     @Query("DELETE FROM movements WHERE chickenId = :chickenId")
     suspend fun deleteMovementByChicken(chickenId: Long)
+
+    /** Elenco dei tipi di mangime gia usati, senza distinzione maiuscole. */
+    @Query("SELECT name FROM feed_types ORDER BY name COLLATE NOCASE")
+    fun feedTypes(): Flow<List<String>>
+
+    /** Salva un tipo di mangime ignorando i duplicati. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertFeedType(feedType: FeedType)
 
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")

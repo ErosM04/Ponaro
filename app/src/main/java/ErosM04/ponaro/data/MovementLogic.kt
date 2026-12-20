@@ -45,6 +45,30 @@ fun defaultIncome(category: MovementCategory): Boolean = when (category) {
 fun defaultIsKg(category: MovementCategory): Boolean =
     category == MovementCategory.MEAT || category == MovementCategory.FEED
 
+/** Chiave minuscola e senza spazi doppi di un tipo di mangime. */
+fun normalizeFeedType(input: String): String =
+    input.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ITALIAN)
+
+/** Testo mostrato di un tipo di mangime: iniziale della prima parola maiuscola. */
+fun feedTypeDisplay(input: String): String =
+    normalizeFeedType(input).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
+
+/** Unisce nome prodotto e tipo di mangime in un unico nome. */
+fun feedMovementName(productName: String, feedType: String): String =
+    listOf(productName.trim(), feedTypeDisplay(feedType))
+        .filter { it.isNotEmpty() }
+        .joinToString(" ")
+
+/** Nome prodotto di un movimento Mangime, togliendo il tipo di mangime accodato. */
+fun feedProductName(name: String, feedType: String): String {
+    val type = feedTypeDisplay(feedType)
+    return if (type.isNotEmpty() && name.endsWith(" $type", ignoreCase = true)) {
+        name.dropLast(type.length + 1).trimEnd()
+    } else {
+        name
+    }
+}
+
 /** Id delle galline gia assegnate a un movimento, escluso [excludeMovementId]. */
 fun assignedChickenIds(movements: List<Movement>, excludeMovementId: Long = 0L): Set<Long> =
     movements.asSequence()

@@ -12,8 +12,12 @@ import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
+import ErosM04.ponaro.data.feedMovementName
+import ErosM04.ponaro.data.feedProductName
+import ErosM04.ponaro.data.feedTypeDisplay
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementSignedCents
+import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import java.time.LocalDate
@@ -31,6 +35,7 @@ data class MovementEditorState(
     val id: Long = 0,
     val category: MovementCategory = MovementCategory.OTHER,
     val name: String = "",
+    val feedType: String = "",
     val chickenId: Long? = null,
     val quantity: String = "",
     val isKg: Boolean = false,
@@ -38,6 +43,7 @@ data class MovementEditorState(
     val income: Boolean = true,
     val date: Long = LocalDate.now().toEpochDay(),
     val ovenChickens: List<Chicken> = emptyList(),
+    val feedTypeSuggestions: List<String> = emptyList(),
     val nameError: String? = null,
     val quantityError: String? = null,
     val amountError: String? = null,
@@ -75,6 +81,11 @@ class MovementEditorViewModel(
                 _state.update { it.copy(ovenChickens = list) }
             }
         }
+        viewModelScope.launch {
+            repository.feedTypes().collect { list ->
+                _state.update { it.copy(feedTypeSuggestions = list.map(::feedTypeDisplay)) }
+            }
+        }
         if (movementId != 0L) {
             viewModelScope.launch {
                 val movement = repository.movementOnce(movementId)
@@ -82,11 +93,17 @@ class MovementEditorViewModel(
                     if (movement == null) {
                         previous.copy(loading = false)
                     } else {
+                        val isFeed = movement.category == MovementCategory.FEED
                         previous.copy(
                             loading = false,
                             id = movement.id,
                             category = movement.category,
-                            name = movement.name,
+                            name = if (isFeed) {
+                                feedProductName(movement.name, movement.feedType)
+                            } else {
+                                movement.name
+                            },
+                            feedType = if (isFeed) feedTypeDisplay(movement.feedType) else "",
                             chickenId = movement.chickenId,
                             quantity = formatQuantityInput(movement.quantity),
                             isKg = movement.isKg,
@@ -104,6 +121,9 @@ class MovementEditorViewModel(
 
     /** Imposta il nome prodotto. */
     fun setName(value: String) = _state.update { it.copy(name = value, nameError = null) }
+
+    /** Imposta il tipo di mangime (solo categoria Mangime). */
+    fun setFeedType(value: String) = _state.update { it.copy(feedType = value) }
 
     /** Associa la gallina in forno scelta (solo Carne/Pollo) e ne usa il nome. */
     fun selectChicken(chicken: Chicken?) = _state.update {
@@ -135,6 +155,9 @@ class MovementEditorViewModel(
         val cents = parseEuroToCents(s.amount)
         val app = getApplication<Application>()
         val pickerChicken = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
+        val isFeed = s.category == MovementCategory.FEED
+        val feedType = if (isFeed) normalizeFeedType(s.feedType) else ""
+        val movementName = if (isFeed) feedMovementName(name, feedType) else name
         val nameError = if (name.isEmpty() || (pickerChicken && s.chickenId == null)) {
             app.getString(R.string.conti_error_name)
         } else {
@@ -172,12 +195,13 @@ class MovementEditorViewModel(
                 val movement = Movement(
                     id = s.id,
                     category = s.category,
-                    name = name,
+                    name = movementName,
                     quantity = quantity!!,
                     isKg = isKg,
                     amountCents = movementSignedCents(cents!!, s.income),
                     date = s.date,
                     chickenId = if (pickerChicken) s.chickenId else null,
+                    feedType = feedType,
                 )
                 repository.saveMovement(movement)
                 withContext(Dispatchers.Main) { onSaved() }

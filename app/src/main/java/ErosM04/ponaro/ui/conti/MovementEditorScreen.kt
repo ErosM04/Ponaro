@@ -19,7 +19,11 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -132,6 +137,64 @@ private fun MovementOptionSlider(
                     .align(if (rightSelected) Alignment.CenterStart else Alignment.CenterEnd)
                     .padding(horizontal = 12.dp),
             )
+        }
+    }
+}
+
+/** Campo libero del tipo di mangime con i valori gia usati come suggerimenti. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FeedTypeField(
+    value: String,
+    suggestions: List<String>,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val filtered = remember(value, suggestions) {
+        if (value.isBlank()) suggestions
+        else suggestions.filter { it.contains(value.trim(), ignoreCase = true) }
+    }
+    val showMenu = expanded && filtered.isNotEmpty()
+    ExposedDropdownMenuBox(
+        expanded = showMenu,
+        onExpandedChange = { if (suggestions.isNotEmpty()) expanded = it },
+        modifier = modifier,
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {
+                onValueChange(it)
+                expanded = true
+            },
+            label = { Text(stringResource(R.string.conti_feed_type_label)) },
+            singleLine = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(showMenu) },
+            shape = PonaroShape,
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, true)
+                .fillMaxWidth(),
+        )
+        if (filtered.isNotEmpty()) {
+            ExposedDropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { expanded = false },
+            ) {
+                filtered.forEach { suggestion ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                suggestion,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
+                            )
+                        },
+                        onClick = {
+                            onValueChange(suggestion)
+                            expanded = false
+                        },
+                    )
+                }
+            }
         }
     }
 }
@@ -236,6 +299,14 @@ fun MovementEditorScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     FieldError(state.nameError)
+                }
+                if (state.category == MovementCategory.FEED) {
+                    FeedTypeField(
+                        value = state.feedType,
+                        suggestions = state.feedTypeSuggestions,
+                        onValueChange = viewModel::setFeedType,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (!hideQuantity) {
                     OutlinedTextField(

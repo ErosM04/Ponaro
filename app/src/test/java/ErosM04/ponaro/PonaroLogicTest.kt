@@ -31,9 +31,13 @@ import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.formatSignedEuro
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.assignedChickenIds
+import ErosM04.ponaro.data.feedMovementName
+import ErosM04.ponaro.data.feedProductName
+import ErosM04.ponaro.data.feedTypeDisplay
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.movementUnitPriceCents
+import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import ErosM04.ponaro.data.resolveMovementFilterDay
@@ -222,6 +226,21 @@ class PonaroLogicTest {
         assertTrue(formatSignedEuro(-1250L).startsWith("-"))
         assertFalse(formatSignedEuro(0L).startsWith("+"))
         assertFalse(formatSignedEuro(0L).startsWith("-"))
+    }
+
+    @Test
+    fun feedTypeNamesNormalizeAndCombine() {
+        assertEquals("mais", normalizeFeedType("  MAIS  "))
+        assertEquals("mais bio", normalizeFeedType(" Mais   Bio "))
+        assertEquals("", normalizeFeedType("   "))
+        assertEquals("Mais", feedTypeDisplay("MAIS"))
+        assertEquals("Mais bio", feedTypeDisplay("mais BIO"))
+        assertEquals("", feedTypeDisplay(""))
+        assertEquals("Mangime Mais", feedMovementName("Mangime", "  mais "))
+        assertEquals("Mangime", feedMovementName(" Mangime ", ""))
+        assertEquals("Mangime", feedProductName("Mangime Mais", "mais"))
+        assertEquals("Mangime bio", feedProductName("Mangime bio Mais", "MAIS"))
+        assertEquals("Mangime", feedProductName("Mangime", "mais"))
     }
 
     @Test
