@@ -22,13 +22,15 @@ Le funzioni principali fornite dall'applicazione sono:
 
 - 🐔Gestione di **galline** e **galli** con 0-3 foto (galleria o fotocamera, ritagliabili e compresse in memoria interna), nome automatico, sesso, nascita, uova, razza, zona, ascendenza, ...
 
-- 📝**Note** libere per ogni gallina e **foto ingrandibili** a schermo intero.
+- 📝**Note** libere per ogni pollo e **foto ingrandibili** a schermo intero.
+
+- 📈Lista **Movimenti** con nome, prezzo, quantità e categoria (Uova, Mangime, Carne, ...).
 
 - 🐓**Razze customizzabili** con caratteristiche predefinite (ovaiola, da carne, ornamentale, nana, gigante, particolarità), fino a 3 foto e razza ibrida con ascendenze scelte sulla gallina. Vi è un elenco pre-esistente di razze predefinite (con immagini da `app/src/main/assets/breeds/<Nome_razza>/`) non modificabili dall'utente.
 
-- 📤**Backup** completo (database e foto) esportabile e importabile dalle Impostazioni.
-
 - ♨️Schermata **Forno** per galline mangiate o vendute, con data di dipartita e possibilità di riportarle in vita.
+
+- 📤**Backup** completo (database e foto) esportabile e importabile dalle Impostazioni.
 
 - ⫶☰ Disposizione a elenco o a griglia a 2 colonne, ordinamento e verso configurabili dalle Impostazioni.
 
@@ -38,12 +40,17 @@ Le funzioni principali fornite dall'applicazione sono:
 
 Potete trovare più informazioni in [ARCHITECTURE](ARCHITECTURE.md).
 
-Esempi di schermata home:
+Esempi di schermata Home:
 <p align="center">
     <img src="readme_images/home_dark_theme.jpg" width=200>
     <img src="readme_images/home_light_theme.jpg" width=200>
 </p>
 
+Esempi di schermata Conti:
+<p align="center">
+    <img src="readme_images/conti_dark_theme.jpg" width=200>
+    <img src="readme_images/conti_light_theme.jpg" width=200>
+</p>
 
 ## 📥Installare l'app
 Per scaricare l'app aprire l'ultimo **release** (in questa pagina) e scaricare `Ponaro.apk`. Il release è anche raggiungibile al link:
@@ -51,7 +58,7 @@ https://github.com/ErosM04/Ponaro/releases/latest
 
 Oppure nei file del proggetto andare nella cartella `apk_release` e scaricare il file `Ponaro.apk`.
 
-Una volta scaricato cliccare sul file per installarlo. Android potrebbe informare che l'app non è sicura perché scaricata non dal Play Store, selezionare "Installa comunque".
+Una volta scaricato cliccare sul file per installarlo. Android potrebbe informare che l'app non è sicura perché non scaricata dal Play Store, selezionare **"Installa comunque"**.
 
 > [!NOTE]
 Potrebbe essere necessario sospendere temporaneamente le funzioni di ispezione del **Play Store**. Nel Play Store selezionare l'icona del profilo e aprire il menù **Play Protect**, da lì aprire l'icona delle Impostazioni⚙️ e disattivare temporaneamente l'opzione `Scansiona app con Play Protect`.
