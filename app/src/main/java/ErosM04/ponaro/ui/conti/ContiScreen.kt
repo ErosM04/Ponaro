@@ -253,7 +253,7 @@ fun ContiScreen(
                     Text(
                         stringResource(R.string.conti_no_movements),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color.Black,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
                     )
