@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -53,6 +54,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.NoSearchResults
@@ -102,9 +104,11 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
     val totalClutches = groups.sumOf { it.clutches.size }
     val clutchFormat = stringResource(R.string.clutch_title_format)
     val (fabContainer, fabContent) = ponaroFabColors()
+    val bottomInset = LocalBottomBarInset.current
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
             TopAppBar(
@@ -166,6 +170,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                 containerColor = fabContainer,
                 contentColor = fabContent,
                 shape = PonaroShape,
+                modifier = Modifier.padding(bottom = bottomInset),
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.clutch_new)) },
             )
@@ -174,7 +179,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
         Box(Modifier.fillMaxSize()) {
         if (state.groups.isEmpty()) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(32.dp),
+                modifier = Modifier.fillMaxSize().padding(padding).padding(bottom = bottomInset).padding(32.dp),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -198,10 +203,10 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                 )
             }
         } else if (groups.isEmpty()) {
-            NoSearchResults(stringResource(R.string.clutch_no_results), Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.clutch_no_results), Modifier.padding(padding).padding(bottom = bottomInset))
         } else LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp + bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             groups.forEach { group ->

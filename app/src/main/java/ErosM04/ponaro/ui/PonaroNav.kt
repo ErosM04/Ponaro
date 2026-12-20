@@ -38,7 +38,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -103,6 +105,9 @@ private const val MOVEMENT_ROUTE = "movement?category={category}&movementId={mov
 
 /** Horizontal drag needed to move to the next tab. */
 private const val SWIPE_DP = 72
+
+/** Height of the floating bottom bar, used by lists to scroll behind it and clear it at the end. */
+val LocalBottomBarInset = compositionLocalOf { 0.dp }
 
 /** Wraps a top-level screen so a horizontal swipe moves to the previous/next tab. */
 @Composable
@@ -311,11 +316,8 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
             }
         },
     ) { padding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-        ) {
+        CompositionLocalProvider(LocalBottomBarInset provides padding.calculateBottomPadding()) {
+        Box(modifier = Modifier.fillMaxSize()) {
             NavHost(
                 navController = navController,
                 startDestination = "home",
@@ -427,6 +429,7 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                     )
                 }
             }
+        }
         }
     }
 }

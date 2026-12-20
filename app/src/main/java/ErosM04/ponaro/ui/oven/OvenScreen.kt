@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -75,6 +76,7 @@ import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SortMenu
 import ErosM04.ponaro.ui.components.ZoneHeaderTile
+import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.filterZoneGroups
 import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -112,6 +114,7 @@ fun OvenScreen(
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val (fabContainer, fabContent) = ponaroFabColors()
+    val bottomInset = LocalBottomBarInset.current
     val filterResult = remember(state.chickens, state.clutchCounts, filters) {
         filterChickens(
             state.chickens,
@@ -141,6 +144,7 @@ fun OvenScreen(
 
     Scaffold(
         containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
             TopAppBar(
@@ -218,21 +222,22 @@ fun OvenScreen(
                 contentColor = fabContent,
                 shape = PonaroShape,
                 elevation = FloatingActionButtonDefaults.elevation(6.dp),
+                modifier = Modifier.padding(bottom = bottomInset),
                 icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
                 text = { Text(stringResource(R.string.nav_home)) },
             )
         },
     ) { padding ->
         if (state.chickens.isEmpty()) {
-            EmptyOven(Modifier.padding(padding))
+            EmptyOven(Modifier.padding(padding).padding(bottom = bottomInset))
         } else if (visibleChickens.isEmpty()) {
-            NoSearchResults(stringResource(R.string.oven_no_results), Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.oven_no_results), Modifier.padding(padding).padding(bottom = bottomInset))
         } else if (state.grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 state = gridState,
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp + bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -290,7 +295,7 @@ fun OvenScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp + bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (visibleGroups.isNotEmpty()) {

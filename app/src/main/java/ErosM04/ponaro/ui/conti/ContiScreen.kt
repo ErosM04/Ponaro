@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,6 +59,7 @@ import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.sortMovements
+import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenFilterButton
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.SearchField
@@ -109,9 +111,11 @@ fun ContiScreen(
     val latestMovement = visible.maxWithOrNull(compareBy<Movement> { it.date }.thenBy { it.id })
     val previousBalance = balance - (latestMovement?.amountCents ?: 0L)
     val (fabContainer, fabContent) = ponaroFabColors()
+    val bottomInset = LocalBottomBarInset.current
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
                 TopAppBar(
@@ -180,6 +184,7 @@ fun ContiScreen(
         },
         floatingActionButton = {
             Column(
+                modifier = Modifier.padding(bottom = bottomInset),
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -224,7 +229,7 @@ fun ContiScreen(
                 start = 14.dp,
                 end = 14.dp,
                 top = 8.dp,
-                bottom = if (menuOpen) 360.dp else 100.dp,
+                bottom = (if (menuOpen) 360.dp else 100.dp) + bottomInset,
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

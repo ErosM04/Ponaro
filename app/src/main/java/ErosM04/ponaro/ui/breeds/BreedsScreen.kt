@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,6 +38,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
@@ -65,12 +67,14 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val visibleBreeds = catalog.filter { matchesSearch(it.name, query) }
     val (fabContainer, fabContent) = ponaroFabColors()
+    val bottomInset = LocalBottomBarInset.current
     var editor by remember { mutableStateOf<Breed?>(null) }
     var expanded by remember { mutableStateOf(setOf<Long>()) }
     var viewer by remember { mutableStateOf<PhotoSource?>(null) }
 
     Scaffold(
         containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             Column {
             TopAppBar(
@@ -109,21 +113,22 @@ fun BreedsScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
                 containerColor = fabContainer,
                 contentColor = fabContent,
                 shape = PonaroShape,
+                modifier = Modifier.padding(bottom = bottomInset),
                 icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                 text = { Text(stringResource(R.string.breed_new)) },
             )
         },
     ) { padding ->
         if (catalog.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(padding).padding(bottom = bottomInset), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.breed_empty), color = Color.Black)
             }
         } else if (visibleBreeds.isEmpty()) {
-            NoSearchResults(stringResource(R.string.breed_no_results), Modifier.padding(padding))
+            NoSearchResults(stringResource(R.string.breed_no_results), Modifier.padding(padding).padding(bottom = bottomInset))
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp),
+                contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 100.dp + bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(visibleBreeds, key = { it.id }) { breed ->
