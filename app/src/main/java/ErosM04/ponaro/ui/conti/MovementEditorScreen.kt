@@ -55,6 +55,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.MOVEMENT_NAME_MAX_CHARS
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
@@ -62,6 +63,9 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PickerField
+import ErosM04.ponaro.ui.components.PonaroSnackbarHost
+import ErosM04.ponaro.ui.components.limitText
+import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
 
@@ -222,6 +226,8 @@ fun MovementEditorScreen(
         },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val snackbar = rememberPonaroSnackbar()
+    val nameLimitMessage = stringResource(R.string.edit_limit_chars, MOVEMENT_NAME_MAX_CHARS)
     var confirmDelete by remember { mutableStateOf(false) }
     val quantitySliderCd = stringResource(R.string.conti_quantity_slider_cd)
     val amountSliderCd = stringResource(R.string.conti_amount_slider_cd)
@@ -262,6 +268,7 @@ fun MovementEditorScreen(
             }
             return@Scaffold
         }
+        Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -292,7 +299,13 @@ fun MovementEditorScreen(
                 } else {
                     OutlinedTextField(
                         value = state.name,
-                        onValueChange = viewModel::setName,
+                        onValueChange = {
+                            limitText(
+                                it,
+                                MOVEMENT_NAME_MAX_CHARS,
+                                viewModel::setName,
+                            ) { snackbar.show(nameLimitMessage) }
+                        },
                         label = { Text(stringResource(R.string.conti_product_label)) },
                         singleLine = true,
                         shape = PonaroShape,
@@ -387,6 +400,13 @@ fun MovementEditorScreen(
                     )
                 }
             }
+        }
+        PonaroSnackbarHost(
+            snackbar.hostState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = padding.calculateTopPadding()),
+        )
         }
     }
 

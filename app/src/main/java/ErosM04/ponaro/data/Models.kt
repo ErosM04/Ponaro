@@ -17,6 +17,7 @@ const val CHICKEN_NAME_MAX_CHARS = 50
 const val CHICKEN_NOTES_MAX_CHARS = 500
 const val PARTICOLARITA_MAX_CHARS = 80
 const val BREED_NAME_MAX_CHARS = 50
+const val MOVEMENT_NAME_MAX_CHARS = 50
 
 /** Suffisso aggiunto alle razze custom che collidevano con una razza predefinita. */
 internal const val CUSTOM_BREED_SUFFIX = " custom"
