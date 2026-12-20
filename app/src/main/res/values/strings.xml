@@ -455,7 +455,7 @@
     <string name="conti_filter_period">Periodo</string>
     <string name="conti_filter_amount">Importo</string>
     <string name="conti_filter_amount_range">%1$s - %2$s</string>
-    <string name="conti_filter_amount_hint">Dagli importi della lista, in valore assoluto</string>
+    <string name="conti_filter_amount_hint">Confrontato con gli importi della lista in valore assoluto</string>
 
     <!-- Conti: editor movimento -->
     <string name="conti_editor_new">Nuovo movimento</string>
