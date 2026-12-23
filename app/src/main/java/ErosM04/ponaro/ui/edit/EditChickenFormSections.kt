@@ -312,17 +312,19 @@ internal fun ChickenLineageSection(
         } else {
             state.breeds.find { it.id == state.ancestry2Id }?.name ?: none
         }
+        val ancestry1Options = state.breeds.filter { it.id != state.ancestry2Id }
+        val ancestry2Options = state.breeds.filter { it.id != state.ancestry1Id }
         val ancestry1Index = state.breeds.indexOfFirst { it.id == state.ancestry1Id }
         PickerField(
             label = stringResource(R.string.edit_ancestry1_label),
             selected = ancestry1Selected,
-            options = listOf(none) + state.breeds.map { it.name },
+            options = listOf(none) + ancestry1Options.map { it.name },
             onSelect = { index ->
-                viewModel.setAncestry1(if (index == 0) null else state.breeds[index - 1].id)
+                viewModel.setAncestry1(if (index == 0) null else ancestry1Options[index - 1].id)
             },
             enabled = ancestryEditable,
             optionLeading = { index ->
-                state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
+                ancestry1Options.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
             },
             selectedLeading = state.breeds.getOrNull(ancestry1Index)?.let { selected ->
                 { BreedAvatarSmall(selected) }
@@ -332,13 +334,13 @@ internal fun ChickenLineageSection(
         PickerField(
             label = stringResource(R.string.edit_ancestry2_label),
             selected = ancestry2Selected,
-            options = listOf(none) + state.breeds.map { it.name },
+            options = listOf(none) + ancestry2Options.map { it.name },
             onSelect = { index ->
-                viewModel.setAncestry2(if (index == 0) null else state.breeds[index - 1].id)
+                viewModel.setAncestry2(if (index == 0) null else ancestry2Options[index - 1].id)
             },
             enabled = ancestryEditable,
             optionLeading = { index ->
-                state.breeds.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
+                ancestry2Options.getOrNull(index - 1)?.let { BreedAvatarSmall(it) }
             },
             selectedLeading = state.breeds.getOrNull(ancestry2Index)?.let { selected ->
                 { BreedAvatarSmall(selected) }

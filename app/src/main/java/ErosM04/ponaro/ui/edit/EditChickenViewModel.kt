@@ -333,7 +333,7 @@ class EditChickenViewModel(
         _state.update { it.copy(saving = true, error = null) }
         val breed = s.breeds.find { it.id == s.breedId }
         val ancestry1 = if (breed != null && !breed.isHybrid) breed.id else s.ancestry1Id
-        val ancestry2 = if (breed != null && !breed.isHybrid) null else s.ancestry2Id
+        val ancestry2 = if (breed != null && !breed.isHybrid) null else s.ancestry2Id?.takeIf { it != ancestry1 }
         viewModelScope.launch {
             try {
                 val chicken = Chicken(

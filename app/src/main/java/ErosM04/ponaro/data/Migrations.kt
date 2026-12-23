@@ -122,10 +122,14 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
     }
 }
 
-/** Adds the table of hybrid chicken trait suggestions. */
+/** Adds the table of hybrid chicken trait suggestions and clears duplicate chicken ancestries. */
 internal val MIGRATION_12_13 = object : Migration(12, 13) {
     /** Crea la tabella dei suggerimenti per le particolarità ibride, vuota per i database migrati. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `hybrid_traits` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
+        db.execSQL(
+            "UPDATE `chickens` SET `ancestry2Id` = NULL " +
+                "WHERE `ancestry2Id` IS NOT NULL AND `ancestry2Id` = `ancestry1Id`",
+        )
     }
 }
