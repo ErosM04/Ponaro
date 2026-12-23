@@ -36,7 +36,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -49,6 +54,7 @@ import ErosM04.ponaro.ui.components.ErrorMessage
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
+import ErosM04.ponaro.update.NoteItem
 import ErosM04.ponaro.update.NoteSection
 import ErosM04.ponaro.update.UpdatePhase
 import ErosM04.ponaro.update.UpdateState
@@ -267,7 +273,20 @@ private fun NoteSectionBox(section: NoteSection) {
 
 /** Single entry: a darker card over the section, so the rows stand apart. */
 @Composable
-private fun NoteItemBox(text: String) {
+private fun NoteItemBox(item: NoteItem) {
+    val codeBackground = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    val annotated = buildAnnotatedString {
+        item.spans.forEach { span ->
+            withStyle(
+                SpanStyle(
+                    fontWeight = if (span.bold) FontWeight.Bold else null,
+                    fontStyle = if (span.italic) FontStyle.Italic else null,
+                    fontFamily = if (span.code) FontFamily.Monospace else null,
+                    background = if (span.code) codeBackground else Color.Unspecified,
+                ),
+            ) { append(span.text) }
+        }
+    }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -286,7 +305,7 @@ private fun NoteItemBox(text: String) {
                     .background(MaterialTheme.colorScheme.primary, CircleShape),
             )
             Text(
-                text,
+                annotated,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

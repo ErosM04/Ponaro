@@ -27,6 +27,7 @@ import ErosM04.ponaro.data.decodeMovementFilters
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
 import ErosM04.ponaro.data.filterMovements
+import ErosM04.ponaro.data.formatCompactEuro
 import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.formatSignedEuro
 import ErosM04.ponaro.data.movementDisplayName
@@ -38,7 +39,9 @@ import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
+import ErosM04.ponaro.data.hybridTraitDisplay
 import ErosM04.ponaro.data.normalizeFeedType
+import ErosM04.ponaro.data.normalizeHybridTrait
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import ErosM04.ponaro.data.resolveMovementFilterDay
@@ -51,7 +54,9 @@ import ErosM04.ponaro.data.monthsLabel
 import ErosM04.ponaro.data.pinnedZonesFirst
 import ErosM04.ponaro.ui.components.limitText
 import ErosM04.ponaro.ui.edit.withItemMoved
+import ErosM04.ponaro.update.NoteSpan
 import ErosM04.ponaro.update.isNewerVersion
+import ErosM04.ponaro.update.parseNoteSpans
 import ErosM04.ponaro.update.parseReleaseNotes
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
@@ -659,8 +664,52 @@ class PonaroLogicTest {
         """.trimIndent()
         val sections = parseReleaseNotes(body, "Novità")
         assertEquals(listOf("Funzionalità", "Modifiche", "Bug fixes"), sections.map { it.title })
-        assertEquals(listOf("Riscritto il codice da capo", "Gestione interna dell'apk"), sections[0].items)
-        assertEquals("Risolto errore nel calcolo del punteggio", sections[2].items[0])
+        assertEquals(listOf("Riscritto il codice da capo", "Gestione interna dell'apk"), sections[0].items.map { it.text })
+        assertEquals("Risolto errore nel calcolo del punteggio", sections[2].items[0].text)
+        assertEquals(
+            listOf(
+                NoteSpan("Gestione "),
+                NoteSpan("interna", bold = true),
+                NoteSpan(" dell'apk"),
+            ),
+            sections[0].items[1].spans,
+        )
+    }
+
+    @Test
+    fun releaseNotesRecognizeBoldItalicAndCode() {
+        val item = parseReleaseNotes("- **Forte** e *corsivo* con `codice` e ``cod`ice``", "Novita").single().items.single()
+        assertEquals("Forte e corsivo con codice e cod`ice", item.text)
+        assertEquals(
+            listOf(
+                NoteSpan("Forte", bold = true),
+                NoteSpan(" e "),
+                NoteSpan("corsivo", italic = true),
+                NoteSpan(" con "),
+                NoteSpan("codice", code = true),
+                NoteSpan(" e "),
+                NoteSpan("cod`ice", code = true),
+            ),
+            item.spans,
+        )
+        assertEquals(listOf(NoteSpan("2 * 3 non e corsivo")), parseNoteSpans("2 * 3 non e corsivo"))
+    }
+
+    @Test
+    fun hybridTraitNamesNormalizeAndDisplay() {
+        assertEquals("cresta a farfalla", normalizeHybridTrait("  Cresta   A Farfalla "))
+        assertEquals("Cresta a farfalla", hybridTraitDisplay("CRESTA a farfalla"))
+        assertEquals("", normalizeHybridTrait("   "))
+    }
+
+    @Test
+    fun compactEuroOmitsZeroDecimals() {
+        assertEquals("10€", formatCompactEuro(1000))
+        assertEquals("-4,3€", formatCompactEuro(-430))
+        assertEquals("-4€", formatCompactEuro(-400))
+        assertEquals("0€", formatCompactEuro(0))
+        assertEquals("4,05€", formatCompactEuro(405))
+        assertEquals("-0,05€", formatCompactEuro(-5))
     }
 
     @Test
