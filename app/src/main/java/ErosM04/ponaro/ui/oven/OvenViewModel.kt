@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
@@ -27,6 +28,8 @@ data class OvenState(
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
     val movementChickenIds: Set<Long> = emptySet(),
+    /** Importo in centesimi del movimento Carne/Pollo associato a ogni gallina. */
+    val movementAmounts: Map<Long, Long> = emptyMap(),
     val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.DEPARTURE,
     val grid: Boolean = false,
@@ -62,6 +65,7 @@ class OvenViewModel(
         val zones: Map<Long, Zone>,
         val clutchCounts: Map<Long, Int>,
         val movementChickenIds: Set<Long>,
+        val movementAmounts: Map<Long, Long>,
     )
 
     private val data = combine(
@@ -77,6 +81,12 @@ class OvenViewModel(
             zones = zones.associateBy { it.id },
             clutchCounts = clutches.groupingBy { it.henId }.eachCount(),
             movementChickenIds = assignedChickenIds(movements),
+            movementAmounts = movements.asSequence()
+                .filter {
+                    it.chickenId != null &&
+                        (it.category == MovementCategory.MEAT || it.category == MovementCategory.CHICKEN)
+                }
+                .associate { it.chickenId!! to it.amountCents },
         )
     }
 
@@ -98,6 +108,7 @@ class OvenViewModel(
             zones = d.zones,
             clutchCounts = d.clutchCounts,
             movementChickenIds = d.movementChickenIds,
+            movementAmounts = d.movementAmounts,
             zoneGroups = if (sort == SortBy.ZONE) {
                 zoneGroupsOf(ordered, d.zones)
             } else {

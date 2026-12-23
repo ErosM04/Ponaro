@@ -45,6 +45,7 @@ import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.formatCompactEuro
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.ChickenPhoto
@@ -53,6 +54,7 @@ import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.theme.amountColor
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
@@ -65,6 +67,7 @@ internal fun OvenCard(
     breed: Breed?,
     zone: Zone?,
     clutchCount: Int,
+    movementAmount: Long?,
     grid: Boolean,
     expanded: Boolean,
     onToggle: () -> Unit,
@@ -154,6 +157,7 @@ internal fun OvenCard(
                             EggBadge(chicken.laysEggs)
                         }
                         AgeBadge(chicken.birthDate)
+                        movementAmount?.let { MovementAmountBadge(it) }
                     }
                     Text(
                         breed?.name ?: stringResource(R.string.oven_breed_unknown),
@@ -211,6 +215,7 @@ internal fun OvenCard(
                                 EggBadge(chicken.laysEggs)
                             }
                             AgeBadge(chicken.birthDate)
+                            movementAmount?.let { MovementAmountBadge(it) }
                         }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -241,6 +246,29 @@ internal fun OvenCard(
                     OvenDetails(chicken, clutchCount, grid)
                 }
             }
+        }
+    }
+}
+
+/** Box con l'importo del movimento associato, colorato in base al segno. */
+@Composable
+private fun MovementAmountBadge(cents: Long) {
+    val color = amountColor(cents)
+    Surface(
+        modifier = Modifier.height(28.dp),
+        shape = CircleShape,
+        color = color.copy(alpha = if (cents == 0L) 0.10f else 0.16f),
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 9.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                formatCompactEuro(cents),
+                style = MaterialTheme.typography.labelMedium,
+                color = color,
+                maxLines = 1,
+            )
         }
     }
 }
