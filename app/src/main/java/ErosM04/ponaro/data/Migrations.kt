@@ -98,12 +98,11 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
     }
 }
 
-/** Adds the movements table used by the Conti screen, with the changes from versions 13 and 14 merged in. */
+/** Adds the movements table used by the Conti screen. */
 internal val MIGRATION_11_12 = object : Migration(11, 12) {
     /** Crea i movimenti economici con gallina in forno e tipo di mangime, più la tabella dei tipi di mangime. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `feed_types` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
-        db.execSQL("CREATE TABLE IF NOT EXISTS `hybrid_traits` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `movements` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -120,5 +119,13 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
         )
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_movements_chickenId` ON `movements` (`chickenId`)")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_movements_feedType` ON `movements` (`feedType`)")
+    }
+}
+
+/** Adds the table of hybrid chicken trait suggestions. */
+internal val MIGRATION_12_13 = object : Migration(12, 13) {
+    /** Crea la tabella dei suggerimenti per le particolarità ibride, vuota per i database migrati. */
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `hybrid_traits` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
     }
 }
