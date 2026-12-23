@@ -247,6 +247,12 @@ data class FeedType(
     @PrimaryKey val name: String,
 )
 
+/** Particolarita gia usata per una gallina ibrida, salvata in minuscolo per il confronto case-insensitive. */
+@Entity(tableName = "hybrid_traits")
+data class HybridTrait(
+    @PrimaryKey val name: String,
+)
+
 /** Impostazioni globali salvate nel database. */
 @Entity(tableName = "app_settings")
 data class AppSettings(

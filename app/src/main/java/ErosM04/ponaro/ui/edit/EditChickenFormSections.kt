@@ -37,6 +37,7 @@ import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.components.PonaroSnackbar
+import ErosM04.ponaro.ui.components.SuggestionField
 import ErosM04.ponaro.ui.components.TriStateField
 import ErosM04.ponaro.ui.components.ZoneSwatch
 import ErosM04.ponaro.ui.components.limitText
@@ -195,8 +196,10 @@ internal fun ChickenBreedSection(
         TriStateField(stringResource(R.string.edit_trait_nana), state.nana, viewModel::setNana)
         TriStateField(stringResource(R.string.edit_trait_gigante), state.gigante, viewModel::setGigante)
         Spacer(Modifier.height(2.dp))
-        OutlinedTextField(
+        val hybrid = state.breeds.find { it.id == state.breedId }?.isHybrid == true
+        SuggestionField(
             value = state.particolarita,
+            suggestions = if (hybrid) state.hybridTraitSuggestions else emptyList(),
             onValueChange = {
                 limitText(
                     it,
@@ -206,8 +209,6 @@ internal fun ChickenBreedSection(
             },
             label = { Text(stringResource(R.string.edit_particolarita_label)) },
             placeholder = { Text(stringResource(R.string.edit_particolarita_placeholder)) },
-            singleLine = true,
-            shape = PonaroShape,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(

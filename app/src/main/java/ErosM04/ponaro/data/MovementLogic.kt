@@ -53,6 +53,12 @@ fun normalizeFeedType(input: String): String =
 fun feedTypeDisplay(input: String): String =
     normalizeFeedType(input).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
 
+/** Chiave minuscola e senza spazi doppi di una particolarita ibrida. */
+fun normalizeHybridTrait(input: String): String = normalizeFeedType(input)
+
+/** Testo mostrato di una particolarita ibrida: iniziale della prima parola maiuscola. */
+fun hybridTraitDisplay(input: String): String = feedTypeDisplay(input)
+
 /** Unisce nome prodotto e tipo di mangime in un unico nome. */
 fun feedMovementName(productName: String, feedType: String): String =
     listOf(productName.trim(), feedTypeDisplay(feedType))
@@ -123,6 +129,19 @@ fun parseEuroToCents(input: String): Long? {
 fun formatEuro(cents: Long): String {
     val format = NumberFormat.getCurrencyInstance(Locale.ITALY)
     return format.format(BigDecimal.valueOf(cents, 2))
+}
+
+/** Importo compatto per il Forno: niente decimali se .00, una cifra se la seconda decimale e 0. */
+fun formatCompactEuro(cents: Long): String {
+    val absCents = abs(cents)
+    val sign = if (cents < 0) "-" else ""
+    val euros = absCents / 100
+    val rem = (absCents % 100).toInt()
+    return when {
+        rem == 0 -> "$sign$euros€"
+        rem % 10 == 0 -> "$sign$euros,${rem / 10}€"
+        else -> "$sign$euros,${rem.toString().padStart(2, '0')}€"
+    }
 }
 
 /** Formatta un importo con segno esplicito per entrate e uscite. */

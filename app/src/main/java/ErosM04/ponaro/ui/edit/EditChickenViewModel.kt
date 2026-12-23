@@ -12,6 +12,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.hybridTraitDisplay
 import ErosM04.ponaro.util.clutchEnd
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,7 @@ data class EditState(
     val nana: Boolean? = null,
     val gigante: Boolean? = null,
     val particolarita: String = "",
+    val hybridTraitSuggestions: List<String> = emptyList(),
     val notes: String = "",
     val broodyHenId: Long? = null,
     val originClutchId: Long? = null,
@@ -113,6 +115,11 @@ class EditChickenViewModel(
             }
             launch {
                 repository.clutches().collect { list -> _state.update { it.copy(allClutches = list) } }
+            }
+            launch {
+                repository.hybridTraits().collect { list ->
+                    _state.update { it.copy(hybridTraitSuggestions = list.map(::hybridTraitDisplay)) }
+                }
             }
             if (chickenId != 0L) {
                 repository.chickenOnce(chickenId)?.let { chicken ->

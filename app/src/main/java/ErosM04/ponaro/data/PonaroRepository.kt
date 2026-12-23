@@ -23,6 +23,8 @@ class PonaroRepository(private val db: PonaroDatabase) {
     fun movements() = dao.movements()
     /** Osserva i tipi di mangime gia usati. */
     fun feedTypes() = dao.feedTypes()
+    /** Osserva le particolarita gia usate per le galline ibride. */
+    fun hybridTraits() = dao.hybridTraits()
 
     /** Restituisce un movimento per identificativo. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
@@ -76,8 +78,8 @@ class PonaroRepository(private val db: PonaroDatabase) {
         }
     }
 
-    /** Salva una gallina applicando nome, uova e zona predefiniti. */
-    suspend fun saveChicken(chicken: Chicken): Long {
+    /** Salva una gallina applicando nome, uova, zona e particolarita ibride predefinite. */
+    suspend fun saveChicken(chicken: Chicken): Long = db.withTransaction {
         var value = chicken
         if (value.name.isBlank()) {
             value = value.copy(name = generateChickenName(value.sex, dao.allNames()))
@@ -88,12 +90,26 @@ class PonaroRepository(private val db: PonaroDatabase) {
         if (value.zoneId == null) {
             value = value.copy(zoneId = dao.mainZoneId() ?: dao.firstZoneId())
         }
-        return if (value.id == 0L) {
+        val hybrid = value.breedId?.let { dao.breedOnce(it) }?.isHybrid == true
+        val trait = if (hybrid) normalizeHybridTrait(value.particolarita.orEmpty()).takeIf { it.isNotEmpty() } else null
+        if (trait != null) dao.insertHybridTrait(HybridTrait(trait))
+        val id = if (value.id == 0L) {
             dao.insertChicken(value)
         } else {
             dao.updateChicken(value)
             value.id
         }
+        deleteUnusedHybridTraits()
+        id
+    }
+
+    /** Elimina le particolarita ibride non referenziate da nessuna gallina ibrida. */
+    private suspend fun deleteUnusedHybridTraits() {
+        val referenced = dao.hybridChickenParticolarita()
+            .map(::normalizeHybridTrait)
+            .filter { it.isNotEmpty() }
+            .toSet()
+        dao.allHybridTraitsOnce().filter { it !in referenced }.forEach { dao.deleteHybridTrait(it) }
     }
 
     /**
@@ -128,6 +144,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.deleteClutchesOf(id)
         dao.clearBroodyHen(id)
         dao.deleteChicken(id)
+        deleteUnusedHybridTraits()
         chicken.photos
     }
 
@@ -199,6 +216,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.clearAncestry1(breed.id)
         dao.clearAncestry2(breed.id)
         dao.deleteBreed(breed)
+        deleteUnusedHybridTraits()
     }
 
     /** Salva una zona nuova o esistente. */

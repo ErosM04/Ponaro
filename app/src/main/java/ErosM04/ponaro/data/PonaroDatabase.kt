@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** Database Room dell'app. */
 @Database(
-    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class],
+    entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class, HybridTrait::class],
     version = 12,
     exportSchema = true,
 ) 

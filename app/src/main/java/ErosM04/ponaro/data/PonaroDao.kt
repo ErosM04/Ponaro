@@ -92,6 +92,29 @@ interface PonaroDao {
     @Query("DELETE FROM feed_types WHERE NOT EXISTS (SELECT 1 FROM movements WHERE movements.feedType = feed_types.name)")
     suspend fun deleteUnusedFeedTypes()
 
+    /** Elenco delle particolarita gia usate per galline ibride, senza distinzione maiuscole. */
+    @Query("SELECT name FROM hybrid_traits ORDER BY name COLLATE NOCASE")
+    fun hybridTraits(): Flow<List<String>>
+
+    /** Restituisce tutte le particolarita ibride salvate. */
+    @Query("SELECT name FROM hybrid_traits")
+    suspend fun allHybridTraitsOnce(): List<String>
+
+    /** Salva una particolarita ibrida ignorando i duplicati. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertHybridTrait(trait: HybridTrait)
+
+    /** Elimina una particolarita ibrida non piu referenziata. */
+    @Query("DELETE FROM hybrid_traits WHERE name = :name")
+    suspend fun deleteHybridTrait(name: String)
+
+    /** Particolarita delle galline che usano una razza ibrida. */
+    @Query(
+        "SELECT c.particolarita FROM chickens c JOIN breeds b ON c.breedId = b.id " +
+            "WHERE b.isHybrid = 1 AND c.particolarita IS NOT NULL",
+    )
+    suspend fun hybridChickenParticolarita(): List<String>
+
     /** Osserva le impostazioni globali. */
     @Query("SELECT * FROM app_settings WHERE id = 1")
     fun settings(): Flow<AppSettings?>

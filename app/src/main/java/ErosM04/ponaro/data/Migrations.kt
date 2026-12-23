@@ -103,6 +103,7 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
     /** Crea i movimenti economici con gallina in forno e tipo di mangime, più la tabella dei tipi di mangime. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `feed_types` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `hybrid_traits` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `movements` (" +
                 "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

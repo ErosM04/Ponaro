@@ -52,6 +52,67 @@ fun limitText(value: String, limit: Int, onChange: (String) -> Unit, onLimit: ()
     }
 }
 
+/** Campo libero con suggerimenti gia usati filtrati mentre si digita. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SuggestionField(
+    value: String,
+    suggestions: List<String>,
+    onValueChange: (String) -> Unit,
+    label: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: @Composable (() -> Unit)? = null,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val filtered = remember(value, suggestions) {
+        if (value.isBlank()) suggestions
+        else suggestions.filter { it.contains(value.trim(), ignoreCase = true) }
+    }
+    val showMenu = expanded && filtered.isNotEmpty()
+    ExposedDropdownMenuBox(
+        expanded = showMenu,
+        onExpandedChange = { if (suggestions.isNotEmpty()) expanded = it },
+        modifier = modifier,
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {
+                onValueChange(it)
+                expanded = true
+            },
+            label = label,
+            placeholder = placeholder,
+            singleLine = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(showMenu) },
+            shape = PonaroShape,
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable, true)
+                .fillMaxWidth(),
+        )
+        if (filtered.isNotEmpty()) {
+            ExposedDropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { expanded = false },
+            ) {
+                filtered.forEach { suggestion ->
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                suggestion,
+                                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
+                            )
+                        },
+                        onClick = {
+                            onValueChange(suggestion)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
 /** Menu a tendina per scegliere una voce da una lista. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
