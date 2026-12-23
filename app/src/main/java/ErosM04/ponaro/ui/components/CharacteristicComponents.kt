@@ -1,6 +1,7 @@
 package ErosM04.ponaro.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,8 +10,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
@@ -36,6 +40,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Breed
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.theme.zoneColor
 
@@ -175,6 +181,66 @@ fun CharacteristicChips(
             }
         }
     }
+}
+
+/** Rami con gli antenati di una gallina ibrida, da mostrare sotto il nome della razza. */
+@Composable
+fun AncestryTree(
+    ancestors: List<String>,
+    modifier: Modifier = Modifier,
+) {
+    if (ancestors.isEmpty()) return
+    val lineColor = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(modifier = modifier) {
+        ancestors.forEachIndexed { index, name ->
+            val isLast = index == ancestors.lastIndex
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Canvas(Modifier.width(22.dp).height(20.dp)) {
+                    val x = 3.dp.toPx()
+                    val midY = size.height / 2f
+                    val stroke = 1.2.dp.toPx()
+                    // Vertical connector continues through every row down to the last branch.
+                    drawLine(
+                        color = lineColor,
+                        start = Offset(x, 0f),
+                        end = Offset(x, if (isLast) midY else size.height),
+                        strokeWidth = stroke,
+                    )
+                    drawLine(
+                        color = lineColor,
+                        start = Offset(x, midY),
+                        end = Offset(size.width - 4.dp.toPx(), midY),
+                        strokeWidth = stroke,
+                    )
+                }
+                Text(
+                    name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = lineColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+/** Albero delle ascendenze da mostrare sotto il nome della razza di una gallina ibrida. */
+@Composable
+fun HybridAncestry(
+    chicken: Chicken,
+    breed: Breed?,
+    breeds: Map<Long, Breed>,
+    modifier: Modifier = Modifier,
+) {
+    if (breed == null || !breed.isHybrid) return
+    val ancestors = listOfNotNull(chicken.ancestry1Id, chicken.ancestry2Id)
+        .mapNotNull { breeds[it]?.name }
+    AncestryTree(ancestors = ancestors, modifier = modifier)
 }
 
 /** Campo a tre stati (Sì, No, sconosciuto) per una caratteristica. */

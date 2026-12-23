@@ -48,6 +48,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.formatCompactEuro
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.HybridAncestry
 import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.Detail
 import ErosM04.ponaro.ui.components.EggBadge
@@ -65,6 +66,7 @@ import ErosM04.ponaro.util.formatDate
 internal fun OvenCard(
     chicken: Chicken,
     breed: Breed?,
+    breeds: Map<Long, Breed>,
     zone: Zone?,
     clutchCount: Int,
     movementAmount: Long?,
@@ -159,13 +161,16 @@ internal fun OvenCard(
                         AgeBadge(chicken.birthDate)
                         movementAmount?.let { MovementAmountBadge(it) }
                     }
-                    Text(
-                        breed?.name ?: stringResource(R.string.oven_breed_unknown),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            breed?.name ?: stringResource(R.string.oven_breed_unknown),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (expanded) HybridAncestry(chicken, breed, breeds)
+                    }
                     ZoneBadge(zone)
                 }
             } else {
@@ -217,19 +222,22 @@ internal fun OvenCard(
                             AgeBadge(chicken.birthDate)
                             movementAmount?.let { MovementAmountBadge(it) }
                         }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Text(
-                                breed?.name ?: stringResource(R.string.oven_breed_unknown),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                            ZoneBadge(zone)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    breed?.name ?: stringResource(R.string.oven_breed_unknown),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                ZoneBadge(zone)
+                            }
+                            if (expanded) HybridAncestry(chicken, breed, breeds)
                         }
                     }
                     Icon(

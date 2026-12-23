@@ -55,6 +55,7 @@ import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
+import ErosM04.ponaro.ui.components.HybridAncestry
 import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.Detail
 import ErosM04.ponaro.ui.components.EggBadge
@@ -71,6 +72,7 @@ import java.time.ZoneId
 internal fun ChickenListCard(
     chicken: Chicken,
     breed: Breed?,
+    breeds: Map<Long, Breed>,
     zone: Zone?,
     clutchCount: Int,
     expanded: Boolean,
@@ -136,19 +138,22 @@ internal fun ChickenListCard(
                         }
                         AgeBadge(chicken.birthDate)
                     }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            breed?.name ?: stringResource(R.string.home_breed_unknown),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        ZoneBadge(zone)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                breed?.name ?: stringResource(R.string.home_breed_unknown),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            ZoneBadge(zone)
+                        }
+                        if (expanded) HybridAncestry(chicken, breed, breeds)
                     }
                 }
                 Icon(
@@ -174,6 +179,7 @@ internal fun ChickenListCard(
 internal fun ChickenGridCard(
     chicken: Chicken,
     breed: Breed?,
+    breeds: Map<Long, Breed>,
     zone: Zone?,
     clutchCount: Int,
     expanded: Boolean,
@@ -264,13 +270,16 @@ internal fun ChickenGridCard(
                     }
                     AgeBadge(chicken.birthDate)
                 }
-                Text(
-                    breed?.name ?: stringResource(R.string.home_breed_unknown),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        breed?.name ?: stringResource(R.string.home_breed_unknown),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (expanded) HybridAncestry(chicken, breed, breeds)
+                }
                 ZoneBadge(zone)
             }
             AnimatedVisibility(visible = expanded) {

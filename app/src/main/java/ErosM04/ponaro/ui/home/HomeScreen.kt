@@ -270,6 +270,7 @@ fun HomeScreen(
                                 ChickenGridCard(
                                     chicken = chicken,
                                     breed = state.breeds[chicken.breedId],
+                                      breeds = state.breeds,
                                     zone = state.zones[chicken.zoneId],
                                     clutchCount = state.clutchCounts[chicken.id] ?: 0,
                                     expanded = chicken.id in state.expanded,
@@ -286,6 +287,7 @@ fun HomeScreen(
                         ChickenGridCard(
                             chicken = chicken,
                             breed = state.breeds[chicken.breedId],
+                                      breeds = state.breeds,
                             zone = state.zones[chicken.zoneId],
                             clutchCount = state.clutchCounts[chicken.id] ?: 0,
                             expanded = chicken.id in state.expanded,
@@ -325,6 +327,7 @@ fun HomeScreen(
                                 ChickenListCard(
                                     chicken = chicken,
                                     breed = state.breeds[chicken.breedId],
+                                      breeds = state.breeds,
                                     zone = state.zones[chicken.zoneId],
                                     clutchCount = state.clutchCounts[chicken.id] ?: 0,
                                     expanded = chicken.id in state.expanded,
@@ -341,6 +344,7 @@ fun HomeScreen(
                         ChickenListCard(
                             chicken = chicken,
                             breed = state.breeds[chicken.breedId],
+                                      breeds = state.breeds,
                             zone = state.zones[chicken.zoneId],
                             clutchCount = state.clutchCounts[chicken.id] ?: 0,
                             expanded = chicken.id in state.expanded,
