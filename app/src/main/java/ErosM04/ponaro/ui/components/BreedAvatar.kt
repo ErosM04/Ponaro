@@ -58,7 +58,7 @@ fun BreedAvatar(
     }
 }
 
-/** Miniatura compatta della razza per menu e selettori. */
+/** Compact breed thumbnail for menus and pickers. */
 @Composable
 fun BreedAvatarSmall(breed: Breed, modifier: Modifier = Modifier) {
     BreedAvatar(breed, modifier.size(34.dp), shape = RoundedCornerShape(7.dp), emojiSize = 18.sp)

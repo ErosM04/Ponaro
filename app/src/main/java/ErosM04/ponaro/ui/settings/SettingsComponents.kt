@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.theme.PonaroShape
 
-/** Riga di impostazione con pulsante radio, titolo e sottotitolo. */
+/** Settings row with radio button, title and subtitle. */
 @Composable
 internal fun SettingsRadio(
     selected: Boolean,
@@ -60,7 +60,7 @@ internal fun SettingsRadio(
     }
 }
 
-/** Riga di impostazione con interruttore, titolo e sottotitolo. */
+/** Settings row with switch, title and subtitle. */
 @Composable
 internal fun SettingsSwitch(
     selected: Boolean,
@@ -92,7 +92,7 @@ internal fun SettingsSwitch(
     }
 }
 
-/** Riga cliccabile con icona, titolo e sottotitolo per un'azione rapida. */
+/** Clickable row with icon, title and subtitle for a quick action. */
 @Composable
 internal fun SettingsAction(
     icon: ImageVector,
@@ -121,7 +121,7 @@ internal fun SettingsAction(
     }
 }
 
-/** Riga informativa con icona, etichetta, valore e azione facoltativa. */
+/** Info row with icon, label, value and optional action. */
 @Composable
 internal fun InfoRow(
     icon: ImageVector,
@@ -170,12 +170,12 @@ internal fun InfoRow(
     }
 }
 
-/** Restituisce le informazioni del pacchetto dell'app, o null in caso di errore. */
+/** Returns the app package info, or null on error. */
 @Suppress("DEPRECATION")
 internal fun loadPackageInfo(context: Context): PackageInfo? =
     runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
 
-/** Apre un URL esterno nel browser, ignorando eventuali errori. */
+/** Opens an external URL in the browser, ignoring any errors. */
 internal fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }

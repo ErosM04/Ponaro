@@ -40,7 +40,7 @@ import ErosM04.ponaro.data.FilterBounds
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.util.formatDate
 
-/** Campi "Da" e "A" per filtrare un intervallo di date di nascita o dipartita. */
+/** "From" and "To" fields for filtering a birth or departure date range. */
 @Composable
 internal fun DateRangeFields(
     title: String,
@@ -119,14 +119,14 @@ internal fun DateRangeFields(
     }
 }
 
-/** Risolve i valori sentinella del filtro data nei limiti reali. */
+/** Resolves date filter sentinel values into the real bounds. */
 private fun resolveDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
     FILTER_FOLLOW_MIN_DAY -> min
     FILTER_FOLLOW_MAX_DAY -> max
     else -> value
 }
 
-/** Campo data con apertura del date picker e pulsante di rimozione. */
+/** Date field with a date picker and a clear button. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun FilterDateField(
@@ -192,7 +192,7 @@ internal fun FilterDateField(
     if (showPicker && enabled && minDay != null && maxDay != null) {
         val selectableDates = remember(minDay, maxDay) {
             object : SelectableDates {
-                /** Consente solo le date comprese tra i limiti del filtro. */
+                /** Allows only dates within the filter bounds. */
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val day = utcTimeMillis / 86_400_000L
                     return day in minDay..maxDay

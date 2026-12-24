@@ -3,33 +3,33 @@ package ErosM04.ponaro.data
 import androidx.room.withTransaction
 import ErosM04.ponaro.util.generateChickenName
 
-/** Repository centrale per l'accesso e le modifiche ai dati. */
+/** Central repository for data access and modifications. */
 class PonaroRepository(private val db: PonaroDatabase) {
     private val dao = db.dao()
 
-    /** Osserva tutte le galline. */
+    /** Observes all chickens. */
     fun chickens() = dao.chickens()
-    /** Osserva tutte le razze. */
+    /** Observes all breeds. */
     fun breeds() = dao.breeds()
-    /** Osserva tutte le zone. */
+    /** Observes all zones. */
     fun zones() = dao.zones()
-    /** Osserva tutte le covate. */
+    /** Observes all clutches. */
     fun clutches() = dao.clutches()
-    /** Osserva una gallina per identificativo. */
+    /** Observes a chicken by identifier. */
     fun chicken(id: Long) = dao.chicken(id)
-    /** Osserva le covate di una gallina. */
+    /** Observes the clutches of a hen. */
     fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
-    /** Osserva tutti i movimenti. */
+    /** Observes all movements. */
     fun movements() = dao.movements()
-    /** Osserva i tipi di mangime gia usati. */
+    /** Observes feed types already used. */
     fun feedTypes() = dao.feedTypes()
-    /** Osserva le particolarita gia usate per le galline ibride. */
+    /** Observes particularities already used for hybrid chickens. */
     fun hybridTraits() = dao.hybridTraits()
 
-    /** Restituisce un movimento per identificativo. */
+    /** Returns a movement by identifier. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
 
-    /** Salva un movimento nuovo o esistente, ricorda il tipo di mangime usato e rimuove quelli non piu referenziati. */
+    /** Saves a new or existing movement, remembers the feed type used, and removes those no longer referenced. */
     suspend fun saveMovement(movement: Movement): Long = db.withTransaction {
         val feedType = if (movement.category == MovementCategory.FEED) {
             normalizeFeedType(movement.feedType.orEmpty()).takeIf { it.isNotEmpty() }
@@ -48,25 +48,25 @@ class PonaroRepository(private val db: PonaroDatabase) {
         id
     }
 
-    /** Elimina un movimento e i tipi di mangime rimasti senza movimenti. */
+    /** Deletes a movement and feed types left without movements. */
     suspend fun deleteMovement(movement: Movement) = db.withTransaction {
         dao.deleteMovement(movement)
         dao.deleteUnusedFeedTypes()
     }
 
-    /** Osserva le impostazioni globali. */
+    /** Observes global settings. */
     fun settings() = dao.settings()
-    /** Indica se la modalità veloce è attiva. */
+    /** Returns whether fast mode is enabled. */
     suspend fun fastModeEnabled(): Boolean = dao.settingsOnce()?.fastMode == true
-    /** Attiva o disattiva la modalità veloce. */
+    /** Enables or disables fast mode. */
     suspend fun setFastMode(enabled: Boolean) {
         val current = dao.settingsOnce()
         if (current == null) dao.insertSettings(AppSettings(fastMode = enabled))
         else if (current.fastMode != enabled) dao.updateSettings(current.copy(fastMode = enabled))
     }
-    /** Restituisce una gallina per identificativo. */
+    /** Returns a chicken by identifier. */
     suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
-    /** Restituisce le covate di una gallina. */
+    /** Returns the clutches of a hen. */
     suspend fun clutchesOfOnce(henId: Long) = dao.clutchesOfOnce(henId)
 
     /** File names referenced by chickens and breeds, including the legacy breed photo. */
@@ -78,7 +78,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         }
     }
 
-    /** Salva una gallina applicando nome, uova, zona e particolarita ibride predefinite. */
+    /** Saves a chicken applying default name, egg laying, zone and hybrid particularities. */
     suspend fun saveChicken(chicken: Chicken): Long = db.withTransaction {
         var value = chicken
         if (value.name.isBlank()) {
@@ -103,7 +103,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         id
     }
 
-    /** Elimina le particolarita ibride non referenziate da nessuna gallina ibrida. */
+    /** Deletes hybrid particularities not referenced by any hybrid chicken. */
     private suspend fun deleteUnusedHybridTraits() {
         val referenced = dao.hybridChickenParticolarita()
             .map(::normalizeHybridTrait)
@@ -131,7 +131,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         return extra
     }
 
-    /** Riporta una gallina dal Forno all'elenco attivo eliminando il movimento associato. */
+    /** Brings a chicken back from Forno to the active list, deleting the associated movement. */
     suspend fun resurrect(chicken: Chicken) = db.withTransaction {
         dao.deleteMovementByChicken(chicken.id)
         dao.updateChicken(chicken.copy(inOven = false, deathDate = null))
@@ -148,7 +148,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         chicken.photos
     }
 
-    /** Salva una covata correggendo un intervallo di date non valido. */
+    /** Saves a clutch fixing an invalid date range. */
     suspend fun saveClutch(clutch: Clutch): Long {
         val fixed = if (clutch.endDay != null && clutch.endDay < clutch.startDay) {
             clutch.copy(endDay = clutch.startDay)
@@ -168,13 +168,13 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.deleteClutchesOf(henId)
     }
 
-    /** Elimina una covata e azzera i riferimenti alla stessa. */
+    /** Deletes a clutch and clears references to it. */
     suspend fun deleteClutch(clutch: Clutch) = db.withTransaction {
         dao.clearOriginClutch(clutch.id)
         dao.deleteClutch(clutch)
     }
 
-    /** Salva una razza propagando gli aggiornamenti dei tratti alle galline. */
+    /** Saves a breed propagating trait updates to chickens. */
     suspend fun saveBreed(breed: Breed): Long {
         val value = if (breed.isHybrid) breed.copy(
             ovaiola = null, carne = null, ornamentale = null, nana = null, gigante = null,
@@ -210,7 +210,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
     private fun <T> inherited(current: T, previous: T, next: T): T =
         if (current == previous) next else current
 
-    /** Elimina una razza azzerando i riferimenti da galline e razze. */
+    /** Deletes a breed clearing references from chickens and breeds. */
     suspend fun deleteBreed(breed: Breed) = db.withTransaction {
         dao.clearBreed(breed.id)
         dao.clearAncestry1(breed.id)
@@ -219,7 +219,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         deleteUnusedHybridTraits()
     }
 
-    /** Salva una zona nuova o esistente. */
+    /** Saves a new or existing zone. */
     suspend fun saveZone(zone: Zone): Long =
         if (zone.id == 0L) dao.insertZone(zone) else {
             dao.updateZone(zone)

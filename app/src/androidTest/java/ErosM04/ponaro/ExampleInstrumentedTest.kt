@@ -15,6 +15,7 @@ import org.junit.Assert.*
  */
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
+    /** Verifies that use app context. */
     @Test
     fun useAppContext() {
         // Context of the app under test.

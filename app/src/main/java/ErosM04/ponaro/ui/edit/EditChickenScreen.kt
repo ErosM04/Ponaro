@@ -55,7 +55,7 @@ import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 
-/** Schermata di modifica o creazione di una gallina con foto, form e finestre di conferma. */
+/** Screen to edit or create a chicken with photos, form and confirmation dialogs. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditChickenScreen(

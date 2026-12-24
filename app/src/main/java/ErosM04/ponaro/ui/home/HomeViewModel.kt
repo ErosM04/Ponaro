@@ -19,7 +19,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Stato UI della Home. */
+/** UI state of the Home screen. */
 data class HomeState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
@@ -32,7 +32,7 @@ data class HomeState(
     val ascending: Boolean = true,
 )
 
-/** ViewModel della Home: compone lo stato delle galline e gestisce ordinamento e vista. */
+/** Home ViewModel: combines the chickens state and manages sorting and view mode. */
 class HomeViewModel(
     private val repository: PonaroRepository,
     private val defaults: StateFlow<AppDefaults> = MutableStateFlow(AppDefaults()),
@@ -52,7 +52,7 @@ class HomeViewModel(
         }
     }
 
-    /** Dati grezzi combinati dai flussi del repository. */
+    /** Raw data combined from the repository flows. */
     private data class Data(
         val chickens: List<Chicken>,
         val breeds: Map<Long, Breed>,
@@ -96,19 +96,19 @@ class HomeViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
-    /** Imposta il criterio di ordinamento. */
+    /** Sets the sort criterion. */
     fun setSort(value: SortBy) = sortBy.update { value }
 
-    /** Alterna la vista tra griglia ed elenco. */
+    /** Toggles the view between grid and list. */
     fun toggleGrid() = grid.update { !it }
 
-    /** Alterna l'ordine crescente e decrescente. */
+    /** Toggles ascending and descending order. */
     fun toggleOrder() = ascending.update { !it }
 
-    /** Espande o comprime la scheda della gallina indicata. */
+    /** Expands or collapses the card of the given chicken. */
     fun toggleExpanded(id: Long) = expanded.update { if (id in it) it - id else it + id }
 
-    /** Fissa o sblocca la zona. */
+    /** Pins or unpins the zone. */
     fun toggleZonePin(zone: Zone) {
         viewModelScope.launch { repository.toggleZonePin(zone) }
     }

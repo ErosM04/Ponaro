@@ -67,7 +67,7 @@ import ErosM04.ponaro.util.formatDate
 import java.time.Instant
 import java.time.ZoneId
 
-/** Scheda a elenco di una gallina con dettagli espandibili. */
+/** List card for a chicken with expandable details. */
 @Composable
 internal fun ChickenListCard(
     chicken: Chicken,
@@ -173,7 +173,7 @@ internal fun ChickenListCard(
     }
 }
 
-/** Scheda a griglia di una gallina con foto e dettagli espandibili. */
+/** Grid card for a chicken with a photo and expandable details. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ChickenGridCard(
@@ -292,7 +292,7 @@ internal fun ChickenGridCard(
     }
 }
 
-/** Dettagli espansi di una gallina: date, covate, caratteristiche, note e foto. */
+/** Expanded details for a chicken: dates, clutches, traits, notes and photos. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExpandedDetails(
@@ -357,7 +357,7 @@ private fun ExpandedDetails(
     }
 }
 
-/** Stato vuoto della Home quando non ci sono galline. */
+/** Empty state for the Home screen when there are no chickens. */
 @Composable
 internal fun EmptyHome(onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val (fabContainer, fabContent) = ponaroFabColors()

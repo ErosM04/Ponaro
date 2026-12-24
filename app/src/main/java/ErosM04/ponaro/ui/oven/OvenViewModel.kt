@@ -22,14 +22,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Stato UI della schermata Forno. */
+/** UI state of the Oven screen. */
 data class OvenState(
     val chickens: List<Chicken> = emptyList(),
     val breeds: Map<Long, Breed> = emptyMap(),
     val zones: Map<Long, Zone> = emptyMap(),
     val clutchCounts: Map<Long, Int> = emptyMap(),
     val movementChickenIds: Set<Long> = emptySet(),
-    /** Importo in centesimi del movimento Carne/Pollo associato a ogni gallina. */
+    /** Amount in cents of the Meat/Chicken movement associated with each chicken. */
     val movementAmounts: Map<Long, Long> = emptyMap(),
     val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.DEPARTURE,
@@ -38,7 +38,7 @@ data class OvenState(
     val ascending: Boolean = false,
 )
 
-/** ViewModel del Forno: compone lo stato delle galline in forno e gestisce ordinamento e vista. */
+/** Oven ViewModel: combines the state of the chickens in the oven and manages sorting and view mode. */
 class OvenViewModel(
     private val repository: PonaroRepository,
     private val defaults: StateFlow<AppDefaults> = MutableStateFlow(OvenAppDefaults),
@@ -51,7 +51,7 @@ class OvenViewModel(
     init {
         viewModelScope.launch {
             defaults.collect { value ->
-                // Old saved defaults can still carry "Data di aggiunta", no longer offered in Forno.
+                // Old saved defaults can still carry the removed "Add date" sort, no longer offered in Oven.
                 sortBy.value = if (value.sortBy == SortBy.ADDED) SortBy.NAME else value.sortBy
                 grid.value = value.grid
                 ascending.value = value.ascending
@@ -59,7 +59,7 @@ class OvenViewModel(
         }
     }
 
-    /** Dati grezzi combinati dai flussi del repository. */
+    /** Raw data combined from the repository flows. */
     private data class Data(
         val chickens: List<Chicken>,
         val breeds: Map<Long, Breed>,
@@ -95,7 +95,7 @@ class OvenViewModel(
         Triple(s, g, e) to a
     }) { d, (options, isAscending) ->
         val (sort, isGrid, expandedIds) = options
-        // Old saved defaults can still carry "Data di aggiunta", sorted by name as a fallback.
+        // Old saved defaults can still carry the removed "Add date" sort, sorted by name as a fallback.
         val ordered = sortChickens(
             d.chickens,
             sort,
@@ -122,19 +122,19 @@ class OvenViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), OvenState())
 
-    /** Imposta il criterio di ordinamento. */
+    /** Sets the sort criterion. */
     fun setSort(value: SortBy) = sortBy.update { value }
 
-    /** Alterna la vista tra griglia ed elenco. */
+    /** Toggles the view between grid and list. */
     fun toggleGrid() = grid.update { !it }
 
-    /** Alterna l'ordine crescente e decrescente. */
+    /** Toggles ascending and descending order. */
     fun toggleOrder() = ascending.update { !it }
 
-    /** Espande o comprime la scheda della gallina indicata. */
+    /** Expands or collapses the card of the given chicken. */
     fun toggleExpanded(id: Long) = expanded.update { if (id in it) it - id else it + id }
 
-    /** Fissa o sblocca la zona. */
+    /** Pins or unpins the zone. */
     fun toggleZonePin(zone: Zone) {
         viewModelScope.launch { repository.toggleZonePin(zone) }
     }

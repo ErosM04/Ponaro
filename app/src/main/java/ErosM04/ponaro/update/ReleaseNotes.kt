@@ -1,6 +1,6 @@
 package ErosM04.ponaro.update
 
-/** Porzione di testo di una nota con la formattazione inline riconosciuta. */
+/** Text fragment of a note with recognized inline formatting. */
 data class NoteSpan(
     val text: String,
     val bold: Boolean = false,
@@ -8,16 +8,16 @@ data class NoteSpan(
     val code: Boolean = false,
 )
 
-/** Voce di una sezione delle note, composta da porzioni formattate. */
+/** Entry of a notes section, made of formatted spans. */
 data class NoteItem(val spans: List<NoteSpan>) {
-    /** Testo semplice della voce, senza formattazione. */
+    /** Plain text of the entry, without formatting. */
     val text: String get() = spans.joinToString("") { it.text }
 }
 
-/** Sezione delle note di rilascio con titolo ed elementi. */
+/** Release notes section with title and items. */
 data class NoteSection(val title: String, val items: List<NoteItem>)
 
-/** Sezione temporanea usata durante l'analisi delle note. */
+/** Temporary section used while parsing the notes. */
 private class RawSection(val title: String, val level: Int) {
     val items = mutableListOf<NoteItem>()
 }
@@ -57,13 +57,14 @@ fun parseReleaseNotes(markdown: String, defaultTitle: String): List<NoteSection>
 
 private val listMarker = Regex("^([-*+]|\\d+[.)])\\s+")
 
-/** Pulisce un elemento delle note dai link e ne riconosce la formattazione inline. */
+/** Cleans links from a note item and recognizes its inline formatting. */
 private fun cleanNoteItem(text: String): NoteItem =
     NoteItem(parseNoteSpans(text.replace(Regex("\\[([^]]*)]\\([^)]*\\)"), "\$1").trim()))
 
-/** Analizza bold (`**...**`), corsivo (`*...*`) e codice (`` `...` `` o ``` ``...`` ```). */
+/** Parses bold (`**...**`), italic (`*...*`) and code (`` `...` `` or ``` ``...`` ```). */
 fun parseNoteSpans(text: String): List<NoteSpan> {
     val spans = mutableListOf<NoteSpan>()
+    /** Appends a span, merging it with the previous one when the formatting matches. */
     fun emit(value: String, bold: Boolean, italic: Boolean, code: Boolean) {
         if (value.isEmpty()) return
         val last = spans.lastOrNull()
@@ -73,9 +74,11 @@ fun parseNoteSpans(text: String): List<NoteSpan> {
             spans += NoteSpan(value, bold, italic, code)
         }
     }
+    /** Parses inline markers in the given range, recursing into nested formatting. */
     fun parse(from: Int, to: Int, bold: Boolean, italic: Boolean) {
         var i = from
         val buffer = StringBuilder()
+        /** Emits the buffered text and clears the buffer. */
         fun flush() {
             emit(buffer.toString(), bold, italic, false)
             buffer.clear()
@@ -120,7 +123,7 @@ fun parseNoteSpans(text: String): List<NoteSpan> {
     return spans
 }
 
-/** Trova l'asterisco che chiude un corsivo, saltando eventuali porzioni in grassetto. */
+/** Finds the asterisk that closes italic text, skipping any bold portions. */
 private fun findItalicClose(text: String, start: Int, limit: Int): Int {
     var i = start
     while (i < limit) {
@@ -151,7 +154,7 @@ fun isNewerVersion(latest: String, current: String): Boolean {
     return false
 }
 
-/** Estrae le componenti numeriche di una versione. */
+/** Extracts the numeric components of a version. */
 private fun versionParts(version: String): List<Int> =
     version.trim().removePrefix("v").substringBefore('-').substringBefore('+')
         .split('.').map { it.takeWhile(Char::isDigit).toIntOrNull() ?: 0 }

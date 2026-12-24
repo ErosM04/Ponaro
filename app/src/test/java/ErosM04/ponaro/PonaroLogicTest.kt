@@ -68,8 +68,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** JVM unit tests for the pure logic helpers used across the app. */
 class PonaroLogicTest {
 
+    /** Verifies that clutch name uses the month with most days. */
     @Test
     fun clutchNameUsesTheMonthWithMostDays() {
         val start = LocalDate.of(2026, 1, 20).toEpochDay()
@@ -77,6 +79,7 @@ class PonaroLogicTest {
         assertEquals("Covata di Nina · Gennaio", clutchName("Nina", start, end, "Covata di %1\$s · %2\$s"))
     }
 
+    /** Verifies that clutch name tie goes to the second month. */
     @Test
     fun clutchNameTieGoesToTheSecondMonth() {
         val start = LocalDate.of(2026, 1, 25).toEpochDay()
@@ -84,12 +87,14 @@ class PonaroLogicTest {
         assertEquals("Covata di Nina · Febbraio", clutchName("Nina", start, end, "Covata di %1\$s · %2\$s"))
     }
 
+    /** Verifies that clutch end defaults to 21 days. */
     @Test
     fun clutchEndDefaultsTo21Days() {
         assertEquals(100L + 20, clutchEnd(100L, null))
         assertEquals(120L, clutchEnd(100L, 120L))
     }
 
+    /** Verifies that automatic names use the first free number. */
     @Test
     fun automaticNamesUseTheFirstFreeNumber() {
         assertEquals("Gallo_2", generateChickenName(Sex.MALE, listOf("Gallo_1", "Gallo_3", "Gallina_1")))
@@ -97,6 +102,7 @@ class PonaroLogicTest {
         assertEquals("Gallx_1", generateChickenName(null, emptyList()))
     }
 
+    /** Verifies that short age rounds months after mid month. */
     @Test
     fun shortAgeRoundsMonthsAfterMidMonth() {
         val birth = LocalDate.of(2024, 1, 1).toEpochDay()
@@ -105,6 +111,7 @@ class PonaroLogicTest {
         assertEquals("?", shortAgeLabel(null))
     }
 
+    /** Verifies that exif orientations map to flip and rotation for all values. */
     @Test
     fun exifOrientationsMapToFlipAndRotationForAllValues() {
         val cases = mapOf(
@@ -124,6 +131,7 @@ class PonaroLogicTest {
         }
     }
 
+    /** Verifies that thumbnail side follows screen width with a 600 floor. */
     @Test
     fun thumbnailSideFollowsScreenWidthWithA600Floor() {
         assertEquals(600, PhotoStore.thumbnailSidePx(720))
@@ -132,6 +140,7 @@ class PonaroLogicTest {
         assertEquals(1200, PhotoStore.thumbnailSidePx(3000))
     }
 
+    /** Verifies that moving an item reorders the list and ignores invalid indexes. */
     @Test
     fun movingAnItemReordersTheListAndIgnoresInvalidIndexes() {
         val photos = listOf("a", "b", "c")
@@ -141,6 +150,7 @@ class PonaroLogicTest {
         assertEquals(photos, photos.withItemMoved(2, 3))
     }
 
+    /** Verifies that newer versions compare numerically and ignore the tag prefix. */
     @Test
     fun newerVersionsCompareNumericallyAndIgnoreTheTagPrefix() {
         assertTrue(isNewerVersion("v0.2.0", "0.1.0"))
@@ -149,6 +159,7 @@ class PonaroLogicTest {
         assertFalse(isNewerVersion("1.0.0-beta", "1.0.0"))
     }
 
+    /** Verifies that pinned zones come first in pin order and the others keep their order. */
     @Test
     fun pinnedZonesComeFirstInPinOrderAndTheOthersKeepTheirOrder() {
         val unpinned = Zone(id = 1, name = "A")
@@ -165,6 +176,7 @@ class PonaroLogicTest {
         )
     }
 
+    /** Verifies that limit text caps input and reports the limit. */
     @Test
     fun limitTextCapsInputAndReportsTheLimit() {
         var value = ""
@@ -177,6 +189,7 @@ class PonaroLogicTest {
         assertEquals(1, hits)
     }
 
+    /** Verifies that custom breed collision gets suffix and stays within the name limit. */
     @Test
     fun customBreedCollisionGetsSuffixAndStaysWithinTheNameLimit() {
         assertEquals(50, BREED_NAME_MAX_CHARS)
@@ -191,6 +204,7 @@ class PonaroLogicTest {
         assertEquals("x".repeat(48) + "_1", numbered)
     }
 
+    /** Verifies that clutch is full when associated chickens reach chicks. */
     @Test
     fun clutchIsFullWhenAssociatedChickensReachChicks() {
         assertFalse(clutchIsFull(null, 5))
@@ -200,6 +214,7 @@ class PonaroLogicTest {
         assertTrue(clutchIsFull(0, 0))
     }
 
+    /** Verifies that movement amount parsing quantity and sign work. */
     @Test
     fun movementAmountParsingQuantityAndSignWork() {
         assertEquals(1250L, parseEuroToCents("12,50"))
@@ -234,6 +249,7 @@ class PonaroLogicTest {
         assertFalse(formatSignedEuro(0L).startsWith("-"))
     }
 
+    /** Verifies that feed type names normalize and combine. */
     @Test
     fun feedTypeNamesNormalizeAndCombine() {
         assertEquals("mais", normalizeFeedType("  MAIS  "))
@@ -249,6 +265,7 @@ class PonaroLogicTest {
         assertEquals("Mangime", feedProductName("Mangime", "mais"))
     }
 
+    /** Verifies that movement titles categories and filters work. */
     @Test
     fun movementTitlesCategoriesAndFiltersWork() {
         assertTrue(defaultIncome(MovementCategory.EGGS))
@@ -305,6 +322,7 @@ class PonaroLogicTest {
         assertEquals(filters, decodeMovementFilters(filters.encode()))
     }
 
+    /** Verifies that movement range bounds follow the list and its extremes. */
     @Test
     fun movementRangeBoundsFollowTheListAndItsExtremes() {
         val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
@@ -351,6 +369,7 @@ class PonaroLogicTest {
         assertEquals(listOf(2L, 4L), expense.movements.map { it.id })
     }
 
+    /** Verifies that movement period filter clamps and follows date bounds. */
     @Test
     fun movementPeriodFilterClampsAndFollowsDateBounds() {
         val titleOf = { m: Movement -> movementDisplayName(m, "Vend.", "Acq.") }
@@ -390,6 +409,7 @@ class PonaroLogicTest {
         assertEquals(listOf(1L, 2L), limited.movements.map { it.id })
     }
 
+    /** Verifies that filters match sex eggs zone clutches breed and characteristics. */
     @Test
     fun filtersMatchSexEggsZoneClutchesBreedAndCharacteristics() {
         val today = LocalDate.of(2026, 5, 1)
@@ -402,6 +422,7 @@ class PonaroLogicTest {
         val base = listOf(old, mid, young, noAge)
         val counts = mapOf(1L to 3, 2L to 1, 3L to 0, 4L to 2)
 
+        /** Returns the ids of the chickens matching [filters] in display order. */
         fun ids(filters: ChickenFilters): List<Long> =
             filterChickens(base, filters, counts, today).chickens.map { it.id }
 
@@ -419,6 +440,7 @@ class PonaroLogicTest {
         assertEquals(listOf(1L, 2L, 3L, 4L), ids(ChickenFilters(gigante = TriFilter.UNKNOWN)))
     }
 
+    /** Verifies that age filter treats missing birth date as zero months. */
     @Test
     fun ageFilterTreatsMissingBirthDateAsZeroMonths() {
         val today = LocalDate.of(2026, 5, 1)
@@ -440,6 +462,7 @@ class PonaroLogicTest {
         assertEquals(listOf(2L, 3L), capped.chickens.map { it.id })
     }
 
+    /** Verifies that range filters clamp to the new bounds when other filters shrink the list. */
     @Test
     fun rangeFiltersClampToTheNewBoundsWhenOtherFiltersShrinkTheList() {
         val today = LocalDate.of(2026, 5, 1)
@@ -486,6 +509,7 @@ class PonaroLogicTest {
         assertEquals(listOf(2L, 3L), dated.chickens.map { it.id })
     }
 
+    /** Verifies that age at the current maximum follows later changes and full range is inactive. */
     @Test
     fun ageAtTheCurrentMaximumFollowsLaterChangesAndFullRangeIsInactive() {
         val today = LocalDate.of(2026, 5, 1)
@@ -520,6 +544,7 @@ class PonaroLogicTest {
         assertEquals(null, widened.filters.ageMaxMonths)
     }
 
+    /** Verifies that departure range only applies for oven and range filters round trip. */
     @Test
     fun departureRangeOnlyAppliesForOvenAndRangeFiltersRoundTrip() {
         val today = LocalDate.of(2026, 5, 1)
@@ -567,6 +592,7 @@ class PonaroLogicTest {
         assertEquals(departed.deathDate, oven.bounds.deathMax)
     }
 
+    /** Verifies that departure range follows its min and max bounds. */
     @Test
     fun departureRangeFollowsItsMinAndMaxBounds() {
         val today = LocalDate.of(2026, 5, 1)
@@ -627,6 +653,7 @@ class PonaroLogicTest {
         assertEquals(listOf(1L, 2L, 3L), home.chickens.map { it.id })
     }
 
+    /** Builds a chicken fixture with a birth date relative to [today]. */
     private fun chicken(
         id: Long,
         sex: Sex?,
@@ -645,6 +672,7 @@ class PonaroLogicTest {
         zoneId = zoneId,
     )
 
+    /** Verifies that release notes split headings bullets and keep only filled sections. */
     @Test
     fun releaseNotesSplitHeadingsBulletsAndKeepOnlyFilledSections() {
         val body = """
@@ -676,6 +704,7 @@ class PonaroLogicTest {
         )
     }
 
+    /** Verifies that release notes recognize bold italic and code. */
     @Test
     fun releaseNotesRecognizeBoldItalicAndCode() {
         val item = parseReleaseNotes("- **Forte** e *corsivo* con `codice` e ``cod`ice``", "Novita").single().items.single()
@@ -695,6 +724,7 @@ class PonaroLogicTest {
         assertEquals(listOf(NoteSpan("2 * 3 non e corsivo")), parseNoteSpans("2 * 3 non e corsivo"))
     }
 
+    /** Verifies that hybrid trait names normalize and display. */
     @Test
     fun hybridTraitNamesNormalizeAndDisplay() {
         assertEquals("cresta a farfalla", normalizeHybridTrait("  Cresta   A Farfalla "))
@@ -702,6 +732,7 @@ class PonaroLogicTest {
         assertEquals("", normalizeHybridTrait("   "))
     }
 
+    /** Verifies that compact euro omits zero decimals. */
     @Test
     fun compactEuroOmitsZeroDecimals() {
         assertEquals("10€", formatCompactEuro(1000))
@@ -712,6 +743,7 @@ class PonaroLogicTest {
         assertEquals("-0,05€", formatCompactEuro(-5))
     }
 
+    /** Verifies that release notes drop the title when real sections use level three. */
     @Test
     fun releaseNotesDropTheTitleWhenRealSectionsUseLevelThree() {
         val body = """

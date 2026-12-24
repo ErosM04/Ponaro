@@ -9,7 +9,7 @@ import androidx.room.TypeConverter
 import androidx.room.ColumnInfo
 import ErosM04.ponaro.R
 
-/** Sesso di una gallina. */
+/** Sex of a chicken. */
 enum class Sex { MALE, FEMALE }
 
 /** Editor input limits. Existing database values are not truncated by the editors. */
@@ -19,22 +19,22 @@ const val PARTICOLARITA_MAX_CHARS = 80
 const val BREED_NAME_MAX_CHARS = 50
 const val MOVEMENT_NAME_MAX_CHARS = 50
 
-/** Suffisso aggiunto alle razze custom che collidevano con una razza predefinita. */
+/** Suffix added to custom breeds that collided with a default breed. */
 internal const val CUSTOM_BREED_SUFFIX = " custom"
 
-/** Rinomina una razza custom in collisione, troncando la parte finale per rispettare il limite. */
+/** Renames a colliding custom breed, trimming the end to respect the limit. */
 internal fun customCollisionBreedName(name: String): String =
     breedNameWithSuffix(name, CUSTOM_BREED_SUFFIX)
 
-/** Aggiunge [suffix] al nome troncandolo dalla fine per non superare [BREED_NAME_MAX_CHARS]. */
+/** Appends [suffix] to the name, trimming from the end to stay within [BREED_NAME_MAX_CHARS]. */
 internal fun breedNameWithSuffix(name: String, suffix: String): String =
     name.take((BREED_NAME_MAX_CHARS - suffix.length).coerceAtLeast(0)) + suffix
 
-/** Indica se una covata non ha più posti da pulcino rispetto ai polli già associati. */
+/** Returns true when a clutch has no chick slots left for the chickens already associated with it. */
 internal fun clutchIsFull(chicks: Int?, associatedChickens: Int): Boolean =
     chicks != null && associatedChickens >= chicks
 
-/** Zona in cui vivono le galline. */
+/** Zone where chickens live. */
 @Entity(tableName = "zones")
 data class Zone(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -50,6 +50,7 @@ data class Zone(
     val pinOrder: Long = 0,
 )
 
+/** Chicken breed with traits and photos. */
 @Entity(
     tableName = "breeds",
     foreignKeys = [
@@ -68,7 +69,6 @@ data class Zone(
     ],
     indices = [Index("ancestry1Id"), Index("ancestry2Id")],
 )
-/** Razza di gallina, con tratti e foto. */
 data class Breed(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -91,6 +91,7 @@ data class Breed(
     val isDefault: Boolean = false,
 )
 
+/** Chicken registered in the app. */
 @Entity(
     tableName = "chickens",
     foreignKeys = [
@@ -140,7 +141,6 @@ data class Breed(
         Index("ancestry2Id"),
     ],
 )
-/** Gallina registrata nell'app. */
 data class Chicken(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -172,6 +172,7 @@ data class Chicken(
     val deathDate: Long? = null,
 )
 
+/** Clutch of a hen. */
 @Entity(
     tableName = "clutches",
     foreignKeys = [
@@ -184,7 +185,6 @@ data class Chicken(
     ],
     indices = [Index("henId")],
 )
-/** Covata di una gallina. */
 data class Clutch(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val henId: Long,
@@ -196,7 +196,7 @@ data class Clutch(
     val chicks: Int? = null,
 )
 
-/** Categoria di un movimento economico. */
+/** Category of an economic movement. */
 enum class MovementCategory(@StringRes val labelRes: Int) {
     EGGS(R.string.conti_category_eggs),
     FEED(R.string.conti_category_feed),
@@ -205,7 +205,7 @@ enum class MovementCategory(@StringRes val labelRes: Int) {
     OTHER(R.string.conti_category_other),
 }
 
-/** Entrata o uscita economica registrata nella schermata Conti. */
+/** Economic income or expense recorded in the Conti screen. */
 @Entity(
     tableName = "movements",
     foreignKeys = [
@@ -235,25 +235,25 @@ data class Movement(
     val amountCents: Long = 0,
     /** Epoch day. */
     val date: Long = 0,
-    /** Gallina in forno associata (Carne/Pollo); l'indice unico la limita a un solo movimento. */
+    /** Chicken in the oven associated with this movement (Meat/Chicken); the unique index limits it to one movement. */
     val chickenId: Long? = null,
-    /** Chiave minuscola del tipo di mangime (solo Mangime), accodata a [name] per il titolo; null se assente. */
+    /** Lowercase feed type key (Feed only), appended to [name] for the title; null when absent. */
     val feedType: String? = null,
 )
 
-/** Tipo di mangime gia inserito, salvato in minuscolo per il confronto case-insensitive. */
+/** Feed type already entered, stored in lowercase for case-insensitive comparison. */
 @Entity(tableName = "feed_types")
 data class FeedType(
     @PrimaryKey val name: String,
 )
 
-/** Particolarita gia usata per una gallina ibrida, salvata in minuscolo per il confronto case-insensitive. */
+/** Particularity already used for a hybrid chicken, stored in lowercase for case-insensitive comparison. */
 @Entity(tableName = "hybrid_traits")
 data class HybridTrait(
     @PrimaryKey val name: String,
 )
 
-/** Impostazioni globali salvate nel database. */
+/** Global settings stored in the database. */
 @Entity(tableName = "app_settings")
 data class AppSettings(
     @PrimaryKey val id: Int = 1,
@@ -266,13 +266,13 @@ data class AppSettings(
 fun <T> pinnedZonesFirst(zoneOf: (T) -> Zone?): Comparator<T> =
     compareBy({ zoneOf(it)?.pinned != true }, { zoneOf(it)?.pinOrder ?: 0L })
 
-/** Convertitori Room per le liste di percorsi foto. */
+/** Room converters for photo path lists. */
 class Converters {
-    /** Converte una lista di percorsi in una stringa separata da newline. */
+    /** Converts a list of paths into a newline-separated string. */
     @TypeConverter
     fun pathsToString(paths: List<String>?): String? = paths?.joinToString("\n")
 
-    /** Converte una stringa separata da newline in una lista di percorsi. */
+    /** Converts a newline-separated string into a list of paths. */
     @TypeConverter
     fun stringToPaths(value: String?): List<String> =
         value?.split("\n")?.filter { it.isNotBlank() } ?: emptyList()

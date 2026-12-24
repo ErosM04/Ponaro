@@ -3,7 +3,7 @@ package ErosM04.ponaro.data
 import androidx.annotation.StringRes
 import ErosM04.ponaro.R
 
-/** Criteri di ordinamento disponibili per gli elenchi di galline. */
+/** Sort criteria available for chicken lists. */
 enum class SortBy(@StringRes val labelRes: Int) {
     NAME(R.string.data_sort_name),
     BIRTH(R.string.data_sort_birth),
@@ -12,7 +12,7 @@ enum class SortBy(@StringRes val labelRes: Int) {
     DEPARTURE(R.string.data_sort_departure),
 }
 
-/** Criteri di ordinamento disponibili per la schermata Conti. */
+/** Sort criteria available for the Conti screen. */
 enum class MovementSortBy(@StringRes val labelRes: Int) {
     DATE(R.string.data_sort_date),
     NAME(R.string.data_sort_name),

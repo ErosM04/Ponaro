@@ -65,11 +65,11 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 
-/** Colore dei glifi delle categorie: bianco in tema scuro, scuro in tema chiaro. */
+/** Color of category glyphs: white in dark theme, dark in light theme. */
 @Composable
 internal fun categoryIconTint(): Color = if (ponaroDarkTheme()) Color.White else Color(0xFF2A1B12)
 
-/** Icona della categoria: asset Coil per Carne e Pollo, vettoriale per le altre. */
+/** Category icon: Coil asset for Meat and Chicken, vector for the others. */
 @Composable
 internal fun MovementCategoryIcon(
     category: MovementCategory,
@@ -103,7 +103,7 @@ internal fun MovementCategoryIcon(
     }
 }
 
-/** Menu di ordinamento dei movimenti nell'app bar dei Conti. */
+/** Movement sort menu in the Conti app bar. */
 @Composable
 internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy) -> Unit) {
     var open by remember { mutableStateOf(false) }
@@ -126,7 +126,7 @@ internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy)
     }
 }
 
-/** Totali di entrate e uscite: su una riga se entrano, altrimenti una riga per ciascuno. */
+/** Income and expense totals: on one row if they fit, otherwise one row each. */
 @Composable
 private fun BalanceTotals(incomeCents: Long, expenseCents: Long, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelSmall
@@ -185,7 +185,7 @@ private fun BalanceTotals(incomeCents: Long, expenseCents: Long, modifier: Modif
     }
 }
 
-/** Widget con il bilancio attuale, il valore precedente, la varianza e i totali di entrate/uscite. */
+/** Widget with the current balance, previous value, variance and income/expense totals. */
 @Composable
 internal fun BalanceCard(
     balanceCents: Long,
@@ -282,7 +282,7 @@ internal fun BalanceCard(
     }
 }
 
-/** Data, quantita e prezzo unitario: su una riga se entrano, altrimenti una voce per riga. */
+/** Date, quantity and unit price: on one row if they fit, otherwise one item per row. */
 @Composable
 private fun MovementDetail(items: List<String>, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.labelSmall
@@ -307,7 +307,7 @@ private fun MovementDetail(items: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Riga di un movimento con icona categoria, nome, data, quantita, importo e modifica. */
+/** Movement row with category icon, name, date, quantity, amount and edit action. */
 @Composable
 internal fun MovementCard(
     movement: Movement,

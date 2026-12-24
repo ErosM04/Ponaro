@@ -70,7 +70,7 @@ import ErosM04.ponaro.ui.theme.ZoneColors
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.ui.theme.zoneColor
 
-/** Schermata delle zone del pollaio con ricerca, modifica ed eliminazione. */
+/** Coop zones screen with search, editing and deletion. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
@@ -243,7 +243,7 @@ fun ZonesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit) {
     }
 }
 
-/** Dialogo per creare o modificare una zona con scelta del colore. */
+/** Dialog for creating or editing a zone with color selection. */
 @Composable
 private fun ZoneEditorDialog(
     zone: Zone,

@@ -71,7 +71,7 @@ private fun TileAction(icon: ImageVector, description: String, tint: Color, onCl
     )
 }
 
-/** Scheda espandibile di una covata con azioni e pulcini associati. */
+/** Expandable card for a clutch with actions and associated chicks. */
 @Composable
 internal fun ClutchCard(
     clutch: Clutch,
@@ -190,7 +190,7 @@ internal fun ClutchCard(
     }
 }
 
-/** Read-only copy of the compact Home/Forno tile shown inside an expanded clutch. */
+/** Read-only copy of the compact Home/Oven tile shown inside an expanded clutch. */
 @Composable
 private fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
     val oven = chicken.inOven

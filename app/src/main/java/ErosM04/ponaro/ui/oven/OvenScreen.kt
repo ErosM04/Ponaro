@@ -84,7 +84,7 @@ import ErosM04.ponaro.ui.theme.ponaroFabColors
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-/** Schermata delle galline in forno con ricerca, filtri e ordinamento. */
+/** Oven screen listing the chickens in the oven, with search, filters and sorting. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OvenScreen(

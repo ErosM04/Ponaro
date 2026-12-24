@@ -6,8 +6,8 @@ import android.content.Context
 fun breedAssetFolder(name: String): String = name.trim().replace(" ", "_")
 
 /**
- * Image paths of a default breed from `assets/breeds/<Nome>/`, sorted by the numeric prefix
- * (`1_Nome.jpg`, `2_Nome.jpg`, ...). Falls back to the legacy single file `<Nome>.png`.
+ * Image paths of a default breed from `assets/breeds/<Name>/`, sorted by the numeric prefix
+ * (`1_Name.jpg`, `2_Name.jpg`, ...). Falls back to the legacy single file `<Name>.png`.
  */
 fun defaultBreedAssetPaths(context: Context, name: String): List<String> {
     val folder = breedAssetFolder(name)

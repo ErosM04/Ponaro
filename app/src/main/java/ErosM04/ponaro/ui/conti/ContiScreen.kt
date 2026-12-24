@@ -71,7 +71,7 @@ import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.formatDate
 
-/** Schermata Conti con bilancio, elenco movimenti, ricerca, filtri e ordinamento. */
+/** Conti screen with balance, movement list, search, filters and sorting. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContiScreen(

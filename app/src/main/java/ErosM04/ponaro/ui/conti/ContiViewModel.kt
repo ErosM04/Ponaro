@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Stato UI della schermata Conti. */
+/** UI state of the Conti screen. */
 data class ContiState(
     val movements: List<Movement> = emptyList(),
     val sortBy: MovementSortBy = MovementSortBy.DATE,
@@ -23,7 +23,7 @@ data class ContiState(
     val chickensById: Map<Long, Chicken> = emptyMap(),
 )
 
-/** ViewModel dei Conti: osserva i movimenti e gestisce ordinamento, direzione ed eliminazione. */
+/** Conti ViewModel: observes movements and handles sorting, direction and deletion. */
 class ContiViewModel(
     private val repository: PonaroRepository,
     private val defaults: StateFlow<MovementDefaults>,
@@ -54,13 +54,13 @@ class ContiViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ContiState())
 
-    /** Imposta il criterio di ordinamento. */
+    /** Sets the sort criterion. */
     fun setSort(value: MovementSortBy) = sortBy.update { value }
 
-    /** Alterna l'ordine crescente e decrescente. */
+    /** Toggles ascending and descending order. */
     fun toggleOrder() = ascending.update { !it }
 
-    /** Elimina un movimento. */
+    /** Deletes a movement. */
     fun delete(movement: Movement) {
         viewModelScope.launch { repository.deleteMovement(movement) }
     }

@@ -33,7 +33,7 @@ object Backup {
     private const val MAX_UNPACKED = 1_000_000_000L
     private const val MIN_DB_VERSION = 8
 
-    /** Esporta database, foto e impostazioni in un archivio ZIP. */
+    /** Exports database, photos, and settings into a ZIP archive. */
     suspend fun export(
         context: Context,
         database: PonaroDatabase,
@@ -81,7 +81,7 @@ object Backup {
             }
         }
 
-    /** Importa un backup ZIP sostituendo database e foto, poi riavvia l'app. */
+    /** Imports a ZIP backup replacing database and photos, then restarts the app. */
     suspend fun import(
         context: Context,
         database: PonaroDatabase,
@@ -127,14 +127,14 @@ object Backup {
             }
         }
 
-    /** Contenuto estratto da un archivio di backup. */
+    /** Content extracted from a backup archive. */
     private data class Content(
         val photos: Set<String>,
         val settings: JSONObject?,
         val appVersion: String?,
     )
 
-    /** Estrae e valida il contenuto dello ZIP di backup. */
+    /** Extracts and validates the contents of the backup ZIP. */
     private fun extract(context: Context, zipFile: File, dir: File): Content {
         val photos = linkedSetOf<String>()
         var manifest: JSONObject? = null
@@ -168,14 +168,14 @@ object Backup {
         return Content(photos, manifest?.optJSONObject("settings"), backupAppVersion)
     }
 
-    /** Copia la voce ZIP corrente nel file di destinazione e ne restituisce la dimensione. */
+    /** Copies the current ZIP entry to the destination file and returns its size. */
     private fun ZipInputStream.writeEntry(dest: File): Long {
         dest.parentFile?.mkdirs()
         dest.outputStream().use { copyTo(it, 64 * 1024) }
         return dest.length()
     }
 
-    /** Legge la voce ZIP corrente fino al limite indicato. */
+    /** Reads the current ZIP entry up to the given limit. */
     private fun ZipInputStream.readEntry(context: Context, limit: Int): ByteArray {
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(8 * 1024)
@@ -206,7 +206,7 @@ object Backup {
         return names.toList()
     }
 
-    /** Verifica versione, compatibilità e tabelle del database di backup. */
+    /** Validates the backup database version, compatibility, and tables. */
     private fun validate(context: Context, database: PonaroDatabase, file: File, backupAppVersion: String?) {
         val currentVersion = database.openHelper.readableDatabase.version
         val currentHash = identityHash(database.openHelper.readableDatabase)
@@ -230,27 +230,27 @@ object Backup {
         }
     }
 
-    /** Restituisce l'identity hash di Room del database, se presente. */
+    /** Returns Room's identity hash of the database, if present. */
     private fun identityHash(db: SQLiteDatabase): String? = runCatching {
         db.rawQuery("SELECT identity_hash FROM room_master_table WHERE id = 42", null).use {
             if (it.moveToFirst()) it.getString(0) else null
         }
     }.getOrNull()
 
-    /** Restituisce l'identity hash di Room del database SupportSQLite, se presente. */
+    /** Returns Room's identity hash of the SupportSQLite database, if present. */
     private fun identityHash(db: SupportSQLiteDatabase): String? = runCatching {
         db.query("SELECT identity_hash FROM room_master_table WHERE id = 42").use {
             if (it.moveToFirst()) it.getString(0) else null
         }
     }.getOrNull()
 
-    /** Restituisce il nome della versione dell'app, se disponibile. */
+    /** Returns the app version name, if available. */
     @Suppress("DEPRECATION")
     private fun appVersion(context: Context): String? = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull()
 
-    /** Riavvia l'app dopo un'importazione riuscita. */
+    /** Restarts the app after a successful import. */
     private fun restart(context: Context) {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)

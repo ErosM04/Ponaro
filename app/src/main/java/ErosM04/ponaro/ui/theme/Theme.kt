@@ -16,14 +16,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
 
-/** Colore primario arancione caldo. */
+/** Warm orange primary colour. */
 val WarmOrange = Color(0xFFB4551F)
-/** Colore secondario marrone caldo. */
+/** Warm brown secondary colour. */
 val WarmBrown = Color(0xFF7A5230)
-/** Colore di sfondo crema. */
+/** Cream background colour. */
 val Cream = Color(0xFFFFF8F0)
 
-/** Stondatura condivisa da tile, campi, pulsanti e dialoghi. */
+/** Corner rounding shared by tiles, fields, buttons and dialogs. */
 val PonaroShape = RoundedCornerShape(22.dp)
 
 /** The 8 zone colours. The index is stored in the database. */
@@ -38,22 +38,22 @@ val ZoneColors = listOf(
     Color(0xFF5B7FA6), // slate blue
 )
 
-/** Restituisce il colore della zona per indice, limitato all'intervallo valido. */
+/** Returns the zone colour for an index, clamped to the valid range. */
 fun zoneColor(index: Int): Color = ZoneColors[index.coerceIn(0, ZoneColors.lastIndex)]
 
-/** Colore associato al sesso maschile. */
+/** Colour associated with the male sex. */
 val MaleBlue = Color(0xFF5B7FA6)
-/** Colore associato al sesso femminile. */
+/** Colour associated with the female sex. */
 val FemaleRose = Color(0xFFC25B6B)
 
-/** Modalità di tema selezionabili dall'utente. */
+/** Theme modes selectable by the user. */
 enum class ThemeMode(@StringRes val labelRes: Int) {
     SYSTEM(R.string.theme_mode_system),
     LIGHT(R.string.theme_mode_light),
     DARK(R.string.theme_mode_dark),
 }
 
-/** Palette di colori per il tema chiaro. */
+/** Colour palette for the light theme. */
 private val LightColors = lightColorScheme(
     primary = WarmOrange,
     onPrimary = Color.White,
@@ -76,7 +76,7 @@ private val LightColors = lightColorScheme(
     error = Color(0xFFB3261E),
 )
 
-/** Palette di colori per il tema scuro. */
+/** Colour palette for the dark theme. */
 private val DarkColors = darkColorScheme(
     primary = Color(0xFFFFB68A),
     onPrimary = Color(0xFF5A2600),
@@ -98,7 +98,7 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF4C3A2F),
 )
 
-/** Tipografia personalizzata dell'app. */
+/** Custom app typography. */
 private val PonaroTypography = Typography().let { base ->
     base.copy(
         headlineMedium = base.headlineMedium.copy(
@@ -117,7 +117,7 @@ private val PonaroTypography = Typography().let { base ->
     )
 }
 
-/** Indica se il tema scuro è attivo nella composizione corrente. */
+/** Whether the dark theme is active in the current composition. */
 private val LocalPonaroDark = staticCompositionLocalOf { false }
 
 /** True when the app is using the dark palette (not just the system setting). */
@@ -128,7 +128,7 @@ fun ponaroDarkTheme(): Boolean = LocalPonaroDark.current
 @Composable
 fun ovenTileColor(): Color = if (LocalPonaroDark.current) Color(0xFF44332A) else Color(0xFFE6E4E2)
 
-/** Verde per importi positivi, rosso per negativi, colore normale per zero. */
+/** Green for positive amounts, red for negative, normal colour for zero. */
 @Composable
 fun amountColor(cents: Long): Color = when {
     cents > 0 -> if (LocalPonaroDark.current) Color(0xFF9BD79A) else Color(0xFF2E7D32)
@@ -144,7 +144,7 @@ fun ponaroFabColors(): Pair<Color, Color> = if (LocalPonaroDark.current) {
     MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
 }
 
-/** Applica tema, tipografia e stato scuro all'intera app. */
+/** Applies theme, typography and dark state to the whole app. */
 @Composable
 fun PonaroTheme(themeMode: ThemeMode = ThemeMode.SYSTEM, content: @Composable () -> Unit) {
     val dark = when (themeMode) {

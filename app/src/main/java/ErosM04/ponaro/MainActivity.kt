@@ -15,11 +15,11 @@ import ErosM04.ponaro.ui.update.UpdateDialogs
 import ErosM04.ponaro.update.UpdateViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 
-/** Attività principale che ospita l'interfaccia Compose dell'app. */
+/** Main activity hosting the app's Compose UI. */
 class MainActivity : ComponentActivity() {
     private val deepLink = MutableStateFlow<Uri?>(null)
 
-    /** Inizializza l'interfaccia, il tema, la finestra di aggiornamento e l'eventuale deep link iniziale. */
+    /** Initializes the UI, theme, update dialog, and any initial deep link. */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Riceve un nuovo deep link quando l'app è già aperta. */
+    /** Receives a new deep link when the app is already open. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)

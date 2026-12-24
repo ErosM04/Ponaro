@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Stato dell'editor di un movimento. */
+/** State of the movement editor. */
 data class MovementEditorState(
     val loading: Boolean = false,
     val id: Long = 0,
@@ -51,7 +51,7 @@ data class MovementEditorState(
     val error: String? = null,
 )
 
-/** ViewModel che crea o modifica un movimento e applica il segno scelto. */
+/** ViewModel that creates or edits a movement and applies the chosen sign. */
 class MovementEditorViewModel(
     private val repository: PonaroRepository,
     application: Application,
@@ -119,33 +119,33 @@ class MovementEditorViewModel(
         }
     }
 
-    /** Imposta il nome prodotto. */
+    /** Sets the product name. */
     fun setName(value: String) = _state.update { it.copy(name = value, nameError = null) }
 
-    /** Imposta il tipo di mangime (solo categoria Mangime). */
+    /** Sets the feed type (Feed category only). */
     fun setFeedType(value: String) = _state.update { it.copy(feedType = value) }
 
-    /** Associa la gallina in forno scelta (solo Carne/Pollo) e ne usa il nome. */
+    /** Associates the chosen chicken in the oven (Meat/Chicken only) and uses its name. */
     fun selectChicken(chicken: Chicken?) = _state.update {
         it.copy(chickenId = chicken?.id, name = chicken?.name.orEmpty(), nameError = null)
     }
 
-    /** Imposta il testo della quantita. */
+    /** Sets the quantity text. */
     fun setQuantity(value: String) = _state.update { it.copy(quantity = value, quantityError = null) }
 
-    /** Imposta se la quantita e espressa in kg (solo categoria Altro). */
+    /** Sets whether the quantity is expressed in kg (Other category only). */
     fun setQuantityType(isKg: Boolean) = _state.update { it.copy(isKg = isKg, quantityError = null) }
 
-    /** Imposta il testo dell'importo in euro, senza segno. */
+    /** Sets the amount text in euros, without a sign. */
     fun setAmount(value: String) = _state.update { it.copy(amount = value, amountError = null) }
 
-    /** Sceglie tra entrata (valore positivo) e uscita (valore negativo). */
+    /** Chooses between income (positive value) and expense (negative value). */
     fun setIncome(value: Boolean) = _state.update { it.copy(income = value) }
 
-    /** Imposta la data del movimento (epoch day). */
+    /** Sets the movement date (epoch day). */
     fun setDate(day: Long) = _state.update { it.copy(date = day) }
 
-    /** Valida e salva il movimento, poi invoca [onSaved]. */
+    /** Validates and saves the movement, then invokes [onSaved]. */
     fun save(onSaved: () -> Unit) {
         val s = _state.value
         if (s.saving) return
@@ -211,7 +211,7 @@ class MovementEditorViewModel(
         }
     }
 
-    /** Elimina il movimento esistente e invoca [onDeleted]. */
+    /** Deletes the existing movement and invokes [onDeleted]. */
     fun delete(onDeleted: () -> Unit) {
         val s = _state.value
         if (s.id == 0L) return

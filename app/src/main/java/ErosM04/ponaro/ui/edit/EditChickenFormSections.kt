@@ -46,7 +46,7 @@ import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
 
-/** Sezione con i dati anagrafici della gallina: nome, sesso, date, zona e note. */
+/** Section with the chicken's identity data: name, sex, dates, zone and notes. */
 @Composable
 internal fun ChickenIdentitySection(
     state: EditState,
@@ -163,7 +163,7 @@ internal fun ChickenIdentitySection(
     }
 }
 
-/** Sezione per scegliere razza, caratteristiche e particolarità della gallina. */
+/** Section to choose the chicken's breed, traits and peculiarities. */
 @Composable
 internal fun ChickenBreedSection(
     state: EditState,
@@ -219,7 +219,7 @@ internal fun ChickenBreedSection(
     }
 }
 
-/** Sezione per gallina covatrice, covata di origine e ascendenze. */
+/** Section for broody hen, origin clutch and ancestry. */
 @Composable
 internal fun ChickenLineageSection(
     state: EditState,
@@ -349,7 +349,7 @@ internal fun ChickenLineageSection(
     }
 }
 
-/** Sezione che elenca le covate della gallina e permette di aggiungerle o eliminarle. */
+/** Section listing the chicken's clutches and allowing them to be added or deleted. */
 @Composable
 internal fun ChickenClutchesSection(
     state: EditState,

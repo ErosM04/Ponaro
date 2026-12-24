@@ -43,13 +43,13 @@ import ErosM04.ponaro.ui.components.FilterSection
 import ErosM04.ponaro.ui.theme.PonaroShape
 import kotlin.math.roundToLong
 
-/** Salva e ripristina i filtri dei movimenti codificandoli in una stringa. */
+/** Saves and restores movement filters by encoding them as a string. */
 val MovementFiltersSaver: Saver<MovementFilters, String> = Saver(
     save = { it.encode() },
     restore = { decodeMovementFilters(it) },
 )
 
-/** Bottom sheet con tipo, categoria e range di importo dei movimenti. */
+/** Bottom sheet with movement type, category and amount range. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ContiFilterSheet(

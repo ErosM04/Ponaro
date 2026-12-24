@@ -82,7 +82,7 @@ import ErosM04.ponaro.ui.oven.OvenScreen
 import ErosM04.ponaro.ui.settings.SettingsScreen
 import ErosM04.ponaro.ui.zones.ZonesScreen
 
-/** Voce di navigazione della barra inferiore. */
+/** Bottom bar navigation destination. */
 private data class Destination(
     val route: String,
     @StringRes val labelRes: Int,
@@ -165,7 +165,7 @@ private fun NavLabel(text: String, color: Color) {
     )
 }
 
-/** Voce della barra di navigazione inferiore. */
+/** Item of the bottom navigation bar. */
 @Composable
 private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClick: () -> Unit) {
     val contentColor = if (selected) {
@@ -205,7 +205,7 @@ private fun RowScope.NavItem(destination: Destination, selected: Boolean, onClic
     }
 }
 
-/** Radice dell'app con navigazione a schede e barra inferiore. */
+/** App root with tab navigation and bottom bar. */
 @Composable
 fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     val context = LocalContext.current

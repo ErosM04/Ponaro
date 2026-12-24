@@ -39,7 +39,7 @@ import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
 import java.time.LocalDate
 
-/** Dialogo per creare o modificare una covata. */
+/** Dialog to create or edit a clutch. */
 @Composable
 fun ClutchDialog(
     hens: List<Chicken>,

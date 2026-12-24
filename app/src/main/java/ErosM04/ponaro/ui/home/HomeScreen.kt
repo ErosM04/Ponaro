@@ -81,7 +81,7 @@ import ErosM04.ponaro.ui.theme.ponaroFabColors
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-/** Schermata principale con l'elenco delle galline vive, ricerca, filtri e ordinamento. */
+/** Main screen listing the live chickens, with search, filters and sorting. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(

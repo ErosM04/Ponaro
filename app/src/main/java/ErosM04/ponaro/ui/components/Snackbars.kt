@@ -35,7 +35,7 @@ class PonaroSnackbar internal constructor(
     val hostState: SnackbarHostState,
     private val scope: CoroutineScope,
 ) {
-    /** Mostra un messaggio, sostituendo quello eventualmente visibile; [durationMillis] forza una durata precisa. */
+    /** Shows a message, replacing any currently visible one; [durationMillis] forces an exact duration. */
     fun show(message: String, long: Boolean = false, durationMillis: Long? = null) {
         scope.launch {
             hostState.currentSnackbarData?.dismiss()
@@ -53,7 +53,7 @@ class PonaroSnackbar internal constructor(
     }
 }
 
-/** Ricorda un PonaroSnackbar legato alla composizione corrente. */
+/** Remembers a PonaroSnackbar tied to the current composition. */
 @Composable
 fun rememberPonaroSnackbar(): PonaroSnackbar {
     val hostState = remember { SnackbarHostState() }

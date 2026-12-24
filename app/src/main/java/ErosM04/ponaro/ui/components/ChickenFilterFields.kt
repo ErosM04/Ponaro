@@ -19,7 +19,7 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.ui.theme.PonaroShape
 
-/** Sezione del pannello filtri con titolo e contenuto. */
+/** Filter panel section with a title and content. */
 @Composable
 internal fun FilterSection(title: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -28,7 +28,7 @@ internal fun FilterSection(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** Chip selezionabile con spunta quando attiva. */
+/** Selectable chip with a check mark when active. */
 @Composable
 internal fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
@@ -50,7 +50,7 @@ internal fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
     )
 }
 
-/** Riga di chip per un filtro tri-stato (tutti, sì, no, sconosciuto). */
+/** Row of chips for a tri-state filter (all, yes, no, unknown). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TriFilterRow(label: String, value: TriFilter, onChange: (TriFilter) -> Unit) {

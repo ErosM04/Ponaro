@@ -60,7 +60,7 @@ import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.util.formatDate
 
-/** Scheda di una gallina nel forno, in vista griglia o elenco. */
+/** Card for a chicken in the oven, shown in grid or list view. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OvenCard(
@@ -258,7 +258,7 @@ internal fun OvenCard(
     }
 }
 
-/** Box con l'importo del movimento associato, colorato in base al segno. */
+/** Badge showing the amount of the associated movement, colored by its sign. */
 @Composable
 private fun MovementAmountBadge(cents: Long) {
     val color = amountColor(cents)
@@ -281,7 +281,7 @@ private fun MovementAmountBadge(cents: Long) {
     }
 }
 
-/** Dettagli espansi di una gallina nel forno. */
+/** Expanded details for a chicken in the oven. */
 @Composable
 private fun OvenDetails(
     chicken: Chicken,
@@ -323,7 +323,7 @@ private fun OvenDetails(
     }
 }
 
-/** Stato vuoto della schermata Forno. */
+/** Empty state for the Oven screen. */
 @Composable
 internal fun EmptyOven(modifier: Modifier = Modifier) {
     Column(

@@ -5,7 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** Adds foreign keys and their indices; SQLite needs the tables recreated. */
 internal val MIGRATION_8_9 = object : Migration(8, 9) {
-    /** Ricrea le tabelle con foreign key e indici e ripulisce i riferimenti orfani. */
+    /** Recreates the tables with foreign keys and indices and cleans up orphan references. */
     override fun migrate(db: SupportSQLiteDatabase) {
         // Keep FK checks until the replaced tables are back in place.
         db.execSQL("PRAGMA defer_foreign_keys = ON")
@@ -70,7 +70,7 @@ internal val MIGRATION_8_9 = object : Migration(8, 9) {
 
 /** Adds the single-row settings table, the fast mode and the main-zone flag. */
 internal val MIGRATION_9_10 = object : Migration(9, 10) {
-    /** Aggiunge le impostazioni e il flag della zona principale. */
+    /** Adds settings and the main zone flag. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `app_settings` (`id` INTEGER NOT NULL, `fastMode` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`))",
@@ -89,7 +89,7 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
 
 /** Adds the zone pin columns; old databases start with the main zone pinned. */
 internal val MIGRATION_10_11 = object : Migration(10, 11) {
-    /** Aggiunge i campi pin delle zone, fissa la zona principale e rinomina le razze custom in collisione. */
+    /** Adds zone pin fields, pins the main zone, and renames colliding custom breeds. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinned` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("ALTER TABLE `zones` ADD COLUMN `pinOrder` INTEGER NOT NULL DEFAULT 0")
@@ -100,7 +100,7 @@ internal val MIGRATION_10_11 = object : Migration(10, 11) {
 
 /** Adds the movements table used by the Conti screen. */
 internal val MIGRATION_11_12 = object : Migration(11, 12) {
-    /** Crea i movimenti economici con gallina in forno e tipo di mangime, più la tabella dei tipi di mangime. */
+    /** Creates economic movements with oven chicken and feed type, plus the feed types table. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `feed_types` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
         db.execSQL(
@@ -124,7 +124,7 @@ internal val MIGRATION_11_12 = object : Migration(11, 12) {
 
 /** Adds the table of hybrid chicken trait suggestions and clears duplicate chicken ancestries. */
 internal val MIGRATION_12_13 = object : Migration(12, 13) {
-    /** Crea la tabella dei suggerimenti per le particolarità ibride, vuota per i database migrati. */
+    /** Creates the hybrid particularity suggestion table, empty for migrated databases. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `hybrid_traits` (`name` TEXT NOT NULL, PRIMARY KEY(`name`))")
         db.execSQL(

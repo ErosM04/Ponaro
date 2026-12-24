@@ -24,10 +24,10 @@ private const val RELEASE_URL = "https://api.github.com/repos/ErosM04/Ponaro/rel
 private const val APK_URL = "https://github.com/ErosM04/Ponaro/releases/latest/download/Ponaro.apk"
 private const val USER_AGENT = "Ponaro"
 
-/** Fasi del processo di aggiornamento. */
+/** Phases of the update process. */
 enum class UpdatePhase { IDLE, AVAILABLE, NEED_PERMISSION, DOWNLOADING, ERROR }
 
-/** Stato osservabile del controllo e download aggiornamenti. */
+/** Observable state of the update check and download. */
 data class UpdateState(
     val phase: UpdatePhase = UpdatePhase.IDLE,
     val current: String = "",
@@ -52,7 +52,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         check()
     }
 
-    /** Controlla su GitHub se esiste una versione più recente. */
+    /** Checks GitHub for a newer version. */
     fun check() {
         viewModelScope.launch {
             val current = installedVersion()
@@ -69,14 +69,14 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Chiude la finestra di aggiornamento se non è in corso un download. */
+    /** Closes the update window if no download is in progress. */
     fun dismiss() {
         if (_state.value.phase != UpdatePhase.DOWNLOADING) {
             _state.value = _state.value.copy(phase = UpdatePhase.IDLE, error = null)
         }
     }
 
-    /** Avvia l'aggiornamento richiedendo il permesso o scaricando l'APK. */
+    /** Starts the update by requesting permission or downloading the APK. */
     fun update() {
         if (!canInstall()) {
             // The system permission is asked only here, after the user chose to update.
@@ -87,7 +87,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Apre le impostazioni di sistema per consentire l'installazione di APK. */
+    /** Opens system settings to allow APK installation. */
     fun openInstallSettings() {
         val app = getApplication<Application>()
         runCatching {
@@ -105,10 +105,10 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         if (canInstall()) download() else _state.value = _state.value.copy(phase = UpdatePhase.AVAILABLE)
     }
 
-    /** Indica se l'app può installare APK da fonti sconosciute. */
+    /** Indicates whether the app can install APKs from unknown sources. */
     private fun canInstall(): Boolean = getApplication<Application>().packageManager.canRequestPackageInstalls()
 
-    /** Scarica l'APK e avvia l'installazione. */
+    /** Downloads the APK and starts installation. */
     private fun download() {
         _state.value = _state.value.copy(phase = UpdatePhase.DOWNLOADING, progress = null, error = null)
         viewModelScope.launch {
@@ -132,7 +132,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Apre il pacchetto APK scaricato con il gestore di installazione. */
+    /** Opens the downloaded APK with the package installer. */
     private fun install() {
         val app = getApplication<Application>()
         val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", apkFile)
@@ -143,7 +143,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    /** Scarica l'APK aggiornando la percentuale di avanzamento. */
+    /** Downloads the APK while updating the progress percentage. */
     private fun downloadApk() {
         val connection = (URL(APK_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
@@ -174,10 +174,10 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Dati essenziali di una release GitHub. */
+    /** Essential data of a GitHub release. */
     private data class Release(val tag: String, val notes: List<NoteSection>)
 
-    /** Recupera l'ultima release stabile dall'API GitHub. */
+    /** Fetches the latest stable release from the GitHub API. */
     private fun fetchLatest(): Release {
         val connection = (URL(RELEASE_URL).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
@@ -201,7 +201,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Restituisce la versione installata dell'app. */
+    /** Returns the installed app version. */
     @Suppress("DEPRECATION")
     private fun installedVersion(): String = runCatching {
         val app = getApplication<Application>()

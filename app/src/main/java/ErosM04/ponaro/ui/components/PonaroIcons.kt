@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 
 /** Material Symbols used by Ponaro that are not in material-icons-extended. */
 object PonaroIcons {
-    /** Icona cuore con più. */
+    /** Heart icon with plus. */
     val HeartPlus: ImageVector by lazy {
         materialSymbol(
             "HeartPlus",
@@ -25,7 +25,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona regalo in evidenza. */
+    /** Featured gift icon. */
     val FeaturedSeasonalAndGifts: ImageVector by lazy {
         materialSymbol(
             "FeaturedSeasonalAndGifts",
@@ -40,7 +40,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona riquadro con insetto. */
+    /** Frame with bug icon. */
     val FrameBug: ImageVector by lazy {
         materialSymbol(
             "FrameBug",
@@ -61,7 +61,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona freccia con tacca finale. */
+    /** Arrow icon with a final notch. */
     val LineEndArrowNotch: ImageVector by lazy {
         materialSymbol(
             "LineEndArrowNotch",
@@ -70,7 +70,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona telefono mobile. */
+    /** Mobile phone icon. */
     val Mobile: ImageVector by lazy {
         materialSymbol(
             "Mobile",
@@ -80,7 +80,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona di controlli a incremento. */
+    /** Increment steppers icon. */
     val Steppers: ImageVector by lazy {
         materialSymbol(
             "Steppers",
@@ -91,7 +91,7 @@ object PonaroIcons {
         )
     }
 
-    /** Logo GitHub. */
+    /** GitHub logo. */
     val GitHub: ImageVector by lazy {
         brandIcon(
             "GitHub",
@@ -105,7 +105,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona spiga di grano per la categoria Mangime. */
+    /** Wheat ear icon for the Feed category. */
     val Wheat: ImageVector by lazy {
         materialSymbol(
             "Wheat",
@@ -113,7 +113,7 @@ object PonaroIcons {
         )
     }
 
-    /** Icona forno. */
+    /** Oven icon. */
     val OvenGen: ImageVector by lazy {
         materialSymbol(
             "OvenGen",
@@ -128,7 +128,7 @@ object PonaroIcons {
     }
 }
 
-/** Costruisce un'icona Material Symbols dalla sua path SVG. */
+/** Builds a Material Symbols icon from its SVG path. */
 private fun materialSymbol(name: String, pathData: String): ImageVector =
     ImageVector.Builder(
         name = name,

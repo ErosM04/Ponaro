@@ -52,7 +52,7 @@ fun limitText(value: String, limit: Int, onChange: (String) -> Unit, onLimit: ()
     }
 }
 
-/** Campo libero con suggerimenti gia usati filtrati mentre si digita. */
+/** Free-text field with previously used suggestions filtered while typing. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SuggestionField(
@@ -113,7 +113,7 @@ fun SuggestionField(
     }
 }
 
-/** Menu a tendina per scegliere una voce da una lista. */
+/** Dropdown menu for choosing an item from a list. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerField(
@@ -161,7 +161,7 @@ fun PickerField(
     }
 }
 
-/** Campo data con date picker e cancellazione opzionale. */
+/** Date field with a date picker and optional clearing. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateField(
@@ -226,7 +226,7 @@ fun DateField(
     }
 }
 
-/** Contatore numerico con pulsanti meno e più. */
+/** Numeric counter with minus and plus buttons. */
 @Composable
 fun CounterField(
     label: String,
@@ -262,7 +262,7 @@ fun CounterField(
     }
 }
 
-/** Riquadro di sezione del form con titolo e contenuto. */
+/** Form section box with a title and content. */
 @Composable
 fun FormSection(
     title: String,

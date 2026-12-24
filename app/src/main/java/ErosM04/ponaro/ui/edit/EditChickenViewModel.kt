@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Stato dell'editor della gallina con dati del form, liste di supporto e flag di UI. */
+/** State of the chicken editor with form data, supporting lists and UI flags. */
 data class EditState(
     val loading: Boolean = true,
     val id: Long = 0,
@@ -57,11 +57,11 @@ data class EditState(
     val saving: Boolean = false,
     val error: String? = null,
 ) {
-    /** Indica se la gallina è nuova e non ancora salvata. */
+    /** Whether the chicken is new and not yet saved. */
     val isNew: Boolean get() = id == 0L
 }
 
-/** ViewModel che gestisce caricamento, modifica, foto, covate e salvataggio della gallina. */
+/** ViewModel managing loading, editing, photos, clutches and saving of the chicken. */
 class EditChickenViewModel(
     private val repository: PonaroRepository,
     application: Application,
@@ -163,10 +163,10 @@ class EditChickenViewModel(
         }
     }
 
-    /** Imposta il nome della gallina. */
+    /** Sets the chicken's name. */
     fun setName(value: String) = _state.update { it.copy(name = value) }
 
-    /** Imposta il sesso, chiedendo conferma se la femmina ha covate. */
+    /** Sets the sex, asking for confirmation if the female has clutches. */
     fun setSex(value: Sex?) {
         val s = _state.value
         if (s.sex == Sex.FEMALE && value != Sex.FEMALE && s.ownClutches.isNotEmpty()) {
@@ -184,32 +184,32 @@ class EditChickenViewModel(
         _state.update { it.copy(askSexChange = false) }
     }
 
-    /** Annulla il cambio di sesso in attesa. */
+    /** Cancels the pending sex change. */
     fun cancelSexChange() {
         pendingSex = null
         _state.update { it.copy(askSexChange = false) }
     }
 
-    /** Applica il sesso e disattiva "Fa uova" se non è femmina. */
+    /** Applies the sex and turns off the "Lays eggs" flag if not female. */
     private fun applySex(value: Sex?) = _state.update {
         it.copy(sex = value, laysEggs = if (value == Sex.FEMALE) it.laysEggs else false)
     }
 
-    /** Imposta la data di nascita. */
+    /** Sets the birth date. */
     fun setBirthDate(value: Long?) = _state.update { it.copy(birthDate = value) }
 
-    /** Imposta la data di dipartita. */
+    /** Sets the death date. */
     fun setDeathDate(value: Long?) = _state.update { it.copy(deathDate = value) }
 
-    /** Attiva o disattiva "Fa uova" solo per le femmine. */
+    /** Enables or disables "Lays eggs" only for females. */
     fun setLaysEggs(value: Boolean) = _state.update {
         if (it.sex != Sex.FEMALE) it else it.copy(laysEggs = value)
     }
 
-    /** Imposta la zona selezionata. */
+    /** Sets the selected zone. */
     fun setZone(id: Long?) = _state.update { it.copy(zoneId = id) }
 
-    /** Imposta la razza copiandone caratteristiche e ascendenze. */
+    /** Sets the breed, copying its traits and ancestry. */
     fun setBreed(id: Long?) {
         breedTouched = true
         val breed = _state.value.breeds.find { it.id == id }
@@ -236,38 +236,38 @@ class EditChickenViewModel(
         }
     }
 
-    /** Imposta la prima ascendenza. */
+    /** Sets the first ancestry. */
     fun setAncestry1(id: Long?) = _state.update { it.copy(ancestry1Id = id) }
-    /** Imposta la seconda ascendenza. */
+    /** Sets the second ancestry. */
     fun setAncestry2(id: Long?) = _state.update { it.copy(ancestry2Id = id) }
 
-    /** Imposta la caratteristica "Ovaiola". */
+    /** Sets the "Laying hen" trait. */
     fun setOvaiola(value: Boolean?) = _state.update { it.copy(ovaiola = value) }
-    /** Imposta la caratteristica "Da carne". */
+    /** Sets the "Meat" trait. */
     fun setCarne(value: Boolean?) = _state.update { it.copy(carne = value) }
-    /** Imposta la caratteristica "Ornamentale". */
+    /** Sets the "Ornamental" trait. */
     fun setOrnamentale(value: Boolean?) = _state.update { it.copy(ornamentale = value) }
-    /** Imposta "Nana" disattivando "Gigante" se attivata. */
+    /** Sets the bantam trait, turning off the giant trait if enabled. */
     fun setNana(value: Boolean?) = _state.update {
         it.copy(nana = value, gigante = if (value == true) false else it.gigante)
     }
 
-    /** Imposta "Gigante" disattivando "Nana" se attivata. */
+    /** Sets the giant trait, turning off the bantam trait if enabled. */
     fun setGigante(value: Boolean?) = _state.update {
         it.copy(gigante = value, nana = if (value == true) false else it.nana)
     }
-    /** Imposta la particolarità della razza. */
+    /** Sets the breed peculiarity. */
     fun setParticolarita(value: String) = _state.update { it.copy(particolarita = value) }
-    /** Imposta le note della gallina. */
+    /** Sets the chicken's notes. */
     fun setNotes(value: String) = _state.update { it.copy(notes = value) }
 
-    /** Imposta la gallina covatrice invalidando la covata di origine se non più coerente. */
+    /** Sets the broody hen, clearing the origin clutch if it is no longer consistent. */
     fun setBroodyHen(id: Long?) = _state.update { s ->
         val stillValid = s.originClutchId != null && s.allClutches.any { it.id == s.originClutchId && (id == null || it.henId == id) }
         s.copy(broodyHenId = id, originClutchId = if (stillValid) s.originClutchId else null)
     }
 
-    /** Imposta la covata di origine e aggiorna covatrice e data di nascita. */
+    /** Sets the origin clutch and updates the broody hen and birth date. */
     fun setOriginClutch(id: Long?) = _state.update { s ->
         val clutch = s.allClutches.find { it.id == id }
         if (clutch != null && clutch.henId == s.id) {
@@ -282,7 +282,7 @@ class EditChickenViewModel(
         }
     }
 
-    /** Salva una foto su disco e la aggiunge alla gallina. */
+    /** Saves a photo to disk and adds it to the chicken. */
     fun addPhoto(bitmap: Bitmap) {
         // shortcut: photos added to a new chicken stay on disk if the form is abandoned.
         viewModelScope.launch(Dispatchers.IO) {
@@ -297,20 +297,20 @@ class EditChickenViewModel(
         }
     }
 
-    /** Rimuove una foto e la elimina dal disco se non era già salvata. */
+    /** Removes a photo and deletes it from disk if it was not already saved. */
     fun removePhoto(path: String) {
         _state.update { it.copy(photos = it.photos - path) }
         if (path !in originalPhotos) PhotoStore.delete(getApplication(), path)
     }
 
-    /** Sposta una foto di [offset] posizioni nella lista. */
+    /** Moves a photo by [offset] positions in the list. */
     fun movePhoto(index: Int, offset: Int) {
         _state.update { s ->
             s.copy(photos = s.photos.withItemMoved(index, index + offset))
         }
     }
 
-    /** Salva una nuova covata per la gallina corrente. */
+    /** Saves a new clutch for the current chicken. */
     fun addClutch(start: Long, end: Long?, eggs: Int?, chicks: Int?) {
         val id = _state.value.id
         if (id == 0L) return
@@ -321,12 +321,12 @@ class EditChickenViewModel(
         }
     }
 
-    /** Elimina una covata. */
+    /** Deletes a clutch. */
     fun deleteClutch(clutch: Clutch) {
         viewModelScope.launch { repository.deleteClutch(clutch) }
     }
 
-    /** Valida e salva la gallina, pulendo le foto rimosse e gestendo il cambio di sesso. */
+    /** Validates and saves the chicken, cleaning up removed photos and handling the sex change. */
     fun save(onSaved: () -> Unit) {
         val s = _state.value
         if (s.saving) return
@@ -375,7 +375,7 @@ class EditChickenViewModel(
         }
     }
 
-    /** Elimina le foto temporanee se il form viene abbandonato senza salvare. */
+    /** Deletes temporary photos if the form is abandoned without saving. */
     override fun onCleared() {
         // Photos are written to disk before saving, so drop the staged ones if the form is abandoned.
         if (!photoCommitted) {
@@ -384,7 +384,7 @@ class EditChickenViewModel(
         super.onCleared()
     }
 
-    /** Elimina la gallina e le sue foto dal database e dal disco. */
+    /** Deletes the chicken and its photos from the database and disk. */
     fun delete(onDeleted: () -> Unit) {
         val s = _state.value
         if (s.id == 0L) return

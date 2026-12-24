@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-/** Database Room dell'app. */
+/** Room database for the app. */
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class, HybridTrait::class],
     version = 13,
@@ -15,21 +15,21 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 ) 
 @TypeConverters(Converters::class)
 abstract class PonaroDatabase : RoomDatabase() {
-    /** Restituisce il DAO di accesso ai dati. */
+    /** Returns the data access DAO. */
     abstract fun dao(): PonaroDao
 
-    /** Costruzione del database e dati iniziali. */
+    /** Database construction and initial data. */
     companion object {
         const val NAME = "ponaro.db"
 
-        /** Costruisce il database registrando tutte le migrazioni non distruttive. */
+        /** Builds the database registering all non-destructive migrations. */
         fun build(context: Context): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
                 .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                 .addCallback(Seed)
                 .build()
 
-        /** Dati iniziali di una razza predefinita. */
+        /** Initial data for a default breed. */
         private data class SeedBreed(
             val name: String,
             val ovaiola: Boolean?,
@@ -58,12 +58,12 @@ abstract class PonaroDatabase : RoomDatabase() {
             SeedBreed("Ibrido", null, null, null, null, null, null, hybrid = true),
         )
 
-        /** Nomi delle razze predefinite, usati anche dalla migrazione per evitare collisioni. */
+        /** Names of default breeds, also used by the migration to avoid collisions. */
         internal fun defaultBreedNames(): List<String> = seedBreeds.map { it.name }
 
-        /** Inserisce nel database le razze predefinite mancanti. */
+        /** Inserts missing default breeds into the database. */
         private fun insertDefaultBreeds(db: SupportSQLiteDatabase) {
-            /** Converte un flag booleano nullable in valore SQL. */
+            /** Converts a nullable boolean flag to a SQL value. */
             fun flag(value: Boolean?): Any? = value?.let { if (it) 1 else 0 }
             resolveBreedNameCollisions(db, defaultBreedNames())
             seedBreeds.forEach { breed ->
@@ -91,15 +91,15 @@ abstract class PonaroDatabase : RoomDatabase() {
         }
     }
 
-    /** Callback Room che popola zone e razze predefinite. */
+    /** Room callback that seeds zones and default breeds. */
     private object Seed : Callback() {
-        /** Crea la zona principale e inserisce le razze predefinite. */
+        /** Creates the main zone and inserts the default breeds. */
         override fun onCreate(db: SupportSQLiteDatabase) {
             db.execSQL("INSERT INTO zones (name, colorIndex, isMain, pinned, pinOrder) VALUES ('Zona principale', 0, 1, 1, 1)")
             insertDefaultBreeds(db)
         }
 
-        // Keep defaults present on every open (idempotent for breeds, inserts the zone only if empty).
+        /** Keeps defaults present on every open (idempotent for breeds, inserts the zone only if empty). */
         override fun onOpen(db: SupportSQLiteDatabase) {
             val hasZone = db.query("SELECT COUNT(*) FROM zones").use { it.moveToFirst() && it.getInt(0) > 0 }
             if (!hasZone) {
@@ -111,9 +111,9 @@ abstract class PonaroDatabase : RoomDatabase() {
 }
 
 /**
- * Rinomina le razze custom in collisione con [defaultNames] con il suffisso " custom" e poi
- * risolve le collisioni tra razze custom con suffissi "_1", "_2", ecc.
- * Se più righe hanno lo stesso nome predefinito, la prima marcata default resta quella di sistema.
+ * Renames custom breeds colliding with [defaultNames] using the " custom" suffix, then
+ * resolves collisions between custom breeds with "_1", "_2", etc. suffixes.
+ * If multiple rows share the same default name, the first one marked default stays as the system breed.
  */
 internal fun resolveBreedNameCollisions(db: SupportSQLiteDatabase, defaultNames: Collection<String>) {
     defaultNames.forEach { defaultName ->

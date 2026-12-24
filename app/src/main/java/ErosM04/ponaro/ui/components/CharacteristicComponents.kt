@@ -138,7 +138,7 @@ fun CharacteristicChip(label: String, value: Boolean?) {
     }
 }
 
-/** Insieme di chip con le caratteristiche della gallina e le particolarità. */
+/** Set of chips showing the hen's characteristics and special traits. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CharacteristicChips(
@@ -183,7 +183,7 @@ fun CharacteristicChips(
     }
 }
 
-/** Rami con gli antenati di una gallina ibrida, da mostrare sotto il nome della razza. */
+/** Branches with the ancestors of a hybrid hen, shown below the breed name. */
 @Composable
 fun AncestryTree(
     ancestors: List<String>,
@@ -229,7 +229,7 @@ fun AncestryTree(
     }
 }
 
-/** Albero delle ascendenze da mostrare sotto il nome della razza di una gallina ibrida. */
+/** Ancestry tree shown below the breed name of a hybrid hen. */
 @Composable
 fun HybridAncestry(
     chicken: Chicken,
@@ -243,7 +243,7 @@ fun HybridAncestry(
     AncestryTree(ancestors = ancestors, modifier = modifier)
 }
 
-/** Campo a tre stati (Sì, No, sconosciuto) per una caratteristica. */
+/** Three-state field (Yes, No, unknown) for a characteristic. */
 @Composable
 fun TriStateField(
     label: String,

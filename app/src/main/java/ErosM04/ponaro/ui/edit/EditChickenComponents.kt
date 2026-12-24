@@ -29,7 +29,7 @@ import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.ui.theme.FemaleRose
 import ErosM04.ponaro.ui.theme.MaleBlue
 
-/** Pulsante circolare per spostare una foto a sinistra o a destra. */
+/** Circular button to move a photo left or right. */
 @Composable
 internal fun PhotoMoveButton(
     icon: ImageVector,
@@ -50,7 +50,7 @@ internal fun PhotoMoveButton(
     }
 }
 
-/** Selettore del sesso con chip per maschio, femmina e sconosciuto. */
+/** Sex selector with chips for male, female and unknown. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun SexSelector(value: Sex?, onChange: (Sex?) -> Unit) {
@@ -67,7 +67,7 @@ internal fun SexSelector(value: Sex?, onChange: (Sex?) -> Unit) {
     }
 }
 
-/** Chip selezionabile che rappresenta un'opzione di sesso. */
+/** Selectable chip representing a sex option. */
 @Composable
 private fun SexChip(label: String, selected: Boolean, accent: Color, onClick: () -> Unit) {
     Surface(

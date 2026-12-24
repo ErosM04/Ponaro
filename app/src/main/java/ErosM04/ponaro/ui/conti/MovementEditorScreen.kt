@@ -66,7 +66,7 @@ import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
 
-/** Testo piccolo rosso mostrato sotto il campo che non ha superato la validazione. */
+/** Small red text shown below a field that failed validation. */
 @Composable
 private fun FieldError(message: String?) {
     if (message != null) {
@@ -79,13 +79,13 @@ private fun FieldError(message: String?) {
     }
 }
 
-/** Pallino mostrato dentro la barra dal lato dell'opzione non selezionata. */
+/** Dot shown inside the bar on the side of the unselected option. */
 @Composable
 private fun SliderDot(color: Color, modifier: Modifier = Modifier) {
     Box(modifier.size(7.dp).background(color, CircleShape))
 }
 
-/** Slider a due opzioni con barra sempre colorata e pallino sull'opzione non selezionata. */
+/** Two-option slider with an always-colored track and a dot on the unselected option. */
 @Composable
 private fun MovementOptionSlider(
     leftLabel: String,
@@ -142,7 +142,7 @@ private fun MovementOptionSlider(
     }
 }
 
-/** Schermata di creazione o modifica di un movimento. */
+/** Screen for creating or editing a movement. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovementEditorScreen(

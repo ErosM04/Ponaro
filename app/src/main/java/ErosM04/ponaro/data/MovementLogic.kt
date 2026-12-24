@@ -6,10 +6,10 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.round
 
-/** Filtro per direzione di un movimento. */
+/** Filter for movement direction. */
 enum class MovementTypeFilter { ALL, INCOME, EXPENSE }
 
-/** Filtri attivi nella schermata Conti. */
+/** Active filters in the Conti screen. */
 data class MovementFilters(
     val type: MovementTypeFilter = MovementTypeFilter.ALL,
     val categories: Set<MovementCategory> = emptySet(),
@@ -18,14 +18,14 @@ data class MovementFilters(
     val dateFrom: Long? = null,
     val dateTo: Long? = null,
 ) {
-    /** Indica se almeno un filtro restringe la lista. */
+    /** Returns true when at least one filter narrows the list. */
     val isActive: Boolean
         get() = type != MovementTypeFilter.ALL || categories.isNotEmpty() ||
             minAbsCents != null || maxAbsCents != null ||
             dateFrom != null || dateTo != null
 }
 
-/** Risultato dell'applicazione dei filtri ai movimenti. */
+/** Result of applying filters to movements. */
 data class MovementFilterResult(
     val movements: List<Movement>,
     val filters: MovementFilters,
@@ -35,37 +35,37 @@ data class MovementFilterResult(
     val dateMax: Long?,
 )
 
-/** Le categorie Uova, Carne e Pollo sono entrate di default; Mangime e Altro uscite. */
+/** Eggs, Meat and Chicken categories default to income; Feed and Other default to expense. */
 fun defaultIncome(category: MovementCategory): Boolean = when (category) {
     MovementCategory.EGGS, MovementCategory.MEAT, MovementCategory.CHICKEN -> true
     MovementCategory.FEED, MovementCategory.OTHER -> false
 }
 
-/** Carne e Mangime usano i kg di default; le altre categorie i pezzi. */
+/** Meat and Feed use kilograms by default; the other categories use pieces. */
 fun defaultIsKg(category: MovementCategory): Boolean =
     category == MovementCategory.MEAT || category == MovementCategory.FEED
 
-/** Chiave minuscola e senza spazi doppi di un tipo di mangime. */
+/** Lowercase key with collapsed whitespace for a feed type. */
 fun normalizeFeedType(input: String): String =
     input.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ITALIAN)
 
-/** Testo mostrato di un tipo di mangime: iniziale della prima parola maiuscola. */
+/** Display text for a feed type: first letter of the first word capitalized. */
 fun feedTypeDisplay(input: String): String =
     normalizeFeedType(input).replaceFirstChar { it.titlecase(Locale.ITALIAN) }
 
-/** Chiave minuscola e senza spazi doppi di una particolarita ibrida. */
+/** Lowercase key with collapsed whitespace for a hybrid trait. */
 fun normalizeHybridTrait(input: String): String = normalizeFeedType(input)
 
-/** Testo mostrato di una particolarita ibrida: iniziale della prima parola maiuscola. */
+/** Display text for a hybrid trait: first letter of the first word capitalized. */
 fun hybridTraitDisplay(input: String): String = feedTypeDisplay(input)
 
-/** Unisce nome prodotto e tipo di mangime in un unico nome. */
+/** Joins product name and feed type into a single name. */
 fun feedMovementName(productName: String, feedType: String): String =
     listOf(productName.trim(), feedTypeDisplay(feedType))
         .filter { it.isNotEmpty() }
         .joinToString(" ")
 
-/** Nome prodotto di un movimento Mangime, togliendo il tipo di mangime accodato. */
+/** Product name of a Feed movement, removing the appended feed type. */
 fun feedProductName(name: String, feedType: String): String {
     val type = feedTypeDisplay(feedType)
     return if (type.isNotEmpty() && name.endsWith(" $type", ignoreCase = true)) {
@@ -75,17 +75,17 @@ fun feedProductName(name: String, feedType: String): String {
     }
 }
 
-/** Id delle galline gia assegnate a un movimento, escluso [excludeMovementId]. */
+/** Ids of chickens already assigned to a movement, excluding [excludeMovementId]. */
 fun assignedChickenIds(movements: List<Movement>, excludeMovementId: Long = 0L): Set<Long> =
     movements.asSequence()
         .filter { it.id != excludeMovementId }
         .mapNotNull { it.chickenId }
         .toSet()
 
-/** Totali di entrate e uscite (entrambi in valore assoluto) dei movimenti indicati. */
+/** Income and expense totals (both as absolute values) of the given movements. */
 data class MovementTotals(val incomeCents: Long, val expenseCents: Long)
 
-/** Somma separatamente entrate e uscite in valore assoluto. */
+/** Sums income and expenses separately as absolute values. */
 fun movementTotals(movements: List<Movement>): MovementTotals {
     var income = 0L
     var expense = 0L
@@ -96,7 +96,7 @@ fun movementTotals(movements: List<Movement>): MovementTotals {
     return MovementTotals(income, expense)
 }
 
-/** Compone il nome mostrato: prefisso di vendita/acquisto solo se il movimento non e a zero. */
+/** Builds the displayed name: sale/purchase prefix only when the movement is not zero. */
 fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: String): String =
     when {
         movement.amountCents > 0 -> "$salePrefix ${movement.name}"
@@ -104,34 +104,34 @@ fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: 
         else -> movement.name
     }
 
-/** Valore al kg in centesimi per i movimenti in kg; null per pezzi o quantita non valide. */
+/** Price per kg in cents for movements in kg; null for pieces or invalid quantities. */
 fun movementPricePerKgCents(movement: Movement): Long? =
     if (!movement.isKg || movement.quantity <= 0.0) null
     else round(abs(movement.amountCents) / movement.quantity).toLong()
 
-/** Valore al pezzo in centesimi per i movimenti a numero; null per kg o quantita non valide. */
+/** Unit price in cents for movements counted in pieces; null for kg or invalid quantities. */
 fun movementUnitPriceCents(movement: Movement): Long? =
     if (movement.isKg || movement.quantity <= 0.0) null
     else round(abs(movement.amountCents) / movement.quantity).toLong()
 
-/** Applica il segno scelto dallo slider al valore assoluto in centesimi. */
+/** Applies the slider-selected sign to the absolute value in cents. */
 fun movementSignedCents(absCents: Long, income: Boolean): Long =
     if (income) abs(absCents) else -abs(absCents)
 
-/** Converte un importo testuale in centesimi; accetta virgola o punto e fino a 2 decimali. */
+/** Converts a text amount to cents; accepts comma or dot and up to 2 decimals. */
 fun parseEuroToCents(input: String): Long? {
     val cleaned = input.trim().replace(',', '.')
     if (!Regex("""\d+([.]\d{0,2})?""").matches(cleaned)) return null
     return runCatching { BigDecimal(cleaned).movePointRight(2).longValueExact() }.getOrNull()
 }
 
-/** Formatta i centesimi come valuta italiana. */
+/** Formats cents as Italian currency. */
 fun formatEuro(cents: Long): String {
     val format = NumberFormat.getCurrencyInstance(Locale.ITALY)
     return format.format(BigDecimal.valueOf(cents, 2))
 }
 
-/** Importo compatto per il Forno: niente decimali se .00, una cifra se la seconda decimale e 0. */
+/** Compact amount for Forno: no decimals when .00, one digit when the second decimal is 0. */
 fun formatCompactEuro(cents: Long): String {
     val absCents = abs(cents)
     val sign = if (cents < 0) "-" else ""
@@ -144,39 +144,39 @@ fun formatCompactEuro(cents: Long): String {
     }
 }
 
-/** Formatta un importo con segno esplicito per entrate e uscite. */
+/** Formats an amount with an explicit sign for income and expenses. */
 fun formatSignedEuro(cents: Long): String = when {
     cents > 0 -> "+" + formatEuro(cents)
     cents < 0 -> "-" + formatEuro(-cents)
     else -> formatEuro(0)
 }
 
-/** Converte il testo dell'importo (senza segno) in un valore per il campo di modifica. */
+/** Converts the amount text (unsigned) into a value for the edit field. */
 fun centsToInput(cents: Long): String {
     val absCents = abs(cents)
     return if (absCents % 100 == 0L) (absCents / 100).toString()
     else "%d,%02d".format(absCents / 100, absCents % 100)
 }
 
-/** Converte il testo della quantita in un numero positivo, accettando virgola o punto. */
+/** Converts the quantity text into a positive number, accepting comma or dot. */
 fun parseQuantity(input: String): Double? {
     val cleaned = input.trim().replace(',', '.')
     if (!Regex("""\d+([.]\d+)?""").matches(cleaned)) return null
     return cleaned.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
 }
 
-/** Formatta la quantita senza zeri decimali superflui, con la virgola italiana. */
+/** Formats the quantity without trailing decimal zeros, using the Italian comma. */
 fun formatQuantityInput(value: Double): String =
     BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
 
-/** Risolve i sentinella dei limiti data del filtro movimenti. */
+/** Resolves the movement filter date bound sentinels. */
 fun resolveMovementFilterDay(value: Long?, min: Long?, max: Long?): Long? = when (value) {
     FILTER_FOLLOW_MIN_DAY -> min
     FILTER_FOLLOW_MAX_DAY -> max
     else -> value
 }
 
-/** Verifica tipo e categoria del movimento. */
+/** Checks the movement type and category. */
 private fun MovementFilters.matchesTypeAndCategory(movement: Movement): Boolean {
     val typeOk = when (type) {
         MovementTypeFilter.ALL -> true
@@ -186,19 +186,19 @@ private fun MovementFilters.matchesTypeAndCategory(movement: Movement): Boolean 
     return typeOk && (categories.isEmpty() || movement.category in categories)
 }
 
-/** Verifica il range di importo assoluto del movimento. */
+/** Checks the movement's absolute amount range. */
 private fun MovementFilters.matchesAmount(movement: Movement): Boolean {
     val absCents = abs(movement.amountCents)
     return (minAbsCents == null || absCents >= minAbsCents) &&
         (maxAbsCents == null || absCents <= maxAbsCents)
 }
 
-/** Verifica il range data del movimento; i sentinella passano tutte le date. */
+/** Checks the movement's date range; sentinels allow all dates. */
 private fun MovementFilters.matchesDate(movement: Movement): Boolean =
     (dateFrom == null || movement.date >= dateFrom) &&
         (dateTo == null || movement.date <= dateTo)
 
-/** Limiti di importo assoluto della lista filtrata con tutti gli altri filtri. */
+/** Absolute amount bounds of the list filtered by all other filters. */
 private fun amountBoundsFor(base: List<Movement>, filters: MovementFilters): Pair<Long, Long>? {
     val amounts = base.filter { filters.matchesTypeAndCategory(it) && filters.matchesDate(it) }
         .map { abs(it.amountCents) }
@@ -206,7 +206,7 @@ private fun amountBoundsFor(base: List<Movement>, filters: MovementFilters): Pai
     return amounts.min() to amounts.max()
 }
 
-/** Limiti data della lista filtrata con tutti gli altri filtri. */
+/** Date bounds of the list filtered by all other filters. */
 private fun dateBoundsFor(base: List<Movement>, filters: MovementFilters): Pair<Long, Long>? {
     val dates = base.filter { filters.matchesTypeAndCategory(it) && filters.matchesAmount(it) }
         .map { it.date }
@@ -214,7 +214,7 @@ private fun dateBoundsFor(base: List<Movement>, filters: MovementFilters): Pair<
     return dates.min() to dates.max()
 }
 
-/** Normalizza il range importo: gli estremi sui limiti correnti li seguono. */
+/** Normalizes the amount range: values at the current bounds follow them. */
 private fun normalizeAmountRange(
     filters: MovementFilters,
     minBound: Long?,
@@ -227,7 +227,7 @@ private fun normalizeAmountRange(
     return min to max
 }
 
-/** Normalizza il limite iniziale data; il minimo corrente diventa sentinella. */
+/** Normalizes the start date bound; the current minimum becomes a sentinel. */
 private fun normalizeDateFrom(value: Long?, min: Long?, max: Long?): Long? {
     if (min == null || max == null || value == null) return null
     if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
@@ -235,7 +235,7 @@ private fun normalizeDateFrom(value: Long?, min: Long?, max: Long?): Long? {
     return if (clamped == min) FILTER_FOLLOW_MIN_DAY else clamped
 }
 
-/** Normalizza il limite finale data; il massimo corrente diventa sentinella. */
+/** Normalizes the end date bound; the current maximum becomes a sentinel. */
 private fun normalizeDateTo(value: Long?, min: Long?, max: Long?): Long? {
     if (min == null || max == null || value == null) return null
     if (value == FILTER_FOLLOW_MIN_DAY || value == FILTER_FOLLOW_MAX_DAY) return value
@@ -244,9 +244,9 @@ private fun normalizeDateTo(value: Long?, min: Long?, max: Long?): Long? {
 }
 
 /**
- * Applica ricerca per nome, tipo, categoria, periodo e range di importo assoluto.
- * I limiti dei range sono calcolati dalla lista filtrata con gli altri filtri,
- * così restringere un range non nasconde i valori per riaprirlo.
+ * Applies name, type, category, period and absolute amount range search.
+ * Range bounds are computed from the list filtered by the other filters,
+ * so tightening one range never hides the values needed to widen it again.
  */
 fun filterMovements(
     base: List<Movement>,
@@ -298,7 +298,7 @@ fun filterMovements(
     )
 }
 
-/** Ordina i movimenti per data, nome (gia composto) o categoria. */
+/** Sorts movements by date, name (already composed) or category. */
 fun sortMovements(
     list: List<Movement>,
     sortBy: MovementSortBy,
@@ -316,7 +316,7 @@ fun sortMovements(
     return if (ascending) list.sortedWith(comparator) else list.sortedWith(comparator.reversed())
 }
 
-/** Serializza i filtri per rememberSaveable. */
+/** Serializes the filters for rememberSaveable. */
 fun MovementFilters.encode(): String = listOf(
     type.name,
     minAbsCents?.toString().orEmpty(),
@@ -326,7 +326,7 @@ fun MovementFilters.encode(): String = listOf(
     dateTo?.toString().orEmpty(),
 ).joinToString("|")
 
-/** Ripristina i filtri serializzati, ignorando valori non validi. */
+/** Restores serialized filters, ignoring invalid values. */
 fun decodeMovementFilters(value: String): MovementFilters {
     val parts = value.split("|")
     val type = parts.getOrNull(0)?.let { runCatching { MovementTypeFilter.valueOf(it) }.getOrNull() }
