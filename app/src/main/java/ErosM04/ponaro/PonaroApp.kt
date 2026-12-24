@@ -7,6 +7,7 @@ import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementDefaults
 import ErosM04.ponaro.data.MovementSortBy
+import ErosM04.ponaro.data.OvenAppDefaults
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
@@ -41,7 +42,7 @@ class PonaroApp : Application() {
     lateinit var contiDefaults: StateFlow<MovementDefaults>
         private set
     private val _homeDefaults = MutableStateFlow(AppDefaults())
-    private val _ovenDefaults = MutableStateFlow(AppDefaults())
+    private val _ovenDefaults = MutableStateFlow(OvenAppDefaults)
     private val _contiDefaults = MutableStateFlow(MovementDefaults())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
@@ -55,14 +56,14 @@ class PonaroApp : Application() {
                 .getOrDefault(ThemeMode.SYSTEM),
         )
         _homeDefaults.value = AppDefaults(
-            sortBy = readSort("sortBy"),
+            sortBy = readSort("sortBy", SortBy.NAME),
             ascending = prefs.getBoolean("ascending", true),
-            grid = prefs.getBoolean("grid", false),
+            grid = prefs.getBoolean("grid", true),
         )
-        _ovenDefaults.value = AppDefaults(
-            sortBy = readSort("sortByOven"),
-            ascending = prefs.getBoolean("ascendingOven", true),
-            grid = prefs.getBoolean("gridOven", false),
+        _ovenDefaults.value = OvenAppDefaults.copy(
+            sortBy = readSort("sortByOven", OvenAppDefaults.sortBy),
+            ascending = prefs.getBoolean("ascendingOven", OvenAppDefaults.ascending),
+            grid = prefs.getBoolean("gridOven", OvenAppDefaults.grid),
         )
         _contiDefaults.value = MovementDefaults(
             sortBy = runCatching {
@@ -128,8 +129,8 @@ class PonaroApp : Application() {
     }
 
     /** Legge un criterio di ordinamento dalle preferenze. */
-    private fun readSort(key: String): SortBy =
-        runCatching { SortBy.valueOf(prefs.getString(key, null) ?: SortBy.NAME.name) }.getOrDefault(SortBy.NAME)
+    private fun readSort(key: String, fallback: SortBy): SortBy =
+        runCatching { SortBy.valueOf(prefs.getString(key, null) ?: fallback.name) }.getOrDefault(fallback)
 
     /** Settings included in the backup manifest. */
     fun exportSettings(): JSONObject {

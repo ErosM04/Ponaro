@@ -19,11 +19,18 @@ enum class MovementSortBy(@StringRes val labelRes: Int) {
     CATEGORY(R.string.data_sort_category),
 }
 
-/** Defaults used when Home and Forno open; changed from Settings. */
+/** Defaults used when Home and Forno open; changed from Settings. Home defaults unless overridden. */
 data class AppDefaults(
     val sortBy: SortBy = SortBy.NAME,
     val ascending: Boolean = true,
-    val grid: Boolean = false,
+    val grid: Boolean = true,
+)
+
+/** Defaults for Forno when no saved preference exists. */
+val OvenAppDefaults = AppDefaults(
+    sortBy = SortBy.DEPARTURE,
+    ascending = false,
+    grid = false,
 )
 
 /** Defaults used when Conti opens; changed from Settings. */

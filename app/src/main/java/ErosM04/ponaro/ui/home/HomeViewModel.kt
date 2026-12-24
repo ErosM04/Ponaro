@@ -27,7 +27,7 @@ data class HomeState(
     val clutchCounts: Map<Long, Int> = emptyMap(),
     val zoneGroups: List<ZoneGroup> = emptyList(),
     val sortBy: SortBy = SortBy.NAME,
-    val grid: Boolean = false,
+    val grid: Boolean = true,
     val expanded: Set<Long> = emptySet(),
     val ascending: Boolean = true,
 )

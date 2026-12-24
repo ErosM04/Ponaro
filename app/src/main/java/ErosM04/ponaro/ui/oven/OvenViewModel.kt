@@ -6,6 +6,7 @@ import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.MovementCategory
+import ErosM04.ponaro.data.OvenAppDefaults
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.Zone
@@ -34,13 +35,13 @@ data class OvenState(
     val sortBy: SortBy = SortBy.DEPARTURE,
     val grid: Boolean = false,
     val expanded: Set<Long> = emptySet(),
-    val ascending: Boolean = true,
+    val ascending: Boolean = false,
 )
 
 /** ViewModel del Forno: compone lo stato delle galline in forno e gestisce ordinamento e vista. */
 class OvenViewModel(
     private val repository: PonaroRepository,
-    private val defaults: StateFlow<AppDefaults> = MutableStateFlow(AppDefaults()),
+    private val defaults: StateFlow<AppDefaults> = MutableStateFlow(OvenAppDefaults),
 ) : ViewModel() {
     private val sortBy = MutableStateFlow(defaults.value.sortBy)
     private val grid = MutableStateFlow(defaults.value.grid)
