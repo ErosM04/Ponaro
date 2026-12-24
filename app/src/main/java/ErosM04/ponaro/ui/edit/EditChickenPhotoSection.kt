@@ -20,6 +20,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,10 +34,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.theme.PonaroShape
 
-/** Section to manage the chicken's photos: removal, reordering and adding. */
+/** Section to manage the chicken's photos: removal, reordering and adding or replacing. */
 @Composable
 internal fun ChickenPhotoSection(
     photos: List<String>,
@@ -44,7 +49,11 @@ internal fun ChickenPhotoSection(
     onCamera: () -> Unit,
 ) {
     val context = LocalContext.current
-    FormSection(stringResource(R.string.edit_section_photos)) {
+    var pendingChange by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val requestChange: (() -> Unit) -> Unit = { action ->
+        if (inOven && photos.isNotEmpty()) pendingChange = action else action()
+    }
+    FormSection(stringResource(if (inOven) R.string.edit_section_photo else R.string.edit_section_photos)) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             photos.forEachIndexed { index, path ->
                 Box {
@@ -87,19 +96,31 @@ internal fun ChickenPhotoSection(
                 }
             }
         }
-        if (!inOven && photos.size < 3) {
+        if (inOven || photos.size < 3) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(shape = PonaroShape, onClick = onGallery) {
+                OutlinedButton(shape = PonaroShape, onClick = { requestChange(onGallery) }) {
                     Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.edit_gallery))
                 }
-                OutlinedButton(shape = PonaroShape, onClick = onCamera) {
+                OutlinedButton(shape = PonaroShape, onClick = { requestChange(onCamera) }) {
                     Icon(Icons.Rounded.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
                     Text(stringResource(R.string.edit_camera))
                 }
             }
         }
+    }
+    pendingChange?.let { action ->
+        ConfirmDialog(
+            title = stringResource(R.string.edit_photo_change_title),
+            text = stringResource(R.string.edit_photo_change_text),
+            confirmLabel = stringResource(R.string.edit_photo_change_confirm),
+            onConfirm = {
+                pendingChange = null
+                action()
+            },
+            onDismiss = { pendingChange = null },
+        )
     }
 }

@@ -251,11 +251,15 @@
 
     <!-- EditChickenPhotoSection -->
     <string name="edit_section_photos">Foto (max 3)</string>
+    <string name="edit_section_photo">Foto</string>
     <string name="edit_remove_photo_cd">Rimuovi foto</string>
     <string name="edit_move_left_cd">Sposta a sinistra</string>
     <string name="edit_move_right_cd">Sposta a destra</string>
     <string name="edit_gallery">Galleria</string>
     <string name="edit_camera">Scatta</string>
+    <string name="edit_photo_change_title">Cambiare la foto?</string>
+    <string name="edit_photo_change_text">La foto attuale verrà scartata e sostituita da quella nuova.</string>
+    <string name="edit_photo_change_confirm">Cambia</string>
 
     <!-- EditChickenViewModel -->
     <string name="edit_save_failed">Salvataggio non riuscito</string>

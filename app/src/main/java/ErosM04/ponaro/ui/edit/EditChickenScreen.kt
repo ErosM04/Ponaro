@@ -88,7 +88,7 @@ fun EditChickenScreen(
     val galleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments(),
     ) { uris ->
-        val free = (3 - state.photos.size).coerceAtLeast(0)
+        val free = if (state.inOven) 1 else (3 - state.photos.size).coerceAtLeast(0)
         cropQueue = cropQueue + uris.take(free)
     }
 

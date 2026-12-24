@@ -292,7 +292,16 @@ class EditChickenViewModel(
                 withThumbnail = repository.fastModeEnabled(),
             )
             if (path != null) {
-                _state.update { it.copy(photos = (it.photos + path).take(3)) }
+                var discarded = emptyList<String>()
+                _state.update { current ->
+                    if (current.inOven) {
+                        discarded = current.photos.filter { it !in originalPhotos }
+                        current.copy(photos = listOf(path))
+                    } else {
+                        current.copy(photos = (current.photos + path).take(3))
+                    }
+                }
+                discarded.forEach { PhotoStore.delete(getApplication(), it) }
             }
         }
     }
