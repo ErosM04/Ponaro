@@ -51,11 +51,11 @@ import androidx.core.content.pm.PackageInfoCompat
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Backup
+import ErosM04.ponaro.data.BackupImportMode
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
-import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -383,20 +383,32 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 
     importing?.let { uri ->
-        ConfirmDialog(
-            title = stringResource(R.string.backup_import_confirm_title),
-            text = stringResource(R.string.backup_import_confirm_text),
-            confirmLabel = stringResource(R.string.backup_import_confirm_button),
-            onConfirm = {
+        ImportBackupDialog(
+            onReplace = {
                 importing = null
                 scope.launch {
-                    Backup.import(context, app.database, uri, app::importSettings).onFailure {
-                        importError = it
-                    }
+                    Backup.import(
+                        context,
+                        app.database,
+                        uri,
+                        app::importSettings,
+                        BackupImportMode.REPLACE,
+                    ).onFailure { importError = it }
+                }
+            },
+            onMerge = {
+                importing = null
+                scope.launch {
+                    Backup.import(
+                        context,
+                        app.database,
+                        uri,
+                        app::importSettings,
+                        BackupImportMode.MERGE,
+                    ).onFailure { importError = it }
                 }
             },
             onDismiss = { importing = null },
-            destructive = false,
         )
     }
 

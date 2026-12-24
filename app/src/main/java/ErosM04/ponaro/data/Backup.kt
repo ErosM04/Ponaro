@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.merge.BackupMerge
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.zip.ZipEntry
@@ -20,6 +21,15 @@ class BackupImportException(
     val backupAppVersion: String?,
     message: String,
 ) : Exception(message)
+
+/** How an imported backup is applied: replace current data or merge it into existing data. */
+enum class BackupImportMode {
+    /** Replaces database, photos and settings with the backup content. */
+    REPLACE,
+
+    /** Adds backup data to the existing database without removing current rows. */
+    MERGE,
+}
 
 /**
  * Full backup: a ZIP with the Room database, the referenced photos and a manifest.
@@ -81,12 +91,13 @@ object Backup {
             }
         }
 
-    /** Imports a ZIP backup replacing database and photos, then restarts the app. */
+    /** Imports a ZIP backup replacing or merging database and photos, then restarts the app. */
     suspend fun import(
         context: Context,
         database: PonaroDatabase,
         uri: Uri,
         applySettings: (JSONObject?) -> Unit = {},
+        mode: BackupImportMode = BackupImportMode.REPLACE,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -102,23 +113,32 @@ object Backup {
                     val dbFile = File(staging, DB_ENTRY)
                     validate(context, database, dbFile, content.appVersion)
 
-                    // Photos first: if this fails, the current database is still untouched.
-                    val photosDir = PhotoStore.directory(context).apply { mkdirs() }
-                    val existing = photosDir.list()?.toSet().orEmpty()
-                    content.photos.forEach { name ->
-                        File(staging, PHOTOS + name).copyTo(File(photosDir, name), overwrite = true)
-                    }
+                    if (mode == BackupImportMode.MERGE) {
+                        BackupMerge.merge(
+                            context,
+                            database,
+                            dbFile,
+                            content.photos.associateWith { File(staging, PHOTOS + it) },
+                        )
+                    } else {
+                        // Photos first: if this fails, the current database is still untouched.
+                        val photosDir = PhotoStore.directory(context).apply { mkdirs() }
+                        val existing = photosDir.list()?.toSet().orEmpty()
+                        content.photos.forEach { name ->
+                            File(staging, PHOTOS + name).copyTo(File(photosDir, name), overwrite = true)
+                        }
 
-                    database.close()
-                    val target = context.getDatabasePath(PonaroDatabase.NAME)
-                    dbFile.copyTo(target, overwrite = true)
-                    listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
-                    val imported = content.photos.toSet()
-                    runCatching { (existing - imported).forEach { File(photosDir, it).delete() } }
-                    // Thumbnails are not in the backup: they are rebuilt after the restart if fast mode is on.
-                    PhotoStore.deleteAllThumbnails(context)
-                    // Old backups have no settings: keep the current ones.
-                    applySettings(content.settings)
+                        database.close()
+                        val target = context.getDatabasePath(PonaroDatabase.NAME)
+                        dbFile.copyTo(target, overwrite = true)
+                        listOf("-wal", "-shm", "-journal").forEach { File(target.path + it).delete() }
+                        val imported = content.photos.toSet()
+                        runCatching { (existing - imported).forEach { File(photosDir, it).delete() } }
+                        // Thumbnails are not in the backup: they are rebuilt after the restart if fast mode is on.
+                        PhotoStore.deleteAllThumbnails(context)
+                        // Old backups have no settings: keep the current ones.
+                        applySettings(content.settings)
+                    }
                 } finally {
                     raw.delete()
                     staging.deleteRecursively()

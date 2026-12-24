@@ -352,7 +352,7 @@
     <string name="settings_export_backup">Esporta backup</string>
     <string name="settings_export_subtitle">Salva un archivio .zip con dati e foto</string>
     <string name="settings_import_backup">Importa backup</string>
-    <string name="settings_import_subtitle">Ripristina dati e foto da un archivio .zip</string>
+    <string name="settings_import_subtitle">Ripristina o unisci dati e foto da un archivio .zip</string>
     <string name="settings_section_about">Informazioni sull\'app</string>
     <string name="settings_app_name">Nome app</string>
     <string name="settings_version">Versione</string>
@@ -377,8 +377,9 @@
     <string name="backup_exported">Backup esportato</string>
     <string name="backup_export_failed">Esportazione non riuscita: %1$s</string>
     <string name="backup_import_confirm_title">Importare il backup?</string>
-    <string name="backup_import_confirm_text">Tutte le galline, razze, zone, covate, movimenti e foto attuali verranno sostituite dai dati dell\'archivio. L\'app si riavvierà.</string>
-    <string name="backup_import_confirm_button">Importa</string>
+    <string name="backup_import_confirm_text">Sostituisci: tutte le galline, razze, zone, covate, movimenti e foto attuali verranno sostituite dai dati dell\'archivio.\n\nUnisci: i dati e le foto dell\'archivio verranno aggiunti a quelli attuali, senza rimuovere nulla; le impostazioni attuali restano invariate.\n\nIn entrambi i casi l\'app si riavvierà.</string>
+    <string name="backup_import_confirm_button">Sostituisci</string>
+    <string name="backup_import_merge_button">Unisci</string>
     <string name="backup_unknown_version">sconosciuta</string>
     <string name="backup_import_error_title">Errore nell\'import del backup</string>
     <string name="backup_import_error_generic">Impossibile importare il backup.</string>

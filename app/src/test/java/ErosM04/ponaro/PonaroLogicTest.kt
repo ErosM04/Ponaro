@@ -13,6 +13,7 @@ import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementFilters
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.MovementTypeFilter
+
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.SexFilter
@@ -40,10 +41,13 @@ import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.hybridTraitDisplay
+import ErosM04.ponaro.data.merge.MergeIdMap
+import ErosM04.ponaro.data.merge.mergeNameKey
 import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.normalizeHybridTrait
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
+import ErosM04.ponaro.data.merge.resolveImportedAncestry
 import ErosM04.ponaro.data.resolveMovementFilterDay
 import ErosM04.ponaro.data.sortMovements
 import ErosM04.ponaro.data.exifTransform
@@ -755,5 +759,33 @@ class PonaroLogicTest {
         """.trimIndent()
         val sections = parseReleaseNotes(body, "Novità")
         assertEquals(listOf("Funzionalità"), sections.map { it.title })
+    }
+
+    /** Verifies that merge name keys ignore case and surrounding spaces. */
+    @Test
+    fun mergeNameKeyTrimsAndIgnoresCase() {
+        assertEquals("zona principale", mergeNameKey("  Zona Principale "))
+        assertEquals("marans", mergeNameKey("MARANS"))
+    }
+
+    /** Verifies that merged ids resolve remapped references and keep unmapped ones null. */
+    @Test
+    fun mergeIdMapResolvesLinkedAndMissingIds() {
+        val ids = MergeIdMap()
+        ids.link(3, 10)
+        assertEquals(10L, ids.resolve(3))
+        assertEquals(null, ids.resolve(4))
+        assertEquals(null, ids.resolve(null))
+    }
+
+    /** Verifies that merged ancestries are remapped and a repeated second ancestry is dropped. */
+    @Test
+    fun importedAncestryDropsDuplicateSecondValue() {
+        val ids = MergeIdMap()
+        ids.link(1, 11)
+        ids.link(2, 22)
+        assertEquals(11L to 22L, resolveImportedAncestry(1, 2, ids))
+        assertEquals(11L to null, resolveImportedAncestry(1, 1, ids))
+        assertEquals(null to null, resolveImportedAncestry(7, null, ids))
     }
 }

@@ -1,7 +1,9 @@
 package ErosM04.ponaro.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -11,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.BackupImportException
@@ -66,6 +71,60 @@ internal fun ThumbnailErrorDialog(message: String, onDismiss: () -> Unit) {
         title = { Text(stringResource(R.string.settings_optimization_error_title)) },
         text = { Text(message) },
         confirmButton = { DialogConfirmButton(stringResource(R.string.settings_ok), onClick = onDismiss) },
+    )
+}
+
+/** Dialog for importing a backup, either replacing current data or merging it into existing data. */
+@Composable
+internal fun ImportBackupDialog(
+    onReplace: () -> Unit,
+    onMerge: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val text = stringResource(R.string.backup_import_confirm_text)
+    val labels = listOf(
+        stringResource(R.string.backup_import_confirm_button),
+        stringResource(R.string.backup_import_merge_button),
+    )
+    val formattedText = AnnotatedString(
+        text = text,
+        spanStyles = labels.mapNotNull { label ->
+            val start = text.indexOf(label)
+            if (start < 0) null else AnnotatedString.Range(
+                SpanStyle(fontWeight = FontWeight.Bold),
+                start,
+                start + label.length,
+            )
+        },
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = PonaroShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(stringResource(R.string.backup_import_confirm_title)) },
+        text = { Text(formattedText) },
+        confirmButton = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DialogConfirmButton(
+                    text = labels[0],
+                    onClick = onReplace,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                DialogConfirmButton(
+                    text = labels[1],
+                    onClick = onMerge,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                DialogDismissButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = onDismiss,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
     )
 }
 

@@ -22,9 +22,9 @@ abstract class PonaroDatabase : RoomDatabase() {
     companion object {
         const val NAME = "ponaro.db"
 
-        /** Builds the database registering all non-destructive migrations. */
-        fun build(context: Context): PonaroDatabase =
-            Room.databaseBuilder(context, PonaroDatabase::class.java, NAME)
+        /** Builds the database [name] registering all non-destructive migrations. */
+        fun build(context: Context, name: String = NAME): PonaroDatabase =
+            Room.databaseBuilder(context, PonaroDatabase::class.java, name)
                 .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                 .addCallback(Seed)
                 .build()
