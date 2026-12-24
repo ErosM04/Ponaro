@@ -25,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,6 +55,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.AgeBadge
 import ErosM04.ponaro.ui.components.CharacteristicChips
 import ErosM04.ponaro.ui.components.HybridAncestry
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.Detail
 import ErosM04.ponaro.ui.components.EggBadge
@@ -113,7 +113,7 @@ internal fun ChickenListCard(
                         )
                         IconButton(onClick = onOven, modifier = Modifier.size(32.dp).clip(CircleShape)) {
                             Icon(
-                                Icons.Rounded.Whatshot,
+                                PonaroIcons.OvenGen,
                                 contentDescription = stringResource(R.string.home_put_in_oven),
                                 modifier = Modifier.size(18.dp),
                                 tint = MaterialTheme.colorScheme.error,
@@ -218,7 +218,7 @@ internal fun ChickenGridCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        Icons.Rounded.Whatshot,
+                        PonaroIcons.OvenGen,
                         contentDescription = stringResource(R.string.home_put_in_oven),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier
