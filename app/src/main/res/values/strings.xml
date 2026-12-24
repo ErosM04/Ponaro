@@ -84,8 +84,8 @@
 
     <string name="home_title">Ponaro</string>
     <plurals name="home_hen_count">
-        <item quantity="one">%1$d gallina nel pollaio</item>
-        <item quantity="other">%1$d galline nel pollaio</item>
+        <item quantity="one">%1$d pollo nel pollaio</item>
+        <item quantity="other">%1$d polli nel pollaio</item>
     </plurals>
     <string name="home_order_asc">Ordine crescente</string>
     <string name="home_order_desc">Ordine decrescente</string>
