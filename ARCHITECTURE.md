@@ -552,7 +552,7 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 
 ## 9. Migliorie consigliate (in ordine di priorità)
 
-1. **Conti**: modifica di categoria in modifica, riepilogo per mese/periodo (oltre ai totali del Bilancio e ai resoconti annuali) ed export CSV.
+1. **Conti**: modifica di categoria in modifica ed export CSV.
 2. **Test automatici di migrazioni e backup**: test strumentati/Room per `MIGRATION_8_9` … `MIGRATION_12_13` e per l'import di backup con schemi 8-12, più test UI Compose per layout adattivi (Bilancio, dettagli tile) e flussi principali.
 3. **Test di sorting/raggruppamento galline** (`sortChickens`, `zoneGroupsOf`, `filterZoneGroups`) e dei componenti condivisi, oggi coperti solo indirettamente.
 4. **Backup più robusto**: import/merge atomico con foto e DB insieme, riavvio affidabile, deduplica opzionale nell'unione e manifest più ricco (hash dei file, cifratura opzionale).
