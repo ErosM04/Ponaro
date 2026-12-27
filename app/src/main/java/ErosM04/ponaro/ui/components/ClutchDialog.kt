@@ -1,4 +1,4 @@
-package ErosM04.ponaro.ui.clutches
+package ErosM04.ponaro.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,12 +34,6 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.chickensWithDepartureBefore
-import ErosM04.ponaro.ui.components.ChickenAvatarSmall
-import ErosM04.ponaro.ui.components.CounterField
-import ErosM04.ponaro.ui.components.DateField
-import ErosM04.ponaro.ui.components.DialogConfirmButton
-import ErosM04.ponaro.ui.components.DialogDismissButton
-import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd

@@ -57,7 +57,8 @@ app/src/main/
 │   ├── PonaroApp.kt                 Application: database, repository e preferenza del tema
 │   ├── data/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch, Movement, FeedType, HybridTrait), enum, Converters
-│   │   ├── ChickenFilters.kt        Modello e motore puro dei filtri galline (range, normalizzazione)
+│   │   ├── ChickenFilters.kt        Modello, enum e serializzazione dei filtri galline
+│   │   ├── ChickenFilterEngine.kt   Motore puro `filterChickens`: range, normalizzazione e limiti adattivi
 │   │   ├── MovementLogic.kt         Modello/motore puro di filtri, ordinamento, importi e quantità dei movimenti
 │   │   ├── ChickenSorting.kt        Ordinamento condiviso Home/Forno, ZoneGroup e raggruppamento per zona
 │   │   ├── PonaroDao.kt             Query e operazioni Room
@@ -72,7 +73,8 @@ app/src/main/
 │   │       ├── BackupMergeWriter.kt Inserimento rimappato di zone, razze, galline, covate e movimenti
 │   │       └── BackupMergeRules.kt  Regole pure di unione: chiave nomi, mappa id e ascendenze duplicate
 │   ├── ui/
-│   │   ├── PonaroNav.kt             NavHost, route, bottom bar
+│   │   ├── PonaroNav.kt             PonaroRoot: NavHost e route
+│   │   ├── PonaroNavParts.kt        Destination, LocalBottomBarInset, SwipeScreen, bottom bar e NavItem
 │   │   ├── theme/Theme.kt           Palette calda, tipografia, 8 colori delle zone, enum ThemeMode
 │   │   ├── components/SearchComponents.kt  SettingsIconButton, SearchIconButton, SearchField, matchesSearch, NoSearchResults
 │   │   ├── components/Badges.kt     SexBadge, AgeBadge, EggBadge, ZoneBadge, ZoneSwatch (condiviso da editor e filtri)
@@ -88,15 +90,17 @@ app/src/main/
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
+│   │   ├── components/ChickTile.kt  Tile compatta condivisa da elenco covate e dialog date covata
+│   │   ├── components/ClutchDialog.kt  Dialog creazione/modifica covata condiviso da Covate ed editor gallina
 │   │   ├── home/                    HomeScreen + HomeCards (tile elenco/griglia, dettagli, stato vuoto) + HomeViewModel
-│   │   ├── edit/                    EditChickenScreen + EditChickenComponents + EditChickenPhotoSection + EditChickenFormSections + EditChickenViewModel
+│   │   ├── edit/                    EditChickenScreen + EditChickenComponents + EditChickenPhotoSection + EditChickenFormSections + EditChickenLineageSection + EditChickenViewModel + EditState
 │   │   ├── breeds/                  BreedsScreen + BreedCard + BreedEditorSheet + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
-│   │   ├── clutches/                ClutchesScreen + ClutchCards + ClutchesViewModel + ClutchDialog
-│   │   ├── conti/                   ContiScreen + ContiComponents + ContiFilterSheet + ContiViewModel + MovementEditorScreen/ViewModel
-│   │   ├── oven/                    OvenScreen + OvenCards (tile Forno, dettagli, stato vuoto) + OvenViewModel (galline mangiate/vendute)
+│   │   ├── clutches/                ClutchesScreen + ClutchCards + ClutchesViewModel
+│   │   ├── conti/                   ContiScreen + ContiComponents (Bilancio) + YearReportCard + MovementCard + ContiFilterSheet + ContiViewModel + MovementEditorScreen/ViewModel
+│   │   ├── oven/                    OvenScreen + OvenCards (tile Forno, dettagli, stato vuoto) + OvenDialogs (conferma resurrezione) + OvenViewModel (galline mangiate/vendute)
 │   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
-│   │   └── settings/                SettingsScreen + SettingsComponents (righe impostazioni) + SettingsDialogs (conferme/errori) + backup/info
+│   │   └── settings/                SettingsScreen + SettingsPreferenceSections (tema e default schermate) + SettingsComponents (righe impostazioni) + SettingsDialogs (conferme/errori) + backup/info
 │   ├── update/
 │   │   ├── ReleaseNotes.kt          Parsing del body markdown delle release e confronto versioni
 │   │   └── UpdateViewModel.kt       Controllo aggiornamenti, download APK in cache e installazione
@@ -112,7 +116,12 @@ app/src/main/
 │   ├── values/ e values-night/      Tema XML di base (solo window/status bar) e colori
 │   └── xml/                         file_paths.xml (path cache fotocamera/APK) e shortcuts.xml (scorciatoie statiche)
 └── test/java/ErosM04/ponaro/
-    └── PonaroLogicTest.kt           Test JVM su nomi, covate, durata, età, thumbnail, versioni e note di rilascio (inclusa la formattazione inline)
+    ├── PonaroLogicTest.kt           Test JVM su nomi, covate, durata, età, thumbnail, limiti e ordinamenti
+    ├── MovementLogicTest.kt         Test JVM su movimenti, importi, filtri, ordinamento, resoconti annuali e nomi mangime/ibridi
+    ├── ChickenFiltersTest.kt        Test JVM su filtri galline, ascendenza e caratteristiche
+    ├── ChickenFiltersRangesTest.kt  Test JVM su range di età, date, covate e limiti adattivi
+    ├── ReleaseNotesTest.kt          Test JVM su parsing e formattazione inline delle note di rilascio
+    └── BackupMergeTest.kt           Test JVM su regole pure di unione backup
 ```
 
 File di configurazione:
@@ -172,7 +181,7 @@ I FAB di Home, Razze, Zone e Covate condividono `ponaroFabColors()` (`ui/theme/T
 
 Quando la ricerca è attiva, Home e Forno mostrano una `Row` con `SearchField` a sinistra e `ChickenFilterButton` a destra, fuori dal campo di testo; il tasto usa `FilledTonalIconButton` con `primaryContainer` e icona `FilterList` quando ci sono filtri attivi. Il pannello è un `ModalBottomSheet` (`ChickenFilterSheet`) con sezioni, `FilterChip` e `RangeSlider` Material 3.
 
-Le schermate di primo livello sono avvolte in `SwipeScreen` (`PonaroNav.kt`): uno swipe orizzontale oltre 72 dp passa alla scheda precedente o successiva con la stessa navigazione `saveState`/`restoreState` della bottom bar. La gesture usa `detectHorizontalDragGestures`, quindi lascia scorrere normalmente le liste verticali.
+Le schermate di primo livello sono avvolte in `SwipeScreen` (`PonaroNavParts.kt`): uno swipe orizzontale oltre 72 dp passa alla scheda precedente o successiva con la stessa navigazione `saveState`/`restoreState` della bottom bar. La gesture usa `detectHorizontalDragGestures`, quindi lascia scorrere normalmente le liste verticali.
 
 ---
 
@@ -283,7 +292,7 @@ La schermata Conti (`ui/conti/`) ha il titolo "Conti" con sotto il conteggio tot
 
 Le icone delle categorie sono `MovementCategoryIcon` in `ContiComponents.kt`: `PonaroIcons.Wheat` (Material Symbols "wheat") per Mangime, `Icons.Rounded.Egg` per Uova, `Icons.Rounded.Category` per Altro, e gli asset `assets/icons/meat.png` / `assets/icons/chicken.png` per Carne/Pollo caricati con Coil (`AsyncImage` su `file:///android_asset/...`) e tintati con `categoryIconTint()`: bianco in tema scuro, scuro (`#2A1B12`) in tema chiaro.
 
-Nella stessa lista Movimenti, dopo i movimenti, la schermata mostra i resoconti annuali senza una sezione separata; i movimenti di un anno passato compaiono solo espandendo il relativo resoconto e sono esclusi dalla lista principale (che mostra solo l'anno corrente ed eventuali anni futuri); quando la ricerca è attiva (lente), invece, la lista principale mostra tutti i movimenti di tutti gli anni filtrati/ordinati e i widget resoconto spariscono. Ordinamento (data/nome/categoria) e direzione scelti si applicano sia alla lista principale sia ai movimenti dentro ogni resoconto espanso. Ricerca, filtri e Bilancio lavorano sull'intera lista filtrata: `movementYearReports(movements, currentYear)` in `data/MovementLogic.kt` restituisce un `YearReport` per ogni anno strettamente precedente all'anno corrente che abbia almeno un movimento, ordinati dal più recente. Per ogni anno calcola il bilancio cumulativo all'inizio (`initialBalanceCents`, somma di tutti i movimenti di anni precedenti) e alla fine dell'anno (`finalBalanceCents`), gli stessi valori iniziale/finale per le sole entrate (`amountCents > 0`) e per le sole uscite (`amountCents < 0`, con segno negativo), il conteggio dei movimenti e per ogni categoria presente in quell'anno numero movimenti e somma con segno (`YearCategorySummary`). La card `YearReportCard` (`ContiComponents.kt`) segue lo stile del widget Bilancio (`primaryContainer` e `outlineVariant` al 65% in tema scuro, pieni in chiaro) con anno, conteggio e tabella Iniziale/Finale; lo stato espanso è locale (`rememberSaveable(report.year)`, nascosto di default) e quando espanso la card mostra sotto i movimenti dell'anno con l'ordinamento corrente come card `MovementCard` normali (stessi edit/elimina). I resoconti usano tutti i movimenti, indipendentemente da ricerca e filtri della lista principale.
+Nella stessa lista Movimenti, dopo i movimenti, la schermata mostra i resoconti annuali senza una sezione separata; i movimenti di un anno passato compaiono solo espandendo il relativo resoconto e sono esclusi dalla lista principale (che mostra solo l'anno corrente ed eventuali anni futuri); quando la ricerca è attiva (lente), invece, la lista principale mostra tutti i movimenti di tutti gli anni filtrati/ordinati e i widget resoconto spariscono. Ordinamento (data/nome/categoria) e direzione scelti si applicano sia alla lista principale sia ai movimenti dentro ogni resoconto espanso. Ricerca, filtri e Bilancio lavorano sull'intera lista filtrata: `movementYearReports(movements, currentYear)` in `data/MovementLogic.kt` restituisce un `YearReport` per ogni anno strettamente precedente all'anno corrente che abbia almeno un movimento, ordinati dal più recente. Per ogni anno calcola il bilancio cumulativo all'inizio (`initialBalanceCents`, somma di tutti i movimenti di anni precedenti) e alla fine dell'anno (`finalBalanceCents`), gli stessi valori iniziale/finale per le sole entrate (`amountCents > 0`) e per le sole uscite (`amountCents < 0`, con segno negativo), il conteggio dei movimenti e per ogni categoria presente in quell'anno numero movimenti e somma con segno (`YearCategorySummary`). La card `YearReportCard` (`YearReportCard.kt`) segue lo stile del widget Bilancio (`primaryContainer` e `outlineVariant` al 65% in tema scuro, pieni in chiaro) con anno, conteggio e tabella Iniziale/Finale; lo stato espanso è locale (`rememberSaveable(report.year)`, nascosto di default) e quando espanso la card mostra sotto i movimenti dell'anno con l'ordinamento corrente come card `MovementCard` normali (stessi edit/elimina). I resoconti usano tutti i movimenti, indipendentemente da ricerca e filtri della lista principale.
 
 Regole di dominio in `data/MovementLogic.kt`:
 
@@ -345,7 +354,7 @@ La Home riporta la lista in cima quando cambiano criterio o verso dell'ordinamen
 
 I filtri sono disponibili solo con la ricerca aperta, dal tasto a destra del campo di ricerca. Lo stato `ChickenFilters` è in `rememberSaveable` nella schermata tramite `ChickenFiltersSaver` (stringa serializzata con `encode`/`decodeChickenFilters`); chiudendo la ricerca (X) si azzerano sia il testo sia i filtri. I filtri si applicano insieme alla ricerca per nome, prima del raggruppamento per zona, quindi i conteggi delle zone riflettono la lista filtrata.
 
-`data/ChickenFilters.kt` contiene il modello e `filterChickens(base, filters, clutchCounts, today, includeDeath)`, che restituisce lista filtrata, filtri normalizzati e `FilterBounds`. I campi sono:
+`data/ChickenFilters.kt` contiene il modello, gli enum e la serializzazione; `data/ChickenFilterEngine.kt` contiene `filterChickens(base, filters, clutchCounts, today, includeDeath)`, che restituisce lista filtrata, filtri normalizzati e `FilterBounds`. I campi sono:
 
 - **Sesso**: Tutti / Maschio / Femmina / Sconosciuto (`SexFilter`).
 - **Fa uova**: Tutti / Sì / No (`laysEggs`).
@@ -560,6 +569,6 @@ L'icona 🟢 indica che si tratta di un problema/limite di poca importanza e che
 - Le foto orfane vengono ripulite all'avvio; `EditChickenViewModel.onCleared` elimina le foto non salvate del form, ma un'aggiunta asincrona ancora in corso o un processo terminato prima del cleanup può lasciare orfani fino al prossimo avvio.
 - Le thumbnail per “Velocizza app” stanno in `filesDir/thumbnails`, non nel DB né nei backup; `thumbFile` fa fallback sull'originale. Attivare/disattivare l'opzione e l'import cancellano o rigenerano le copie.
 - Rispettare le regole già centralizzate: nomi automatici, forzatura uova=false per i maschi, pulizia dei riferimenti nelle cancellazioni, gestione file foto.
-- I filtri galline passano da `filterChickens` in `data/ChickenFilters.kt`: Home usa `includeDeath = false`, Forno `includeDeath = true`; i valori normalizzati vanno riscritti nello stato della schermata. I filtri movimenti passano da `filterMovements` in `data/MovementLogic.kt` e restituiscono anche i limiti correnti di importo e data; anche lì i filtri normalizzati vanno riscritti nello stato. Le schede di primo livello leggono `LocalBottomBarInset` da `PonaroNav.kt` per far scorrere le liste dietro la barra e posizionare i FAB sopra di essa.
+- I filtri galline passano da `filterChickens` in `data/ChickenFilterEngine.kt`: Home usa `includeDeath = false`, Forno `includeDeath = true`; i valori normalizzati vanno riscritti nello stato della schermata. I filtri movimenti passano da `filterMovements` in `data/MovementLogic.kt` e restituiscono anche i limiti correnti di importo e data; anche lì i filtri normalizzati vanno riscritti nello stato. Le schede di primo livello leggono `LocalBottomBarInset` da `PonaroNav.kt` per far scorrere le liste dietro la barra e posizionare i FAB sopra di essa.
 - Le relazioni sono foreign key Room con indice sulle colonne figlie: salvare con `@Insert` per id `0` e `@Update` per gli id esistenti, mai `REPLACE`.
 - Dopo ogni modifica eseguire `:app:assembleDebug` e `:app:testDebugUnitTest`.

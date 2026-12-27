@@ -48,7 +48,7 @@ import androidx.compose.ui.res.stringResource
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
-import ErosM04.ponaro.ui.clutches.ClutchDialog
+import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.ImageCropperDialog
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
