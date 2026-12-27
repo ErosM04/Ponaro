@@ -24,6 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
@@ -76,6 +78,27 @@ fun ClutchDialog(
         val afterDeparture = chickensWithDepartureBefore(associatedChickens, newBirthDate)
         val changesDeparture = afterDeparture.isNotEmpty()
         val listedChicks = associatedChickens.sortedBy { it.name.lowercase() }
+        val formattedBirthDate = formatDate(newBirthDate)
+        val dialogText = stringResource(
+            if (changesDeparture) R.string.clutch_birth_dates_text_departure
+            else R.string.clutch_birth_dates_text,
+            formattedBirthDate,
+        )
+        val dateStart = dialogText.indexOf(formattedBirthDate)
+        val annotatedText = AnnotatedString(
+            text = dialogText,
+            spanStyles = if (dateStart >= 0) {
+                listOf(
+                    AnnotatedString.Range(
+                        SpanStyle(fontWeight = FontWeight.Bold),
+                        dateStart,
+                        dateStart + formattedBirthDate.length,
+                    ),
+                )
+            } else {
+                emptyList()
+            },
+        )
         AlertDialog(
             onDismissRequest = { pendingConfirm = null },
             modifier = Modifier.heightIn(max = maxDialogHeight),
@@ -94,13 +117,7 @@ fun ClutchDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        stringResource(
-                            if (changesDeparture) R.string.clutch_birth_dates_text_departure
-                            else R.string.clutch_birth_dates_text,
-                            formatDate(newBirthDate),
-                        ),
-                    )
+                    Text(annotatedText)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
