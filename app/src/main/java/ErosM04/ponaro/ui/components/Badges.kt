@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
@@ -71,9 +72,9 @@ fun SexBadge(sex: Sex?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Badge that shows the age in short form. */
+/** Badge that shows the age in short form, optionally struck through for the previous value. */
 @Composable
-fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
+fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier, strikethrough: Boolean = false) {
     val label = shortAgeLabel(birthDay)
     Surface(
         modifier = modifier.height(28.dp),
@@ -100,6 +101,7 @@ fun AgeBadge(birthDay: Long?, modifier: Modifier = Modifier) {
                 },
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 maxLines = 1,
+                textDecoration = if (strikethrough) TextDecoration.LineThrough else null,
             )
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
@@ -52,6 +53,7 @@ import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
+import ErosM04.ponaro.util.ageLabelChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
@@ -192,8 +194,14 @@ internal fun ClutchCard(
 
 /** Read-only copy of the compact Home/Oven tile shown inside an expanded clutch and date-change dialog. */
 @Composable
-internal fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
+internal fun ChickTile(
+    chicken: Chicken,
+    breed: Breed?,
+    zone: Zone?,
+    newBirthDate: Long? = null,
+) {
     val oven = chicken.inOven
+    val ageChanged = newBirthDate != null && ageLabelChanged(chicken.birthDate, newBirthDate)
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = if (oven) ovenTileColor() else MaterialTheme.colorScheme.surface,
@@ -230,7 +238,22 @@ internal fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
                     if (chicken.sex == Sex.FEMALE) {
                         EggBadge(chicken.laysEggs)
                     }
-                    AgeBadge(chicken.birthDate)
+                    if (!ageChanged) AgeBadge(chicken.birthDate)
+                }
+                if (ageChanged && newBirthDate != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        AgeBadge(chicken.birthDate, strikethrough = true)
+                        Icon(
+                            Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        AgeBadge(newBirthDate)
+                    }
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

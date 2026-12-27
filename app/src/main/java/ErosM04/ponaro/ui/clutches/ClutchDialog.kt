@@ -113,6 +113,7 @@ fun ClutchDialog(
                                 chicken = chick,
                                 breed = breeds[chick.breedId],
                                 zone = zones[chick.zoneId],
+                                newBirthDate = newBirthDate,
                             )
                         }
                     }

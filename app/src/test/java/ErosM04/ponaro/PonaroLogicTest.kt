@@ -66,6 +66,7 @@ import ErosM04.ponaro.update.NoteSpan
 import ErosM04.ponaro.update.isNewerVersion
 import ErosM04.ponaro.update.parseNoteSpans
 import ErosM04.ponaro.update.parseReleaseNotes
+import ErosM04.ponaro.util.ageLabelChanged
 import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
@@ -251,6 +252,18 @@ class PonaroLogicTest {
         assertEquals(null, clutchChicksAfterAdding(full, 1))
         assertEquals(null, clutchChicksAfterAdding(full.copy(chicks = null), 5))
         assertEquals(1, clutchChicksAfterAdding(full.copy(chicks = 0), 0))
+    }
+
+    /** Verifies that the age label change is detected only when the short age text differs. */
+    @Test
+    fun ageLabelChangedOnlyWhenShortAgeTextDiffers() {
+        val today = LocalDate.of(2026, 5, 1)
+        val oneMonth = today.minusMonths(1).toEpochDay()
+        val twoMonths = today.minusMonths(2).toEpochDay()
+        assertFalse(ageLabelChanged(oneMonth, oneMonth + 1, today))
+        assertTrue(ageLabelChanged(oneMonth, twoMonths, today))
+        assertTrue(ageLabelChanged(null, twoMonths, today))
+        assertFalse(ageLabelChanged(null, null, today))
     }
 
     /** Verifies that clutch is full when associated chickens reach chicks. */

@@ -40,6 +40,10 @@ fun shortAgeLabel(birthDay: Long?, today: LocalDate = LocalDate.now()): String {
     }
 }
 
+/** Returns true when changing the birth date to [newBirthDay] changes the displayed age label. */
+fun ageLabelChanged(oldBirthDay: Long?, newBirthDay: Long?, today: LocalDate = LocalDate.now()): Boolean =
+    shortAgeLabel(oldBirthDay, today) != shortAgeLabel(newBirthDay, today)
+
 /** Returns the clutch end day, or 20 days after the start. */
 fun clutchEnd(start: Long, endDay: Long?): Long = endDay ?: start + 20
 
