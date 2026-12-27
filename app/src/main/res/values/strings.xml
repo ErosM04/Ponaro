@@ -464,6 +464,15 @@
     <string name="conti_unit_pieces">pz</string>
     <string name="conti_unit_price_kg">%1$s/kg</string>
     <string name="conti_unit_price_piece">%1$s/l\'uno</string>
+    <string name="conti_report_year">Anno %1$d</string>
+    <string name="conti_report_initial">Iniziale</string>
+    <string name="conti_report_final">Finale</string>
+    <string name="conti_report_balance">Bilancio</string>
+    <string name="conti_report_income">Entrate</string>
+    <string name="conti_report_expense">Uscite</string>
+    <string name="conti_report_categories">Per categoria</string>
+    <string name="conti_report_expand_cd">Mostra movimenti dell\'anno</string>
+    <string name="conti_report_collapse_cd">Nascondi movimenti dell\'anno</string>
 
     <!-- Conti: filtri -->
     <string name="conti_filter_type">Tipo</string>

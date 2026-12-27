@@ -44,6 +44,9 @@ import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementSignedCents
 import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
+import ErosM04.ponaro.data.movementYearReports
+import ErosM04.ponaro.data.YearCategorySummary
+import ErosM04.ponaro.data.YearReport
 import ErosM04.ponaro.data.hybridTraitDisplay
 import ErosM04.ponaro.data.merge.MergeIdMap
 import ErosM04.ponaro.data.merge.mergeNameKey
@@ -382,6 +385,45 @@ class PonaroLogicTest {
             dateTo = FILTER_FOLLOW_MAX_DAY,
         )
         assertEquals(filters, decodeMovementFilters(filters.encode()))
+    }
+
+    /** Verifies yearly reports: past years only, cumulative balances, category stats. */
+    @Test
+    fun movementYearReportsSummarizePastYears() {
+        val d = { y: Int, m: Int, day: Int -> LocalDate.of(y, m, day).toEpochDay() }
+        val list = listOf(
+            Movement(id = 1, category = MovementCategory.EGGS, name = "Uova", amountCents = 500, date = d(2023, 5, 1)),
+            Movement(id = 2, category = MovementCategory.FEED, name = "Mangime", amountCents = -1200, date = d(2023, 6, 1)),
+            Movement(id = 3, category = MovementCategory.EGGS, name = "Uova", amountCents = 700, date = d(2024, 1, 10)),
+            Movement(id = 4, category = MovementCategory.MEAT, name = "Carne", amountCents = 2000, date = d(2024, 3, 10)),
+            Movement(id = 5, category = MovementCategory.OTHER, name = "Altro", amountCents = -300, date = d(2024, 4, 10)),
+            Movement(id = 6, category = MovementCategory.EGGS, name = "Uova", amountCents = 900, date = d(2025, 2, 1)),
+        )
+        val reports = movementYearReports(list, 2025)
+        assertEquals(listOf(2024, 2023), reports.map { it.year })
+        val y2024 = reports[0]
+        assertEquals(-700L, y2024.initialBalanceCents)
+        assertEquals(1700L, y2024.finalBalanceCents)
+        assertEquals(500L, y2024.incomeInitialCents)
+        assertEquals(3200L, y2024.incomeFinalCents)
+        assertEquals(-1200L, y2024.expenseInitialCents)
+        assertEquals(-1500L, y2024.expenseFinalCents)
+        assertEquals(3, y2024.movementCount)
+        assertEquals(listOf(3L, 4L, 5L), y2024.movements.map { it.id })
+        assertEquals(
+            listOf(
+                YearCategorySummary(MovementCategory.EGGS, 1, 700),
+                YearCategorySummary(MovementCategory.MEAT, 1, 2000),
+                YearCategorySummary(MovementCategory.OTHER, 1, -300),
+            ),
+            y2024.categories,
+        )
+        val y2023 = reports[1]
+        assertEquals(0L, y2023.initialBalanceCents)
+        assertEquals(-700L, y2023.finalBalanceCents)
+        assertEquals(0L, y2023.expenseInitialCents)
+        assertEquals(0L, y2023.incomeInitialCents)
+        assertEquals(emptyList<YearReport>(), movementYearReports(list, 2023))
     }
 
     /** Verifies that movement range bounds follow the list and its extremes. */

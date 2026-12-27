@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementFilters
@@ -60,7 +61,10 @@ import ErosM04.ponaro.data.movementDisplayName
 import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementTotals
 import ErosM04.ponaro.data.movementUnitPriceCents
+import ErosM04.ponaro.data.movementYear
+import ErosM04.ponaro.data.movementYearReports
 import ErosM04.ponaro.data.sortMovements
+import java.time.LocalDate
 import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenFilterButton
 import ErosM04.ponaro.ui.components.ConfirmDialog
@@ -113,6 +117,10 @@ fun ContiScreen(
     val totals = movementTotals(visible)
     val latestMovement = visible.maxWithOrNull(compareBy<Movement> { it.date }.thenBy { it.id })
     val previousBalance = balance - (latestMovement?.amountCents ?: 0L)
+    val yearReports = movementYearReports(state.movements, LocalDate.now().year)
+    val reportYears = yearReports.map { it.year }.toSet()
+    val mainMovements = if (searchActive) visible else visible.filter { movementYear(it) !in reportYears }
+    val showYearReports = !searchActive && yearReports.isNotEmpty()
     val (fabContainer, fabContent) = ponaroFabColors()
     val bottomInset = LocalBottomBarInset.current
 
@@ -258,7 +266,7 @@ fun ContiScreen(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp),
                     )
                 }
-            } else if (visible.isEmpty()) {
+            } else if (mainMovements.isEmpty()) {
                 item(key = "no_results") {
                     Text(
                         stringResource(R.string.conti_no_results),
@@ -269,39 +277,43 @@ fun ContiScreen(
                     )
                 }
             } else {
-                items(visible, key = { it.id }) { movement ->
-                    val isChickenTile = movement.category == MovementCategory.MEAT ||
-                        movement.category == MovementCategory.CHICKEN
-                    val hideQuantity = movement.category == MovementCategory.CHICKEN
-                    val unit = stringResource(
-                        if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
-                    )
-                    val priceText = when {
-                        hideQuantity -> null
-                        movement.isKg -> movementPricePerKgCents(movement)?.let { perKg ->
-                            stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
-                        }
-                        else -> movementUnitPriceCents(movement)?.let { perUnit ->
-                            stringResource(R.string.conti_unit_price_piece, formatEuro(perUnit))
-                        }
-                    }
-                    val detailItems = if (hideQuantity) {
-                        listOf(formatDate(movement.date))
-                    } else {
-                        listOfNotNull(
-                            formatDate(movement.date),
-                            "${formatQuantityInput(movement.quantity)} $unit",
-                            priceText,
-                        )
-                    }
-                    MovementCard(
+                items(mainMovements, key = { it.id }) { movement ->
+                    ContiMovementCard(
                         movement = movement,
                         title = titleOf(movement),
-                        detailItems = detailItems,
-                        chicken = if (isChickenTile) movement.chickenId?.let(state.chickensById::get) else null,
+                        chickensById = state.chickensById,
                         onEdit = { onEditMovement(movement) },
                         onDelete = { pendingDelete = movement },
                     )
+                }
+            }
+            if (showYearReports) {
+                items(yearReports, key = { "year-${it.year}" }) { report ->
+                    var expanded by rememberSaveable(report.year) { mutableStateOf(false) }
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        YearReportCard(
+                            report = report,
+                            expanded = expanded,
+                            onToggle = { expanded = !expanded },
+                        )
+                        if (expanded) {
+                            val yearMovements = sortMovements(
+                                report.movements,
+                                state.sortBy,
+                                state.ascending,
+                                titleOf,
+                            ) { categoryLabels.getValue(it) }
+                            yearMovements.forEach { movement ->
+                                ContiMovementCard(
+                                    movement = movement,
+                                    title = titleOf(movement),
+                                    chickensById = state.chickensById,
+                                    onEdit = { onEditMovement(movement) },
+                                    onDelete = { pendingDelete = movement },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -324,4 +336,47 @@ fun ContiScreen(
             onDismiss = { pendingDelete = null },
         )
     }
+}
+
+/** Movement card with formatted date, quantity and unit price details. */
+@Composable
+private fun ContiMovementCard(
+    movement: Movement,
+    title: String,
+    chickensById: Map<Long, Chicken>,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val isChickenTile = movement.category == MovementCategory.MEAT ||
+        movement.category == MovementCategory.CHICKEN
+    val hideQuantity = movement.category == MovementCategory.CHICKEN
+    val unit = stringResource(
+        if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
+    )
+    val priceText = when {
+        hideQuantity -> null
+        movement.isKg -> movementPricePerKgCents(movement)?.let { perKg ->
+            stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
+        }
+        else -> movementUnitPriceCents(movement)?.let { perUnit ->
+            stringResource(R.string.conti_unit_price_piece, formatEuro(perUnit))
+        }
+    }
+    val detailItems = if (hideQuantity) {
+        listOf(formatDate(movement.date))
+    } else {
+        listOfNotNull(
+            formatDate(movement.date),
+            "${formatQuantityInput(movement.quantity)} $unit",
+            priceText,
+        )
+    }
+    MovementCard(
+        movement = movement,
+        title = title,
+        detailItems = detailItems,
+        chicken = if (isChickenTile) movement.chickenId?.let(chickensById::get) else null,
+        onEdit = onEdit,
+        onDelete = onDelete,
+    )
 }
