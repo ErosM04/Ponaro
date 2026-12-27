@@ -115,13 +115,14 @@ fun OvenScreen(
     val keyboard = LocalSoftwareKeyboardController.current
     val (fabContainer, fabContent) = ponaroFabColors()
     val bottomInset = LocalBottomBarInset.current
-    val filterResult = remember(state.chickens, state.clutchCounts, filters) {
+    val filterResult = remember(state.chickens, state.breeds, state.clutchCounts, filters) {
         filterChickens(
             state.chickens,
             filters,
             state.clutchCounts,
             LocalDate.now(),
             includeDeath = true,
+            breeds = state.breeds,
         )
     }
     LaunchedEffect(filterResult.filters) {

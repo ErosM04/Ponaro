@@ -111,8 +111,8 @@ fun HomeScreen(
     }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
-    val filterResult = remember(state.chickens, state.clutchCounts, filters) {
-        filterChickens(state.chickens, filters, state.clutchCounts, LocalDate.now())
+    val filterResult = remember(state.chickens, state.breeds, state.clutchCounts, filters) {
+        filterChickens(state.chickens, filters, state.clutchCounts, LocalDate.now(), breeds = state.breeds)
     }
     LaunchedEffect(filterResult.filters) {
         if (filterResult.filters != filters) filters = filterResult.filters

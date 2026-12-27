@@ -173,14 +173,21 @@ private fun TriFilter.matches(value: Boolean?): Boolean = when (this) {
 }
 
 /** Checks that the chicken has the selected ancestries regardless of their order. */
-private fun ChickenFilters.matchesAncestry(chicken: Chicken): Boolean {
+private fun ChickenFilters.matchesAncestry(chicken: Chicken, breeds: Map<Long, Breed>): Boolean {
     val first = ancestry1Id ?: return true
-    val ancestries = setOfNotNull(chicken.ancestry1Id, chicken.ancestry2Id)
+    // For normal breeds the first ancestry is the breed itself; hybrids use their explicit ancestries.
+    val hybrid = chicken.breedId?.let { breeds[it] }?.isHybrid == true
+    val primary = if (hybrid) chicken.ancestry1Id else chicken.breedId ?: chicken.ancestry1Id
+    val ancestries = setOfNotNull(primary, chicken.ancestry2Id)
     return first in ancestries && (ancestry2Id == null || ancestry2Id in ancestries)
 }
 
 /** Checks the base filters and traits of a chicken. */
-private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Boolean {
+private fun ChickenFilters.matchesBase(
+    chicken: Chicken,
+    clutchCount: Int,
+    breeds: Map<Long, Breed>,
+): Boolean {
     val sexMatches = when (sex) {
         SexFilter.ANY -> true
         SexFilter.MALE -> chicken.sex == Sex.MALE
@@ -202,7 +209,7 @@ private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Bool
         zoneMatches &&
         clutchCount >= minClutches &&
         breedMatches &&
-        matchesAncestry(chicken) &&
+        matchesAncestry(chicken, breeds) &&
         ovaiola.matches(chicken.ovaiola) &&
         carne.matches(chicken.carne) &&
         ornamentale.matches(chicken.ornamentale) &&
@@ -261,8 +268,9 @@ private fun ageMaxFor(
     clutchCounts: Map<Long, Int>,
     today: LocalDate,
     includeDeath: Boolean,
+    breeds: Map<Long, Breed>,
 ): Int = base.filter { chicken ->
-    filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0) &&
+    filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0, breeds) &&
         filters.matchesBirth(chicken) &&
         (!includeDeath || filters.matchesDeath(chicken))
 }.maxOfOrNull { ageInMonths(it.birthDate, today) } ?: 0
@@ -274,9 +282,10 @@ private fun birthBoundsFor(
     clutchCounts: Map<Long, Int>,
     today: LocalDate,
     includeDeath: Boolean,
+    breeds: Map<Long, Breed>,
 ): Pair<Long?, Long?> {
     val dates = base.filter { chicken ->
-        filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0) &&
+        filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0, breeds) &&
             filters.matchesAge(chicken, today) &&
             (!includeDeath || filters.matchesDeath(chicken))
     }.mapNotNull { it.birthDate }
@@ -290,10 +299,11 @@ private fun deathBoundsFor(
     clutchCounts: Map<Long, Int>,
     today: LocalDate,
     includeDeath: Boolean,
+    breeds: Map<Long, Breed>,
 ): Pair<Long?, Long?> {
     if (!includeDeath) return null to null
     val dates = base.filter { chicken ->
-        filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0) &&
+        filters.matchesBase(chicken, clutchCounts[chicken.id] ?: 0, breeds) &&
             filters.matchesAge(chicken, today) &&
             filters.matchesBirth(chicken)
     }.mapNotNull { it.deathDate }
@@ -307,8 +317,9 @@ private fun maxClutchesFor(
     clutchCounts: Map<Long, Int>,
     today: LocalDate,
     includeDeath: Boolean,
+    breeds: Map<Long, Breed>,
 ): Int = base.filter { chicken ->
-    filters.copy(minClutches = 0).matchesBase(chicken, clutchCounts[chicken.id] ?: 0) &&
+    filters.copy(minClutches = 0).matchesBase(chicken, clutchCounts[chicken.id] ?: 0, breeds) &&
         filters.matchesAge(chicken, today) &&
         filters.matchesBirth(chicken) &&
         (!includeDeath || filters.matchesDeath(chicken))
@@ -325,6 +336,7 @@ fun filterChickens(
     clutchCounts: Map<Long, Int> = emptyMap(),
     today: LocalDate = LocalDate.now(),
     includeDeath: Boolean = false,
+    breeds: Map<Long, Breed> = emptyMap(),
 ): FilterResult {
     var current = filters.copy(
         ancestry2Id = if (filters.ancestry1Id == null) null else filters.ancestry2Id,
@@ -336,7 +348,7 @@ fun filterChickens(
     var rounds = 0
     while (rounds < 8) {
         rounds++
-        val ageMax = ageMaxFor(base, current, clutchCounts, today, includeDeath)
+        val ageMax = ageMaxFor(base, current, clutchCounts, today, includeDeath, breeds)
         val ageMin = current.ageMinMonths?.let { min ->
             val bounded = min.coerceAtLeast(0).coerceAtMost(ageMax)
             // Sitting on the current minimum (0) means "follow the minimum".
@@ -349,7 +361,7 @@ fun filterChickens(
             if (bounded >= ageMax) null else bounded
         }
 
-        val (birthMin, birthMax) = birthBoundsFor(base, current, clutchCounts, today, includeDeath)
+        val (birthMin, birthMax) = birthBoundsFor(base, current, clutchCounts, today, includeDeath, breeds)
         val birthFrom = if (birthMin == null || birthMax == null) {
             null
         } else {
@@ -362,7 +374,7 @@ fun filterChickens(
         }
         if (birthFrom != null && birthTo != null && birthFrom > birthTo) birthTo = birthFrom
 
-        val (deathMin, deathMax) = deathBoundsFor(base, current, clutchCounts, today, includeDeath)
+        val (deathMin, deathMax) = deathBoundsFor(base, current, clutchCounts, today, includeDeath, breeds)
         val deathFrom = normalizeDeathFrom(current.deathFrom, deathMin, deathMax)
         var deathTo = normalizeDeathTo(current.deathTo, deathMin, deathMax)
         val resolvedFrom = resolveFollowDay(deathFrom, deathMin, deathMax)
@@ -371,7 +383,7 @@ fun filterChickens(
             deathTo = normalizeDeathTo(resolvedFrom, deathMin, deathMax)
         }
 
-        val maxClutches = maxClutchesFor(base, current, clutchCounts, today, includeDeath)
+        val maxClutches = maxClutchesFor(base, current, clutchCounts, today, includeDeath, breeds)
         val minClutches = current.minClutches.coerceIn(0, maxClutches)
 
         val next = current.copy(
@@ -396,12 +408,12 @@ fun filterChickens(
     }
 
     // Recompute the displayed bounds against the final normalized filters.
-    val finalAgeMax = ageMaxFor(base, current, clutchCounts, today, includeDeath)
-    val finalBirth = birthBoundsFor(base, current, clutchCounts, today, includeDeath)
-    val finalDeath = deathBoundsFor(base, current, clutchCounts, today, includeDeath)
-    val finalClutches = maxClutchesFor(base, current, clutchCounts, today, includeDeath)
+    val finalAgeMax = ageMaxFor(base, current, clutchCounts, today, includeDeath, breeds)
+    val finalBirth = birthBoundsFor(base, current, clutchCounts, today, includeDeath, breeds)
+    val finalDeath = deathBoundsFor(base, current, clutchCounts, today, includeDeath, breeds)
+    val finalClutches = maxClutchesFor(base, current, clutchCounts, today, includeDeath, breeds)
     val filtered = base.filter { chicken ->
-        current.matchesBase(chicken, clutchCounts[chicken.id] ?: 0) &&
+        current.matchesBase(chicken, clutchCounts[chicken.id] ?: 0, breeds) &&
             current.matchesAge(chicken, today) &&
             current.matchesBirth(chicken) &&
             (!includeDeath || current.matchesDeath(chicken))

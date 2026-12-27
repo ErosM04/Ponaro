@@ -2,6 +2,7 @@ package ErosM04.ponaro
 
 import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import androidx.exifinterface.media.ExifInterface
+import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
 import ErosM04.ponaro.data.Clutch
@@ -489,6 +490,30 @@ class PonaroLogicTest {
         assertEquals(null, normalized.filters.ancestry2Id)
         assertEquals(listOf(1L, 2L, 3L, 4L), normalized.chickens.map { it.id })
         assertTrue(ChickenFilters(ancestry1Id = 10).isActive)
+    }
+
+    /** Verifies that a normal breed acts as first ancestry while hybrids use their explicit ancestries. */
+    @Test
+    fun firstAncestryFilterUsesBreedUnlessItIsHybrid() {
+        val today = LocalDate.of(2026, 5, 1)
+        val breeds = mapOf(
+            10L to Breed(id = 10, name = "Serama"),
+            30L to Breed(id = 30, name = "Ibrido", isHybrid = true),
+            40L to Breed(id = 40, name = "Padovana"),
+        )
+        val pure = chicken(1, Sex.FEMALE, today, birthMonths = 12, breedId = 10)
+            .copy(ancestry1Id = null, ancestry2Id = null)
+        val hybrid = chicken(2, Sex.FEMALE, today, birthMonths = 12, breedId = 30)
+            .copy(ancestry1Id = 40, ancestry2Id = 10)
+        val base = listOf(pure, hybrid)
+
+        /** Returns the ids of the chickens matching [filters] with breed info. */
+        fun ids(filters: ChickenFilters): List<Long> =
+            filterChickens(base, filters, today = today, breeds = breeds).chickens.map { it.id }
+
+        assertEquals(listOf(1L, 2L), ids(ChickenFilters(ancestry1Id = 10)))
+        assertEquals(listOf(2L), ids(ChickenFilters(ancestry1Id = 10, ancestry2Id = 40)))
+        assertEquals(emptyList<Long>(), ids(ChickenFilters(ancestry1Id = 30)))
     }
 
     /** Verifies that age filter treats missing birth date as zero months. */
