@@ -188,9 +188,9 @@
     <string name="clutch_save">Salva</string>
     <string name="clutch_cancel">Annulla</string>
     <string name="clutch_birth_dates_title">Modificare le date di nascita?</string>
+    <string name="clutch_birth_dates_title_departure">Modificare le date di nascita e di dipartita?</string>
     <string name="clutch_birth_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s:</string>
-    <string name="clutch_departure_dates_title">Modificare anche le date di dipartita?</string>
-    <string name="clutch_departure_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s. Per mantenere l\'integrità, le date di dipartita dei polli elencati verranno spostate avanti allo stesso giorno di nascita:</string>
+    <string name="clutch_birth_dates_text_departure">Le date di nascita dei polli associati verranno cambiate in %1$s. Per mantenere l\'integrità, la data di dipartita dei polli che risulterebbe precedente verrà spostata avanti allo stesso giorno di nascita:</string>
     <!-- edit -->
 
     <!-- EditChickenScreen -->

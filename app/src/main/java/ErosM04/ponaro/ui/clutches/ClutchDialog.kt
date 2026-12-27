@@ -74,8 +74,8 @@ fun ClutchDialog(
     if (pending != null) {
         val newBirthDate = clutchEnd(pending.startDay, pending.endDay)
         val afterDeparture = chickensWithDepartureBefore(associatedChickens, newBirthDate)
-        val listedChicks = (if (afterDeparture.isNotEmpty()) afterDeparture else associatedChickens)
-            .sortedBy { it.name.lowercase() }
+        val changesDeparture = afterDeparture.isNotEmpty()
+        val listedChicks = associatedChickens.sortedBy { it.name.lowercase() }
         AlertDialog(
             onDismissRequest = { pendingConfirm = null },
             modifier = Modifier.heightIn(max = maxDialogHeight),
@@ -84,7 +84,7 @@ fun ClutchDialog(
             title = {
                 Text(
                     stringResource(
-                        if (afterDeparture.isNotEmpty()) R.string.clutch_departure_dates_title
+                        if (changesDeparture) R.string.clutch_birth_dates_title_departure
                         else R.string.clutch_birth_dates_title,
                     ),
                 )
@@ -96,7 +96,7 @@ fun ClutchDialog(
                 ) {
                     Text(
                         stringResource(
-                            if (afterDeparture.isNotEmpty()) R.string.clutch_departure_dates_text
+                            if (changesDeparture) R.string.clutch_birth_dates_text_departure
                             else R.string.clutch_birth_dates_text,
                             formatDate(newBirthDate),
                         ),
