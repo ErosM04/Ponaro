@@ -3,6 +3,7 @@ package ErosM04.ponaro.util
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import ErosM04.ponaro.data.Clutch
 import java.time.LocalDate
 import java.time.Month
 import java.time.ZoneId
@@ -41,6 +42,10 @@ fun shortAgeLabel(birthDay: Long?, today: LocalDate = LocalDate.now()): String {
 
 /** Returns the clutch end day, or 20 days after the start. */
 fun clutchEnd(start: Long, endDay: Long?): Long = endDay ?: start + 20
+
+/** Returns true when editing [previous] into [updated] changes the birth day of its chicks. */
+fun clutchBirthDayChanged(previous: Clutch, updated: Clutch): Boolean =
+    clutchEnd(previous.startDay, previous.endDay) != clutchEnd(updated.startDay, updated.endDay)
 
 /** Name is [henName] and the month with the most days, ties go to the later month, formatted with [format]. */
 fun clutchName(henName: String, start: Long, end: Long, format: String): String {

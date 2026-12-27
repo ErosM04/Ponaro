@@ -4,6 +4,7 @@ import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import androidx.exifinterface.media.ExifInterface
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
+import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.ExifTransform
 import ErosM04.ponaro.data.FILTER_FOLLOW_MAX_DAY
 import ErosM04.ponaro.data.FILTER_FOLLOW_MIN_DAY
@@ -62,6 +63,7 @@ import ErosM04.ponaro.update.NoteSpan
 import ErosM04.ponaro.update.isNewerVersion
 import ErosM04.ponaro.update.parseNoteSpans
 import ErosM04.ponaro.update.parseReleaseNotes
+import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.generateChickenName
@@ -206,6 +208,22 @@ class PonaroLogicTest {
         val numbered = breedNameWithSuffix(longName, "_1")
         assertEquals(BREED_NAME_MAX_CHARS, numbered.length)
         assertEquals("x".repeat(48) + "_1", numbered)
+    }
+
+    /** Verifies that editing a clutch changes chick birth days only when the effective end day changes. */
+    @Test
+    fun clutchEditChangesChickBirthDaysOnlyWhenEffectiveEndChanges() {
+        val original = Clutch(id = 1, henId = 2, startDay = 100, endDay = null)
+        assertFalse(clutchBirthDayChanged(original, original.copy(eggs = 5)))
+        assertFalse(clutchBirthDayChanged(original, original.copy(endDay = 120)))
+        assertTrue(clutchBirthDayChanged(original, original.copy(startDay = 101)))
+        assertTrue(clutchBirthDayChanged(original, original.copy(endDay = 121)))
+        assertFalse(
+            clutchBirthDayChanged(
+                original.copy(endDay = 130),
+                original.copy(startDay = 110, endDay = 130),
+            ),
+        )
     }
 
     /** Verifies that clutch is full when associated chickens reach chicks. */

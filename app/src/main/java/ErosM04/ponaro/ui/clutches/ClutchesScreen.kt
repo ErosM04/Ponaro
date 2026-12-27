@@ -339,6 +339,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                 existing = clutch,
                 onDismiss = { editing = null },
                 onSave = viewModel::save,
+                associatedChickens = state.chicksByClutch[clutch.id].orEmpty(),
             )
         }
     }

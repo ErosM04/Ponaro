@@ -1,6 +1,8 @@
 package ErosM04.ponaro.data
 
 import androidx.room.withTransaction
+import ErosM04.ponaro.util.clutchBirthDayChanged
+import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.generateChickenName
 
 /** Central repository for data access and modifications. */
@@ -148,15 +150,20 @@ class PonaroRepository(private val db: PonaroDatabase) {
         chicken.photos
     }
 
-    /** Saves a clutch fixing an invalid date range. */
+    /** Saves a clutch fixing an invalid date range and updating its chicks' birth date when dates change. */
     suspend fun saveClutch(clutch: Clutch): Long {
         val fixed = if (clutch.endDay != null && clutch.endDay < clutch.startDay) {
             clutch.copy(endDay = clutch.startDay)
         } else {
             clutch
         }
-        return if (fixed.id == 0L) dao.insertClutch(fixed) else {
+        if (fixed.id == 0L) return dao.insertClutch(fixed)
+        return db.withTransaction {
+            val previous = dao.clutchOnce(fixed.id)
             dao.updateClutch(fixed)
+            if (previous != null && clutchBirthDayChanged(previous, fixed)) {
+                dao.updateClutchChicksBirthDate(fixed.id, clutchEnd(fixed.startDay, fixed.endDay))
+            }
             fixed.id
         }
     }

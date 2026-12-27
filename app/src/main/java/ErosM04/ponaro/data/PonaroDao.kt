@@ -179,6 +179,14 @@ interface PonaroDao {
     @Delete
     suspend fun deleteZone(zone: Zone)
 
+    /** Returns a clutch by identifier. */
+    @Query("SELECT * FROM clutches WHERE id = :id")
+    suspend fun clutchOnce(id: Long): Clutch?
+
+    /** Updates the birth date of chickens born from a clutch. */
+    @Query("UPDATE chickens SET birthDate = :birthDate WHERE originClutchId = :clutchId")
+    suspend fun updateClutchChicksBirthDate(clutchId: Long, birthDate: Long)
+
     /** Inserts a clutch and returns its id. */
     @Insert
     suspend fun insertClutch(clutch: Clutch): Long

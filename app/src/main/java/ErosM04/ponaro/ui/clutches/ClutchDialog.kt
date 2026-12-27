@@ -34,6 +34,7 @@ import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
@@ -47,6 +48,7 @@ fun ClutchDialog(
     onDismiss: () -> Unit,
     onSave: (Clutch) -> Unit,
     existing: Clutch? = null,
+    associatedChickens: List<Chicken> = emptyList(),
 ) {
     var henId by remember { mutableStateOf(initialHenId ?: existing?.henId ?: hens.firstOrNull()?.id) }
     var start by remember { mutableLongStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
@@ -54,10 +56,40 @@ fun ClutchDialog(
     var end by remember { mutableLongStateOf(existing?.endDay ?: (LocalDate.now().toEpochDay() + 20)) }
     var eggs by remember { mutableIntStateOf(existing?.eggs ?: 0) }
     var chicks by remember { mutableIntStateOf(existing?.chicks ?: 0) }
+    var pendingConfirm by remember { mutableStateOf<Clutch?>(null) }
 
     val hen = hens.find { it.id == henId }
     val effectiveEnd = clutchEnd(start, if (customEnd) end else null)
     val clutchFormat = stringResource(R.string.clutch_title_format)
+
+    val pending = pendingConfirm
+    if (pending != null) {
+        val newBirthDate = clutchEnd(pending.startDay, pending.endDay)
+        val names = associatedChickens.sortedBy { it.name.lowercase() }.joinToString("\n") { it.name }
+        AlertDialog(
+            onDismissRequest = { pendingConfirm = null },
+            shape = PonaroShape,
+            containerColor = MaterialTheme.colorScheme.surface,
+            title = { Text(stringResource(R.string.clutch_birth_dates_title)) },
+            text = { Text(stringResource(R.string.clutch_birth_dates_text, formatDate(newBirthDate), names)) },
+            confirmButton = {
+                DialogConfirmButton(
+                    text = stringResource(R.string.comp_confirm),
+                    onClick = {
+                        onSave(pending)
+                        onDismiss()
+                    },
+                )
+            },
+            dismissButton = {
+                DialogDismissButton(
+                    text = stringResource(R.string.comp_cancel),
+                    onClick = { pendingConfirm = null },
+                )
+            },
+        )
+        return
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -169,17 +201,22 @@ fun ClutchDialog(
                 enabled = henId != null,
                 onClick = {
                     val id = henId ?: return@DialogConfirmButton
-                    onSave(
-                        Clutch(
-                            id = existing?.id ?: 0,
-                            henId = id,
-                            startDay = start,
-                            endDay = if (customEnd) end else null,
-                            eggs = eggs,
-                            chicks = chicks,
-                        ),
+                    val updated = Clutch(
+                        id = existing?.id ?: 0,
+                        henId = id,
+                        startDay = start,
+                        endDay = if (customEnd) end.coerceAtLeast(start) else null,
+                        eggs = eggs,
+                        chicks = chicks,
                     )
-                    onDismiss()
+                    if (existing != null && associatedChickens.isNotEmpty() &&
+                        clutchBirthDayChanged(existing, updated)
+                    ) {
+                        pendingConfirm = updated
+                    } else {
+                        onSave(updated)
+                        onDismiss()
+                    }
                 },
             )
         },
