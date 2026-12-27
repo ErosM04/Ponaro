@@ -188,7 +188,7 @@
     <string name="clutch_save">Salva</string>
     <string name="clutch_cancel">Annulla</string>
     <string name="clutch_birth_dates_title">Modificare le date di nascita?</string>
-    <string name="clutch_birth_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s:\n\n%2$s</string>
+    <string name="clutch_birth_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s:</string>
     <!-- edit -->
 
     <!-- EditChickenScreen -->

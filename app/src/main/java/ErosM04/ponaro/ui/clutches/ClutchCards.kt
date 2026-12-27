@@ -190,9 +190,9 @@ internal fun ClutchCard(
     }
 }
 
-/** Read-only copy of the compact Home/Oven tile shown inside an expanded clutch. */
+/** Read-only copy of the compact Home/Oven tile shown inside an expanded clutch and date-change dialog. */
 @Composable
-private fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
+internal fun ChickTile(chicken: Chicken, breed: Breed?, zone: Zone?) {
     val oven = chicken.inOven
     Surface(
         shape = RoundedCornerShape(22.dp),

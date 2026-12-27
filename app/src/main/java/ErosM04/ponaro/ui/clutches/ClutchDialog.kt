@@ -3,6 +3,7 @@ package ErosM04.ponaro.ui.clutches
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,12 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.CounterField
 import ErosM04.ponaro.ui.components.DateField
@@ -49,6 +53,8 @@ fun ClutchDialog(
     onSave: (Clutch) -> Unit,
     existing: Clutch? = null,
     associatedChickens: List<Chicken> = emptyList(),
+    breeds: Map<Long, Breed> = emptyMap(),
+    zones: Map<Long, Zone> = emptyMap(),
 ) {
     var henId by remember { mutableStateOf(initialHenId ?: existing?.henId ?: hens.firstOrNull()?.id) }
     var start by remember { mutableLongStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
@@ -65,13 +71,37 @@ fun ClutchDialog(
     val pending = pendingConfirm
     if (pending != null) {
         val newBirthDate = clutchEnd(pending.startDay, pending.endDay)
-        val names = associatedChickens.sortedBy { it.name.lowercase() }.joinToString("\n") { it.name }
+        val orderedChicks = associatedChickens.sortedBy { it.name.lowercase() }
+        val maxDialogHeight = LocalConfiguration.current.screenHeightDp.dp * 0.8f
         AlertDialog(
             onDismissRequest = { pendingConfirm = null },
+            modifier = Modifier.heightIn(max = maxDialogHeight),
             shape = PonaroShape,
             containerColor = MaterialTheme.colorScheme.surface,
             title = { Text(stringResource(R.string.clutch_birth_dates_title)) },
-            text = { Text(stringResource(R.string.clutch_birth_dates_text, formatDate(newBirthDate), names)) },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.clutch_birth_dates_text, formatDate(newBirthDate)))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        orderedChicks.forEach { chick ->
+                            ChickTile(
+                                chicken = chick,
+                                breed = breeds[chick.breedId],
+                                zone = zones[chick.zoneId],
+                            )
+                        }
+                    }
+                }
+            },
             confirmButton = {
                 DialogConfirmButton(
                     text = stringResource(R.string.comp_confirm),
