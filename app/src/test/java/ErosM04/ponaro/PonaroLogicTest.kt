@@ -23,6 +23,7 @@ import ErosM04.ponaro.data.TriFilter
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
+import ErosM04.ponaro.data.chickensWithDepartureBefore
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.customCollisionBreedName
@@ -67,7 +68,6 @@ import ErosM04.ponaro.update.parseReleaseNotes
 import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
-import ErosM04.ponaro.util.formatNameList
 import ErosM04.ponaro.util.generateChickenName
 import ErosM04.ponaro.util.shortAgeLabel
 import java.time.LocalDate
@@ -228,13 +228,17 @@ class PonaroLogicTest {
         )
     }
 
-    /** Verifies that name lists use commas and "e" before the last name. */
+    /** Verifies that only chickens whose departure is before the new birth day are selected. */
     @Test
-    fun formatNameListUsesItalianSeparators() {
-        assertEquals("", formatNameList(emptyList()))
-        assertEquals("Nome", formatNameList(listOf("Nome")))
-        assertEquals("Nome1 e Nome2", formatNameList(listOf("Nome1", "Nome2")))
-        assertEquals("Nome1, Nome2 e Nome3", formatNameList(listOf("Nome1", "Nome2", "Nome3")))
+    fun chickensWithDepartureBeforeFiltersOnlyDepartedChickens() {
+        val base = listOf(
+            chicken(1, Sex.FEMALE, LocalDate.of(2026, 5, 1), birthMonths = 12).copy(deathDate = 100),
+            chicken(2, Sex.FEMALE, LocalDate.of(2026, 5, 1), birthMonths = 12).copy(deathDate = 110),
+            chicken(3, Sex.FEMALE, LocalDate.of(2026, 5, 1), birthMonths = 12).copy(deathDate = null),
+        )
+        assertEquals(listOf(1L), chickensWithDepartureBefore(base, 105).map { it.id })
+        assertEquals(emptyList<Long>(), chickensWithDepartureBefore(base, 100).map { it.id })
+        assertEquals(listOf(1L, 2L), chickensWithDepartureBefore(base, 111).map { it.id })
     }
 
     /** Verifies that clutch is full when associated chickens reach chicks. */

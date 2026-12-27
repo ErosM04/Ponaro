@@ -189,7 +189,8 @@
     <string name="clutch_cancel">Annulla</string>
     <string name="clutch_birth_dates_title">Modificare le date di nascita?</string>
     <string name="clutch_birth_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s:</string>
-    <string name="clutch_birth_dates_after_departure">Così facendo la data di nascita di %1$s sarebbe successiva a quella di dipartita: cambia prima la data di dipartita.</string>
+    <string name="clutch_departure_dates_title">Modificare anche le date di dipartita?</string>
+    <string name="clutch_departure_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s. Per mantenere l\'integrità, le date di dipartita dei polli elencati verranno spostate avanti allo stesso giorno di nascita:</string>
     <!-- edit -->
 
     <!-- EditChickenScreen -->

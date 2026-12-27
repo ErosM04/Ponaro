@@ -150,7 +150,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
         chicken.photos
     }
 
-    /** Saves a clutch fixing an invalid date range and updating its chicks' birth date when dates change. */
+    /** Saves a clutch fixing an invalid date range and moving its chicks' birth and departure dates when needed. */
     suspend fun saveClutch(clutch: Clutch): Long {
         val fixed = if (clutch.endDay != null && clutch.endDay < clutch.startDay) {
             clutch.copy(endDay = clutch.startDay)
@@ -162,7 +162,9 @@ class PonaroRepository(private val db: PonaroDatabase) {
             val previous = dao.clutchOnce(fixed.id)
             dao.updateClutch(fixed)
             if (previous != null && clutchBirthDayChanged(previous, fixed)) {
-                dao.updateClutchChicksBirthDate(fixed.id, clutchEnd(fixed.startDay, fixed.endDay))
+                val birthDay = clutchEnd(fixed.startDay, fixed.endDay)
+                dao.updateClutchChicksBirthDate(fixed.id, birthDay)
+                dao.updateClutchChicksDeparture(fixed.id, birthDay)
             }
             fixed.id
         }

@@ -34,6 +34,10 @@ internal fun breedNameWithSuffix(name: String, suffix: String): String =
 internal fun clutchIsFull(chicks: Int?, associatedChickens: Int): Boolean =
     chicks != null && associatedChickens >= chicks
 
+/** Returns the chickens whose departure date is earlier than [birthDay]. */
+internal fun chickensWithDepartureBefore(chickens: List<Chicken>, birthDay: Long): List<Chicken> =
+    chickens.filter { it.deathDate != null && it.deathDate < birthDay }
+
 /** Zone where chickens live. */
 @Entity(tableName = "zones")
 data class Zone(

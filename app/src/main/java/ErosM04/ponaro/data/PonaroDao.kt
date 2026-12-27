@@ -187,6 +187,13 @@ interface PonaroDao {
     @Query("UPDATE chickens SET birthDate = :birthDate WHERE originClutchId = :clutchId")
     suspend fun updateClutchChicksBirthDate(clutchId: Long, birthDate: Long)
 
+    /** Moves a chick's departure date to the new birth date when it would otherwise be earlier. */
+    @Query(
+        "UPDATE chickens SET deathDate = :birthDate " +
+            "WHERE originClutchId = :clutchId AND deathDate IS NOT NULL AND deathDate < :birthDate",
+    )
+    suspend fun updateClutchChicksDeparture(clutchId: Long, birthDate: Long)
+
     /** Inserts a clutch and returns its id. */
     @Insert
     suspend fun insertClutch(clutch: Clutch): Long
