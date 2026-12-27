@@ -55,6 +55,7 @@ fun ClutchDialog(
     associatedChickens: List<Chicken> = emptyList(),
     breeds: Map<Long, Breed> = emptyMap(),
     zones: Map<Long, Zone> = emptyMap(),
+    onBirthDateAfterDeparture: (List<Chicken>) -> Unit = {},
 ) {
     var henId by remember { mutableStateOf(initialHenId ?: existing?.henId ?: hens.firstOrNull()?.id) }
     var start by remember { mutableLongStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
@@ -242,7 +243,15 @@ fun ClutchDialog(
                     if (existing != null && associatedChickens.isNotEmpty() &&
                         clutchBirthDayChanged(existing, updated)
                     ) {
-                        pendingConfirm = updated
+                        val newBirthDay = clutchEnd(updated.startDay, updated.endDay)
+                        val afterDeparture = associatedChickens.filter { chicken ->
+                            chicken.deathDate != null && newBirthDay > chicken.deathDate
+                        }
+                        if (afterDeparture.isNotEmpty()) {
+                            onBirthDateAfterDeparture(afterDeparture)
+                        } else {
+                            pendingConfirm = updated
+                        }
                     } else {
                         onSave(updated)
                         onDismiss()

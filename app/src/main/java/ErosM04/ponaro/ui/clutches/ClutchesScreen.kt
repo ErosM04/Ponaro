@@ -71,6 +71,7 @@ import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.addClutchToCalendar
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
+import ErosM04.ponaro.util.formatNameList
 import ErosM04.ponaro.util.shortAgeLabel
 
 /** Screen of clutches grouped by hen. */
@@ -342,6 +343,16 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                 associatedChickens = state.chicksByClutch[clutch.id].orEmpty(),
                 breeds = state.breeds,
                 zones = state.zones,
+                onBirthDateAfterDeparture = { chickens ->
+                    val names = formatNameList(
+                        chickens.sortedBy { it.name.lowercase() }.map { it.name },
+                    )
+                    snackbar.show(
+                        context.getString(R.string.clutch_birth_dates_after_departure, names),
+                        durationMillis = 10_000L,
+                        boldText = names,
+                    )
+                },
             )
         }
     }

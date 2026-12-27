@@ -67,6 +67,7 @@ import ErosM04.ponaro.update.parseReleaseNotes
 import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
+import ErosM04.ponaro.util.formatNameList
 import ErosM04.ponaro.util.generateChickenName
 import ErosM04.ponaro.util.shortAgeLabel
 import java.time.LocalDate
@@ -225,6 +226,15 @@ class PonaroLogicTest {
                 original.copy(startDay = 110, endDay = 130),
             ),
         )
+    }
+
+    /** Verifies that name lists use commas and "e" before the last name. */
+    @Test
+    fun formatNameListUsesItalianSeparators() {
+        assertEquals("", formatNameList(emptyList()))
+        assertEquals("Nome", formatNameList(listOf("Nome")))
+        assertEquals("Nome1 e Nome2", formatNameList(listOf("Nome1", "Nome2")))
+        assertEquals("Nome1, Nome2 e Nome3", formatNameList(listOf("Nome1", "Nome2", "Nome3")))
     }
 
     /** Verifies that clutch is full when associated chickens reach chicks. */
