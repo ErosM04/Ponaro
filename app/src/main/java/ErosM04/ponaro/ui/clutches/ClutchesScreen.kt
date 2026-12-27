@@ -353,6 +353,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                         boldText = names,
                     )
                 },
+                snackbar = snackbar,
             )
         }
     }
