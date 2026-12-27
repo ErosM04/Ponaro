@@ -183,6 +183,10 @@ interface PonaroDao {
     @Query("SELECT * FROM clutches WHERE id = :id")
     suspend fun clutchOnce(id: Long): Clutch?
 
+    /** Counts chickens born from a clutch, excluding one chicken. */
+    @Query("SELECT COUNT(*) FROM chickens WHERE originClutchId = :clutchId AND id != :excludeId")
+    suspend fun countChicksOfClutch(clutchId: Long, excludeId: Long): Int
+
     /** Updates the birth date of chickens born from a clutch. */
     @Query("UPDATE chickens SET birthDate = :birthDate WHERE originClutchId = :clutchId")
     suspend fun updateClutchChicksBirthDate(clutchId: Long, birthDate: Long)

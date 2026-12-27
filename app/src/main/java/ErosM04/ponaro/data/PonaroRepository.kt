@@ -95,6 +95,15 @@ class PonaroRepository(private val db: PonaroDatabase) {
         val hybrid = value.breedId?.let { dao.breedOnce(it) }?.isHybrid == true
         val trait = if (hybrid) normalizeHybridTrait(value.particolarita.orEmpty()).takeIf { it.isNotEmpty() } else null
         if (trait != null) dao.insertHybridTrait(HybridTrait(trait))
+        val originClutchId = value.originClutchId
+        if (originClutchId != null) {
+            val clutch = dao.clutchOnce(originClutchId)
+            if (clutch != null) {
+                val otherChicks = dao.countChicksOfClutch(originClutchId, value.id)
+                val newChicks = clutchChicksAfterAdding(clutch, otherChicks)
+                if (newChicks != null) dao.updateClutch(clutch.copy(chicks = newChicks))
+            }
+        }
         val id = if (value.id == 0L) {
             dao.insertChicken(value)
         } else {

@@ -24,6 +24,7 @@ import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.ageInMonths
 import ErosM04.ponaro.data.breedNameWithSuffix
 import ErosM04.ponaro.data.chickensWithDepartureBefore
+import ErosM04.ponaro.data.clutchChicksAfterAdding
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.customCollisionBreedName
@@ -239,6 +240,17 @@ class PonaroLogicTest {
         assertEquals(listOf(1L), chickensWithDepartureBefore(base, 105).map { it.id })
         assertEquals(emptyList<Long>(), chickensWithDepartureBefore(base, 100).map { it.id })
         assertEquals(listOf(1L, 2L), chickensWithDepartureBefore(base, 111).map { it.id })
+    }
+
+    /** Verifies that adding a chicken to a full clutch increments its chick count by one. */
+    @Test
+    fun fullClutchGrowsByOneWhenAddingAChicken() {
+        val full = Clutch(id = 1, henId = 2, startDay = 100, chicks = 2)
+        assertEquals(3, clutchChicksAfterAdding(full, 2))
+        assertEquals(3, clutchChicksAfterAdding(full, 3))
+        assertEquals(null, clutchChicksAfterAdding(full, 1))
+        assertEquals(null, clutchChicksAfterAdding(full.copy(chicks = null), 5))
+        assertEquals(1, clutchChicksAfterAdding(full.copy(chicks = 0), 0))
     }
 
     /** Verifies that clutch is full when associated chickens reach chicks. */
