@@ -24,7 +24,7 @@ Le funzioni principali fornite dall'applicazione sono:
 
 - 📝**Note** libere per ogni pollo e **foto ingrandibili** a schermo intero.
 
-- 📈Lista **Movimenti** con nome, prezzo, quantità e categoria (Uova, Mangime, Carne, ...).
+- 📈Lista **Movimenti** con nome, prezzo, quantità e categoria (Uova, Mangime, Carne, ...) e resoconti annuali.
 
 - 🐓**Razze customizzabili** con caratteristiche predefinite (ovaiola, da carne, ornamentale, nana, gigante, particolarità), fino a 3 foto e razza ibrida con ascendenze scelte sulla gallina. Vi è un elenco pre-esistente di razze predefinite (con immagini da `app/src/main/assets/breeds/<Nome_razza>/`) non modificabili dall'utente.
 
