@@ -25,6 +25,10 @@ data class ChickenFilters(
     val minClutches: Int = 0,
     /** null = any breed, [FILTER_NO_ID] = chickens without a breed. */
     val breedId: Long? = null,
+    /** Ancestry breed filter: matches either ancestry field. null = any. */
+    val ancestry1Id: Long? = null,
+    /** Additional required ancestry breed, order-independent. Ignored when [ancestry1Id] is null. */
+    val ancestry2Id: Long? = null,
     val ovaiola: TriFilter = TriFilter.ANY,
     val carne: TriFilter = TriFilter.ANY,
     val ornamentale: TriFilter = TriFilter.ANY,
@@ -45,6 +49,8 @@ data class ChickenFilters(
             zoneId != null ||
             minClutches > 0 ||
             breedId != null ||
+            ancestry1Id != null ||
+            ancestry2Id != null ||
             ovaiola != TriFilter.ANY ||
             carne != TriFilter.ANY ||
             ornamentale != TriFilter.ANY ||
@@ -114,6 +120,8 @@ fun ChickenFilters.encode(): String = listOf(
     birthTo?.toString() ?: "",
     deathFrom?.toString() ?: "",
     deathTo?.toString() ?: "",
+    ancestry1Id?.toString() ?: "",
+    ancestry2Id?.toString() ?: "",
 ).joinToString(";")
 
 /** Rebuilds the filters from a serialized string, using defaults. */
@@ -128,6 +136,8 @@ fun decodeChickenFilters(value: String): ChickenFilters {
     /** Converts the part at the given index to a TriFilter, falling back to ANY. */
     fun tri(index: Int): TriFilter =
         TriFilter.entries.firstOrNull { it.name == part(index) } ?: TriFilter.ANY
+    val ancestry1 = long(16)
+    val ancestry2 = ancestry1?.let { long(17) }
     return ChickenFilters(
         sex = SexFilter.entries.firstOrNull { it.name == part(0) } ?: SexFilter.ANY,
         laysEggs = when (part(1)) {
@@ -149,6 +159,8 @@ fun decodeChickenFilters(value: String): ChickenFilters {
         birthTo = long(13),
         deathFrom = long(14),
         deathTo = long(15),
+        ancestry1Id = ancestry1,
+        ancestry2Id = ancestry2,
     )
 }
 
@@ -158,6 +170,13 @@ private fun TriFilter.matches(value: Boolean?): Boolean = when (this) {
     TriFilter.YES -> value == true
     TriFilter.NO -> value == false
     TriFilter.UNKNOWN -> value == null
+}
+
+/** Checks that the chicken has the selected ancestries regardless of their order. */
+private fun ChickenFilters.matchesAncestry(chicken: Chicken): Boolean {
+    val first = ancestry1Id ?: return true
+    val ancestries = setOfNotNull(chicken.ancestry1Id, chicken.ancestry2Id)
+    return first in ancestries && (ancestry2Id == null || ancestry2Id in ancestries)
 }
 
 /** Checks the base filters and traits of a chicken. */
@@ -183,6 +202,7 @@ private fun ChickenFilters.matchesBase(chicken: Chicken, clutchCount: Int): Bool
         zoneMatches &&
         clutchCount >= minClutches &&
         breedMatches &&
+        matchesAncestry(chicken) &&
         ovaiola.matches(chicken.ovaiola) &&
         carne.matches(chicken.carne) &&
         ornamentale.matches(chicken.ornamentale) &&
@@ -306,7 +326,11 @@ fun filterChickens(
     today: LocalDate = LocalDate.now(),
     includeDeath: Boolean = false,
 ): FilterResult {
-    var current = if (includeDeath) filters else filters.copy(deathFrom = null, deathTo = null)
+    var current = filters.copy(
+        ancestry2Id = if (filters.ancestry1Id == null) null else filters.ancestry2Id,
+        deathFrom = if (includeDeath) filters.deathFrom else null,
+        deathTo = if (includeDeath) filters.deathTo else null,
+    )
     var bounds = FilterBounds()
 
     var rounds = 0

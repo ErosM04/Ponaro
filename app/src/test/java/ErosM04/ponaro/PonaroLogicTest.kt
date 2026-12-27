@@ -444,6 +444,35 @@ class PonaroLogicTest {
         assertEquals(listOf(1L, 2L, 3L, 4L), ids(ChickenFilters(gigante = TriFilter.UNKNOWN)))
     }
 
+    /** Verifies that ancestry filters match either field and ignore the order when both are set. */
+    @Test
+    fun ancestryFilterChecksBothFieldsAndIsOrderIndependent() {
+        val today = LocalDate.of(2026, 5, 1)
+        val pure = chicken(1, Sex.FEMALE, today, birthMonths = 12)
+            .copy(ancestry1Id = 10, ancestry2Id = null)
+        val hybridA = chicken(2, Sex.FEMALE, today, birthMonths = 12)
+            .copy(ancestry1Id = 30, ancestry2Id = 10)
+        val hybridB = chicken(3, Sex.FEMALE, today, birthMonths = 12)
+            .copy(ancestry1Id = 10, ancestry2Id = 30)
+        val other = chicken(4, Sex.FEMALE, today, birthMonths = 12)
+            .copy(ancestry1Id = 20, ancestry2Id = 30)
+        val base = listOf(pure, hybridA, hybridB, other)
+
+        /** Returns the ids of the chickens matching [filters]. */
+        fun ids(filters: ChickenFilters): List<Long> =
+            filterChickens(base, filters, today = today).chickens.map { it.id }
+
+        assertEquals(listOf(1L, 2L, 3L), ids(ChickenFilters(ancestry1Id = 10)))
+        assertEquals(listOf(2L, 3L), ids(ChickenFilters(ancestry1Id = 30, ancestry2Id = 10)))
+        assertEquals(listOf(2L, 3L), ids(ChickenFilters(ancestry1Id = 10, ancestry2Id = 30)))
+        assertEquals(listOf(1L, 2L, 3L), ids(ChickenFilters(ancestry1Id = 10, ancestry2Id = 10)))
+
+        val normalized = filterChickens(base, ChickenFilters(ancestry2Id = 10), today = today)
+        assertEquals(null, normalized.filters.ancestry2Id)
+        assertEquals(listOf(1L, 2L, 3L, 4L), normalized.chickens.map { it.id })
+        assertTrue(ChickenFilters(ancestry1Id = 10).isActive)
+    }
+
     /** Verifies that age filter treats missing birth date as zero months. */
     @Test
     fun ageFilterTreatsMissingBirthDateAsZeroMonths() {
@@ -562,6 +591,8 @@ class PonaroLogicTest {
             zoneId = 2,
             minClutches = 1,
             breedId = 3,
+            ancestry1Id = 4,
+            ancestry2Id = 5,
             ovaiola = TriFilter.NO,
             carne = TriFilter.YES,
             ornamentale = TriFilter.UNKNOWN,

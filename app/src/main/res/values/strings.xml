@@ -49,6 +49,10 @@
     <string name="comp_max_clutches_in_list">Massimo nella lista: %1$d</string>
     <string name="comp_breed">Razza</string>
     <string name="comp_characteristics">Caratteristiche</string>
+    <string name="comp_ancestry">Ascendenza</string>
+    <string name="comp_first_ancestry">Prima ascendenza</string>
+    <string name="comp_second_ancestry">Seconda ascendenza</string>
+    <string name="comp_ancestry_hint">L\'ordine non conta: il filtro cerca le ascendenze selezionate in qualsiasi ordine.</string>
     <string name="comp_age_range">%1$s – %2$s</string>
     <string name="comp_age_range_hint">Da 0 a %1$s. Le galline senza età contano come 0 mesi.</string>
     <string name="comp_birth_date">Data di nascita</string>

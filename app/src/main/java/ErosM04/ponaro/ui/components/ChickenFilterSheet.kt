@@ -114,6 +114,13 @@ fun ChickenFilterSheet(
         else -> breedList.indexOfFirst { it.id == filters.breedId }
             .let { if (it < 0) 0 else it + 1 }
     }
+    val ancestryOptions = listOf(stringResource(R.string.comp_all_breeds)) + breedList.map { it.name }
+    val selectedAncestry1Index = filters.ancestry1Id?.let { id ->
+        breedList.indexOfFirst { it.id == id }.let { if (it < 0) 0 else it + 1 }
+    } ?: 0
+    val selectedAncestry2Index = filters.ancestry2Id?.let { id ->
+        breedList.indexOfFirst { it.id == id }.let { if (it < 0) 0 else it + 1 }
+    } ?: 0
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -271,6 +278,52 @@ fun ChickenFilterSheet(
                 TriFilterRow(stringResource(R.string.comp_char_ornamental), filters.ornamentale) { onChange(filters.copy(ornamentale = it)) }
                 TriFilterRow(stringResource(R.string.comp_char_bantam), filters.nana) { onChange(filters.copy(nana = it)) }
                 TriFilterRow(stringResource(R.string.comp_char_giant), filters.gigante) { onChange(filters.copy(gigante = it)) }
+            }
+
+            FilterSection(stringResource(R.string.comp_ancestry)) {
+                val selectedAncestry1 = breedList.getOrNull(selectedAncestry1Index - 1)
+                PickerField(
+                    label = stringResource(R.string.comp_first_ancestry),
+                    selected = ancestryOptions[selectedAncestry1Index],
+                    options = ancestryOptions,
+                    onSelect = { index ->
+                        val breedId = if (index == 0) null else breedList[index - 1].id
+                        onChange(
+                            filters.copy(
+                                ancestry1Id = breedId,
+                                ancestry2Id = if (breedId == null) null else filters.ancestry2Id,
+                            ),
+                        )
+                    },
+                    optionLeading = { index ->
+                        breedList.getOrNull(index - 1)?.let { breed -> BreedAvatarSmall(breed) }
+                    },
+                    selectedLeading = selectedAncestry1?.let { breed ->
+                        { BreedAvatarSmall(breed) }
+                    },
+                )
+                val selectedAncestry2 = breedList.getOrNull(selectedAncestry2Index - 1)
+                PickerField(
+                    label = stringResource(R.string.comp_second_ancestry),
+                    selected = ancestryOptions[selectedAncestry2Index],
+                    options = ancestryOptions,
+                    enabled = filters.ancestry1Id != null,
+                    onSelect = { index ->
+                        val breedId = if (index == 0) null else breedList[index - 1].id
+                        onChange(filters.copy(ancestry2Id = breedId))
+                    },
+                    optionLeading = { index ->
+                        breedList.getOrNull(index - 1)?.let { breed -> BreedAvatarSmall(breed) }
+                    },
+                    selectedLeading = selectedAncestry2?.let { breed ->
+                        { BreedAvatarSmall(breed) }
+                    },
+                )
+                Text(
+                    stringResource(R.string.comp_ancestry_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             FilterSection(stringResource(R.string.comp_age)) {
