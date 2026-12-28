@@ -6,6 +6,13 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 
+/** Pending automatic name change offered after editing the chicken sex. */
+data class NameChangeSuggestion(
+    val oldSex: Sex?,
+    val newSex: Sex?,
+    val newName: String,
+)
+
 /** State of the chicken editor with form data, supporting lists and UI flags. */
 data class EditState(
     val loading: Boolean = true,
@@ -39,6 +46,8 @@ data class EditState(
     val allClutches: List<Clutch> = emptyList(),
     /** A female with clutches asked to become male or unknown: wait for the confirmation. */
     val askSexChange: Boolean = false,
+    /** Automatic name change offered after the sex changed. */
+    val nameChange: NameChangeSuggestion? = null,
     val saving: Boolean = false,
     val error: String? = null,
 ) {

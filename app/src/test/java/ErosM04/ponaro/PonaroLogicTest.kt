@@ -74,10 +74,12 @@ import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.generateChickenName
+import ErosM04.ponaro.util.sexMatchedAutoName
 import ErosM04.ponaro.util.shortAgeLabel
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -114,6 +116,18 @@ class PonaroLogicTest {
         assertEquals("Gallo_2", generateChickenName(Sex.MALE, listOf("Gallo_1", "Gallo_3", "Gallina_1")))
         assertEquals("Gallina_2", generateChickenName(Sex.FEMALE, listOf("Gallina_1", "Gallo_2")))
         assertEquals("Gallx_1", generateChickenName(null, emptyList()))
+    }
+
+    /** Verifies that automatic names are renamed to the prefix matching the new sex. */
+    @Test
+    fun automaticNamesFollowSexChanges() {
+        assertEquals("Gallina_12", sexMatchedAutoName("Gallo_12", Sex.FEMALE))
+        assertEquals("Gallina_12", sexMatchedAutoName("Gallx_12", Sex.FEMALE))
+        assertEquals("Gallo_3", sexMatchedAutoName("Gallina_3", Sex.MALE))
+        assertEquals("Gallx_3", sexMatchedAutoName("Gallo_3", null))
+        assertNull(sexMatchedAutoName("Gallina_12", Sex.FEMALE))
+        assertNull(sexMatchedAutoName("Nina_12", Sex.FEMALE))
+        assertNull(sexMatchedAutoName("Gallo_abc", Sex.FEMALE))
     }
 
     /** Verifies that short age rounds months after mid month. */

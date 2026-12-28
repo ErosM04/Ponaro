@@ -208,6 +208,9 @@
     <string name="edit_sex_change_title">Cambiare sesso a %1$s?</string>
     <string name="edit_sex_change_text">Se prosegui, le covate associate a questa gallina verranno eliminate. Nelle altre galline verranno rimossi i riferimenti a lei come gallina covatrice e alle sue covate come covata di origine.</string>
     <string name="edit_sex_change_confirm">Transizione 🏳️‍⚧️</string>
+    <string name="edit_rename_title">Cambiare il nome?</string>
+    <string name="edit_rename_text">Il sesso è passato da %1$s a %2$s. È possibile cambiare automaticamente il nome in «%3$s».</string>
+    <string name="edit_rename_confirm">Cambia il nome</string>
     <string name="edit_death_date_error">La data di dipartita deve essere uguale o successiva a quella di nascita</string>
 
     <!-- EditChickenComponents -->

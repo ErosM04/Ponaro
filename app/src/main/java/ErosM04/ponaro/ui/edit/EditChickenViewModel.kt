@@ -14,6 +14,7 @@ import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.hybridTraitDisplay
 import ErosM04.ponaro.util.clutchEnd
+import ErosM04.ponaro.util.sexMatchedAutoName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -151,9 +152,26 @@ class EditChickenViewModel(
     }
 
     /** Applies the sex and turns off the "Lays eggs" flag if not female. */
-    private fun applySex(value: Sex?) = _state.update {
-        it.copy(sex = value, laysEggs = if (value == Sex.FEMALE) it.laysEggs else false)
+    private fun applySex(value: Sex?) {
+        val current = _state.value
+        if (value == current.sex) return
+        val renamed = current.name.takeIf { it.isNotBlank() }?.let { sexMatchedAutoName(it, value) }
+        _state.update {
+            it.copy(
+                sex = value,
+                laysEggs = if (value == Sex.FEMALE) it.laysEggs else false,
+                nameChange = renamed?.let { newName -> NameChangeSuggestion(current.sex, value, newName) },
+            )
+        }
     }
+
+    /** Applies the suggested automatic name after the sex change. */
+    fun confirmNameChange() = _state.update { s ->
+        s.nameChange?.let { s.copy(name = it.newName, nameChange = null) } ?: s
+    }
+
+    /** Keeps the current name and closes the rename suggestion. */
+    fun dismissNameChange() = _state.update { it.copy(nameChange = null) }
 
     /** Sets the birth date. */
     fun setBirthDate(value: Long?) = _state.update { it.copy(birthDate = value) }

@@ -266,6 +266,8 @@ Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`ex
 
 `util/Names.kt::generateChickenName` usa il prefisso `Gallo`, `Gallina` o `Gallx` in base al sesso e cerca il primo intero libero tra i nomi esistenti che rispettano `^Prefisso_(\d+)$`. Viene invocato da `PonaroRepository.saveChicken` solo se il nome è vuoto.
 
+Quando si modifica il sesso di una gallina già esistente con nome compilato che rispetta il pattern automatico (`Gallina_X`, `Gallo_X`, `Gallx_X`) e il prefisso non corrisponde al nuovo sesso, `EditChickenViewModel` propone un dialog (`NameChangeSuggestion` in `EditState`) che spiega il passaggio di sesso e mostra il nuovo nome suggerito (`sexMatchedAutoName` in `util/Names.kt`). Se c'è anche la conferma per la cancellazione delle covate, il dialog del nome compare dopo la conferma del cambio sesso; premendo "Cambia il nome" il campo nome viene aggiornato, annullando resta il nome precedente.
+
 ### Nome della covata
 
 `util/Dates.kt` gestisce date e età: `shortAgeLabel` produce il formato compatto `2A 4M` usato dal badge torta in Home e arrotonda il mese parziale solo se è trascorsa più della metà. `clutchName` conta i giorni di ogni mese tra inizio e fine inclusi. Vince il mese con più giorni; in caso di parità vince il mese cronologicamente successivo ("secondo mese"). La fine effettiva è `startDay + 20` se `endDay` è null.

@@ -55,6 +55,16 @@ import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 
+/** Label for the sex value shown in the sex-change and rename dialogs. */
+@Composable
+private fun sexLabel(sex: ErosM04.ponaro.data.Sex?): String = stringResource(
+    when (sex) {
+        ErosM04.ponaro.data.Sex.MALE -> R.string.comp_male
+        ErosM04.ponaro.data.Sex.FEMALE -> R.string.comp_female
+        null -> R.string.comp_unknown
+    },
+)
+
 /** Screen to edit or create a chicken with photos, form and confirmation dialogs. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -217,6 +227,19 @@ fun EditChickenScreen(
             confirmLabel = stringResource(R.string.edit_sex_change_confirm),
             onConfirm = viewModel::confirmSexChange,
             onDismiss = viewModel::cancelSexChange,
+            destructive = false,
+        )
+    }
+
+    state.nameChange?.let { prompt ->
+        val oldSex = sexLabel(prompt.oldSex)
+        val newSex = sexLabel(prompt.newSex)
+        ConfirmDialog(
+            title = stringResource(R.string.edit_rename_title),
+            text = stringResource(R.string.edit_rename_text, oldSex, newSex, prompt.newName),
+            confirmLabel = stringResource(R.string.edit_rename_confirm),
+            onConfirm = viewModel::confirmNameChange,
+            onDismiss = viewModel::dismissNameChange,
             destructive = false,
         )
     }
