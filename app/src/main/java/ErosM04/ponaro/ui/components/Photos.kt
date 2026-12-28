@@ -59,8 +59,10 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.photoDownloadFileName
 import ErosM04.ponaro.data.savePhotoToDevice
 import ErosM04.ponaro.util.defaultBreedAssetPaths
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -140,9 +142,21 @@ fun ChickenAvatarSmall(chicken: Chicken, modifier: Modifier = Modifier) {
     }
 }
 
+/** Photo opened in the full-screen viewer, with optional chicken name and 1-based number for download naming. */
+data class PhotoViewerTarget(
+    val source: PhotoSource,
+    val subjectName: String? = null,
+    val photoNumber: Int? = null,
+)
+
 /** Full-screen photo viewer with pinch zoom, download and top/bottom back controls. */
 @Composable
-fun PhotoViewerDialog(source: PhotoSource, onDismiss: () -> Unit) {
+fun PhotoViewerDialog(
+    source: PhotoSource,
+    onDismiss: () -> Unit,
+    subjectName: String? = null,
+    photoNumber: Int? = null,
+) {
     val context = LocalContext.current
     val app = context.applicationContext as PonaroApp
     val snackbar = rememberPonaroSnackbar()
@@ -165,9 +179,19 @@ fun PhotoViewerDialog(source: PhotoSource, onDismiss: () -> Unit) {
                         context.assets.open(source.path).use { it.readBytes() }
                     }.getOrNull()
                 } ?: return@withContext false
-                val fileName = when (source) {
+                val originalName = when (source) {
                     is PhotoSource.Stored -> source.name
                     is PhotoSource.Asset -> source.path.substringAfterLast('/')
+                }
+                val fileName = if (subjectName != null && photoNumber != null) {
+                    photoDownloadFileName(
+                        subjectName = subjectName,
+                        photoNumber = photoNumber,
+                        date = LocalDate.now(),
+                        extension = originalName.substringAfterLast('.', "jpg"),
+                    )
+                } else {
+                    originalName
                 }
                 savePhotoToDevice(context, bytes, fileName, photoMimeType(fileName), folder)
             }

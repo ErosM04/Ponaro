@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +60,8 @@ import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.treeFolderDisplayName
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PonaroIcons
+import ErosM04.ponaro.ui.components.PonaroSnackbarHost
+import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ThemeMode
 import java.time.LocalDate
@@ -80,6 +83,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var target by remember { mutableStateOf(DefaultTarget.HOME) }
     val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
     val scope = rememberCoroutineScope()
+    val snackbar = rememberPonaroSnackbar()
     var importing by remember { mutableStateOf<Uri?>(null) }
     var importError by remember { mutableStateOf<Throwable?>(null) }
     val settings by app.repository.settings().collectAsState(initial = null)
@@ -135,6 +139,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -157,6 +162,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                 custom = photoFolder.treeUri != null,
                 onChoose = { folderPicker.launch(null) },
                 onReset = { app.setPhotoSaveFolder(null, null) },
+                onInfo = {
+                    snackbar.show(
+                        context.getString(R.string.settings_photo_info_text),
+                        durationMillis = 10_000L,
+                    )
+                },
             )
             FormSection(stringResource(R.string.settings_section_performance), spacing = 2.dp) {
                 SettingsSwitch(
@@ -233,6 +244,13 @@ fun SettingsScreen(onBack: () -> Unit) {
                 )
             }
             Spacer(Modifier.height(100.dp))
+        }
+        PonaroSnackbarHost(
+            snackbar.hostState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = padding.calculateTopPadding()),
+        )
         }
     }
 

@@ -10,6 +10,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -70,8 +73,21 @@ internal fun PhotoSaveSettingsSection(
     custom: Boolean,
     onChoose: () -> Unit,
     onReset: () -> Unit,
+    onInfo: () -> Unit,
 ) {
-    FormSection(stringResource(R.string.settings_section_photo_save), spacing = 2.dp) {
+    FormSection(
+        stringResource(R.string.settings_section_photo_save),
+        spacing = 2.dp,
+        headerTrailing = {
+            IconButton(onClick = onInfo) {
+                Icon(
+                    Icons.Rounded.Info,
+                    contentDescription = stringResource(R.string.settings_photo_info_cd),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        },
+    ) {
         SettingsAction(
             icon = Icons.Rounded.FolderOpen,
             title = stringResource(R.string.settings_photo_folder_title),

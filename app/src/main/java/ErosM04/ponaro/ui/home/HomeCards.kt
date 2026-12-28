@@ -79,7 +79,7 @@ internal fun ChickenListCard(
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onOven: () -> Unit,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (String, Int) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(
@@ -99,7 +99,7 @@ internal fun ChickenListCard(
                 ChickenPhoto(
                     chicken,
                     Modifier.size(68.dp),
-                    onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
+                    onClick = { chicken.photos.firstOrNull()?.let { onOpenPhoto(it, 1) } },
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -186,7 +186,7 @@ internal fun ChickenGridCard(
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onOven: () -> Unit,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (String, Int) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(
@@ -208,7 +208,7 @@ internal fun ChickenGridCard(
                     shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
                     oven = false,
                     emojiSize = 44.sp,
-                    onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
+                    onClick = { chicken.photos.firstOrNull()?.let { onOpenPhoto(it, 1) } },
                 )
                 Row(
                     modifier = Modifier
@@ -299,7 +299,7 @@ private fun ExpandedDetails(
     chicken: Chicken,
     clutchCount: Int,
     compact: Boolean,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (String, Int) -> Unit,
 ) {
     val context = LocalContext.current
     Column(
@@ -341,7 +341,7 @@ private fun ExpandedDetails(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                extraPhotos.forEach { path ->
+                extraPhotos.forEachIndexed { index, path ->
                     AsyncImage(
                         model = PhotoStore.thumbFile(context, path),
                         contentDescription = chicken.name,
@@ -349,7 +349,7 @@ private fun ExpandedDetails(
                         modifier = Modifier
                             .size(if (compact) 62.dp else 82.dp)
                             .clip(PonaroShape)
-                            .clickable { onOpenPhoto(path) },
+                            .clickable { onOpenPhoto(path, index + 2) },
                     )
                 }
             }

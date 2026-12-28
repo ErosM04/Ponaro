@@ -36,13 +36,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
 import ErosM04.ponaro.data.formatCompactEuro
@@ -55,6 +59,7 @@ import ErosM04.ponaro.ui.components.EggBadge
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.SexBadge
 import ErosM04.ponaro.ui.components.ZoneBadge
+import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
 import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ovenTileColor
@@ -75,7 +80,7 @@ internal fun OvenCard(
     onToggle: () -> Unit,
     onResurrect: () -> Unit,
     onEdit: () -> Unit,
-    onOpenPhoto: (String) -> Unit,
+    onOpenPhoto: (String, Int) -> Unit,
 ) {
     val arrow by animateFloatAsState(if (expanded) 180f else 0f, label = "arrow")
     Surface(
@@ -98,7 +103,7 @@ internal fun OvenCard(
                         shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
                         oven = true,
                         emojiSize = 44.sp,
-                        onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
+                        onClick = { chicken.photos.firstOrNull()?.let { onOpenPhoto(it, 1) } },
                     )
                     Row(
                         modifier = Modifier
@@ -182,7 +187,7 @@ internal fun OvenCard(
                         chicken,
                         Modifier.size(68.dp),
                         oven = true,
-                        onClick = { chicken.photos.firstOrNull()?.let(onOpenPhoto) },
+                        onClick = { chicken.photos.firstOrNull()?.let { onOpenPhoto(it, 1) } },
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -251,7 +256,7 @@ internal fun OvenCard(
             AnimatedVisibility(visible = expanded) {
                 Column {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-                    OvenDetails(chicken, clutchCount, grid)
+                    OvenDetails(chicken, clutchCount, grid, onOpenPhoto)
                 }
             }
         }
@@ -281,13 +286,16 @@ private fun MovementAmountBadge(cents: Long) {
     }
 }
 
-/** Expanded details for a chicken in the oven. */
+/** Expanded details for a chicken in the oven, including secondary photos. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OvenDetails(
     chicken: Chicken,
     clutchCount: Int,
     grid: Boolean,
+    onOpenPhoto: (String, Int) -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier.padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -319,6 +327,25 @@ private fun OvenDetails(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        val extraPhotos = chicken.photos.drop(1)
+        if (extraPhotos.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                extraPhotos.forEachIndexed { index, path ->
+                    AsyncImage(
+                        model = PhotoStore.thumbFile(context, path),
+                        contentDescription = chicken.name,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(if (grid) 62.dp else 82.dp)
+                            .clip(PonaroShape)
+                            .clickable { onOpenPhoto(path, index + 2) },
+                    )
+                }
+            }
         }
     }
 }

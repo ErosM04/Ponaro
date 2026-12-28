@@ -68,6 +68,7 @@ import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.PhotoViewerTarget
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
@@ -100,7 +101,7 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
-    var viewer by remember { mutableStateOf<String?>(null) }
+    var viewer by remember { mutableStateOf<PhotoViewerTarget?>(null) }
     var pendingOven by remember { mutableStateOf<Chicken?>(null) }
     // rememberSaveable: collapsing a zone survives switching tabs.
     var hiddenZones by rememberSaveable { mutableStateOf(listOf<Long>()) }
@@ -259,7 +260,7 @@ fun HomeScreen(
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onEdit = { onEdit(chicken.id) },
                                     onOven = { pendingOven = chicken },
-                                    onOpenPhoto = { viewer = it },
+                                    onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                                 )
                             }
                         }
@@ -276,7 +277,7 @@ fun HomeScreen(
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onEdit = { onEdit(chicken.id) },
                             onOven = { pendingOven = chicken },
-                            onOpenPhoto = { viewer = it },
+                            onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                         )
                     }
                 }
@@ -316,7 +317,7 @@ fun HomeScreen(
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onEdit = { onEdit(chicken.id) },
                                     onOven = { pendingOven = chicken },
-                                    onOpenPhoto = { viewer = it },
+                                    onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                                 )
                             }
                         }
@@ -333,7 +334,7 @@ fun HomeScreen(
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onEdit = { onEdit(chicken.id) },
                             onOven = { pendingOven = chicken },
-                            onOpenPhoto = { viewer = it },
+                            onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                         )
                     }
                 }
@@ -341,8 +342,13 @@ fun HomeScreen(
         }
     }
 
-    viewer?.let { path ->
-        PhotoViewerDialog(source = PhotoSource.Stored(path), onDismiss = { viewer = null })
+    viewer?.let { target ->
+        PhotoViewerDialog(
+            source = target.source,
+            onDismiss = { viewer = null },
+            subjectName = target.subjectName,
+            photoNumber = target.photoNumber,
+        )
     }
 
     pendingOven?.let { chicken ->

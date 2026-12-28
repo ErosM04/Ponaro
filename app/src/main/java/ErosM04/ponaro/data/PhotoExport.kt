@@ -10,9 +10,24 @@ import android.provider.MediaStore
 import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.FileOutputStream
+import java.time.LocalDate
 
 /** Destination for downloaded photos: a SAF tree [treeUri], or null for the public Downloads folder. */
 data class PhotoSaveFolder(val treeUri: String? = null, val displayName: String? = null)
+
+/** Builds the download file name "<subject>_N<number>_<yyyy-MM-dd>.<extension>". */
+fun photoDownloadFileName(
+    subjectName: String,
+    photoNumber: Int,
+    date: LocalDate,
+    extension: String,
+): String {
+    val safeName = subjectName.trim()
+        .replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_")
+        .ifBlank { "foto" }
+    val cleanExtension = extension.trimStart('.').ifBlank { "jpg" }
+    return "${safeName}_N${photoNumber}_${date}.$cleanExtension"
+}
 
 /** Saves [bytes] as [fileName] in [folder] or public Downloads. Returns true on success. */
 fun savePhotoToDevice(

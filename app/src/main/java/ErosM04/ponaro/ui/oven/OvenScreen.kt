@@ -71,6 +71,7 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PhotoSource
 import ErosM04.ponaro.ui.components.PhotoViewerDialog
+import ErosM04.ponaro.ui.components.PhotoViewerTarget
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
@@ -102,7 +103,7 @@ fun OvenScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
-    var viewer by remember { mutableStateOf<String?>(null) }
+    var viewer by remember { mutableStateOf<PhotoViewerTarget?>(null) }
     var pendingResurrect by remember { mutableStateOf<Chicken?>(null) }
     // rememberSaveable: collapsing a zone survives switching tabs.
     var hiddenZones by rememberSaveable { mutableStateOf(listOf<Long>()) }
@@ -272,7 +273,7 @@ fun OvenScreen(
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onResurrect = { pendingResurrect = chicken },
                                     onEdit = { onEdit(chicken.id) },
-                                    onOpenPhoto = { viewer = it },
+                                    onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                                 )
                             }
                         }
@@ -291,7 +292,7 @@ fun OvenScreen(
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onResurrect = { pendingResurrect = chicken },
                             onEdit = { onEdit(chicken.id) },
-                            onOpenPhoto = { viewer = it },
+                            onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                         )
                     }
                 }
@@ -333,7 +334,7 @@ fun OvenScreen(
                                     onToggle = { viewModel.toggleExpanded(chicken.id) },
                                     onResurrect = { pendingResurrect = chicken },
                                     onEdit = { onEdit(chicken.id) },
-                                    onOpenPhoto = { viewer = it },
+                                    onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                                 )
                             }
                         }
@@ -352,7 +353,7 @@ fun OvenScreen(
                             onToggle = { viewModel.toggleExpanded(chicken.id) },
                             onResurrect = { pendingResurrect = chicken },
                             onEdit = { onEdit(chicken.id) },
-                            onOpenPhoto = { viewer = it },
+                            onOpenPhoto = { path, number -> viewer = PhotoViewerTarget(PhotoSource.Stored(path), chicken.name, number) },
                         )
                     }
                 }
@@ -360,8 +361,13 @@ fun OvenScreen(
         }
     }
 
-    viewer?.let { path ->
-        PhotoViewerDialog(source = PhotoSource.Stored(path), onDismiss = { viewer = null })
+    viewer?.let { target ->
+        PhotoViewerDialog(
+            source = target.source,
+            onDismiss = { viewer = null },
+            subjectName = target.subjectName,
+            photoNumber = target.photoNumber,
+        )
     }
 
     pendingResurrect?.let { chicken ->

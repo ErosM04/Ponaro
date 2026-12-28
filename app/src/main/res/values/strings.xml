@@ -376,7 +376,9 @@
     <string name="settings_layout_list_subtitle">Una gallina per riga</string>
     <string name="settings_layout_grid">Griglia</string>
     <string name="settings_layout_grid_subtitle">Due galline per riga</string>
-    <string name="settings_section_photo_save">Salvataggio foto</string>
+    <string name="settings_section_photo_save">Download foto</string>
+    <string name="settings_photo_info_cd">Informazioni sul download foto</string>
+    <string name="settings_photo_info_text">Quando apri una foto dell\'app a tutto schermo puoi decidere se installarla con l\'apposito tasto. Questa impostazione serve a selezionare la cartella in cui salvarle.</string>
     <string name="settings_photo_folder_title">Cartella di salvataggio</string>
     <string name="settings_photo_folder_reset">Usa Download</string>
     <string name="settings_photo_folder_reset_subtitle">Ripristina la cartella predefinita</string>

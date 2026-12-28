@@ -55,6 +55,7 @@ import ErosM04.ponaro.data.ovenKeptPhotos
 import ErosM04.ponaro.data.normalizeHybridTrait
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
+import ErosM04.ponaro.data.photoDownloadFileName
 import ErosM04.ponaro.data.merge.resolveImportedAncestry
 import ErosM04.ponaro.data.resolveMovementFilterDay
 import ErosM04.ponaro.data.sortMovements
@@ -117,6 +118,14 @@ class PonaroLogicTest {
         assertEquals("Gallo_2", generateChickenName(Sex.MALE, listOf("Gallo_1", "Gallo_3", "Gallina_1")))
         assertEquals("Gallina_2", generateChickenName(Sex.FEMALE, listOf("Gallina_1", "Gallo_2")))
         assertEquals("Gallx_1", generateChickenName(null, emptyList()))
+    }
+
+    /** Verifies that downloaded chicken photos are named with name, photo number and date. */
+    @Test
+    fun downloadedPhotosUseChickenNameNumberAndDate() {
+        val date = LocalDate.of(2026, 12, 28)
+        assertEquals("Gallina_1_N2_2026-12-28.jpg", photoDownloadFileName("Gallina_1", 2, date, "jpg"))
+        assertEquals("Nina_2_N1_2026-12-28.png", photoDownloadFileName("Nina/2", 1, date, ".png"))
     }
 
     /** Verifies that the oven keeps at least the main photo and at most all photos. */

@@ -76,22 +76,22 @@ internal fun ChickenPhotoSection(
                         ) {
                             Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.edit_remove_photo_cd), modifier = Modifier.size(15.dp))
                         }
-                        if (index > 0) {
-                            PhotoMoveButton(
-                                icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                description = stringResource(R.string.edit_move_left_cd),
-                                modifier = Modifier.align(Alignment.BottomStart),
-                                onClick = { onMove(index, -1) },
-                            )
-                        }
-                        if (index < photos.lastIndex) {
-                            PhotoMoveButton(
-                                icon = Icons.AutoMirrored.Rounded.ArrowForward,
-                                description = stringResource(R.string.edit_move_right_cd),
-                                modifier = Modifier.align(Alignment.BottomEnd),
-                                onClick = { onMove(index, 1) },
-                            )
-                        }
+                    }
+                    if (index > 0) {
+                        PhotoMoveButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            description = stringResource(R.string.edit_move_left_cd),
+                            modifier = Modifier.align(Alignment.BottomStart),
+                            onClick = { onMove(index, -1) },
+                        )
+                    }
+                    if (index < photos.lastIndex) {
+                        PhotoMoveButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                            description = stringResource(R.string.edit_move_right_cd),
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                            onClick = { onMove(index, 1) },
+                        )
                     }
                 }
             }

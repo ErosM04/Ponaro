@@ -268,6 +268,7 @@ fun FormSection(
     title: String,
     modifier: Modifier = Modifier,
     spacing: Dp = 12.dp,
+    headerTrailing: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     Surface(
@@ -280,11 +281,19 @@ fun FormSection(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(spacing),
         ) {
-            Text(
-                title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                headerTrailing?.invoke()
+            }
             content()
         }
     }
