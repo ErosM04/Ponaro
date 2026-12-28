@@ -7,6 +7,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.INCUBATOR_HEN_ID
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.ui.components.BreedAvatarSmall
@@ -33,23 +34,42 @@ internal fun ChickenLineageSection(
     FormSection(stringResource(R.string.edit_section_lineage), spacing = 16.dp) {
         val none = stringResource(R.string.edit_none)
         val hens = state.chickens.filter { it.id != state.id && it.sex == Sex.FEMALE && !it.inOven }
+        val incubatorSelected = state.broodyHenId == INCUBATOR_HEN_ID
         val selectedHen = state.chickens.find { it.id == state.broodyHenId }
         PickerField(
             label = stringResource(R.string.edit_broody_hen_label),
-            selected = selectedHen?.name ?: none,
-            options = listOf(none) + hens.map { it.name },
+            selected = when {
+                incubatorSelected -> incubatorLabel
+                selectedHen != null -> selectedHen.name
+                else -> none
+            },
+            options = listOf(none) + hens.map { it.name } + incubatorLabel,
             onSelect = { index ->
-                viewModel.setBroodyHen(if (index == 0) null else hens[index - 1].id)
+                val selected = when {
+                    index == 0 -> null
+                    index <= hens.size -> hens[index - 1].id
+                    else -> INCUBATOR_HEN_ID
+                }
+                viewModel.setBroodyHen(selected)
             },
             optionLeading = { index ->
-                hens.getOrNull(index - 1)?.let { ChickenAvatarSmall(it) }
+                val optionHen = hens.getOrNull(index - 1)
+                if (optionHen != null) ChickenAvatarSmall(optionHen)
+                else if (index == hens.size + 1) IncubatorAvatarSmall()
             },
-            selectedLeading = selectedHen?.let { selected ->
-                { ChickenAvatarSmall(selected) }
+            selectedLeading = when {
+                incubatorSelected -> ({ IncubatorAvatarSmall() })
+                selectedHen != null -> ({ ChickenAvatarSmall(selectedHen) })
+                else -> null
             },
         )
+        val broody = state.broodyHenId
         val clutchOptions = state.allClutches.filter {
-            it.henId != state.id && (state.broodyHenId == null || it.henId == state.broodyHenId)
+            it.henId != state.id && when {
+                broody == null -> true
+                broody == INCUBATOR_HEN_ID -> it.henId == null
+                else -> it.henId == broody
+            }
         }
         val nameById = state.chickens.associateBy { it.id }
         val clutchOwnerName = { clutch: Clutch ->

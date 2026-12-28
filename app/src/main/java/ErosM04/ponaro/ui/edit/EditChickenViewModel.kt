@@ -8,6 +8,7 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.INCUBATOR_HEN_ID
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
@@ -86,6 +87,8 @@ class EditChickenViewModel(
                 repository.chickenOnce(chickenId)?.let { chicken ->
                     originalPhotos = chicken.photos
                     originalSex = chicken.sex
+                    val originClutch = chicken.originClutchId?.takeIf { chicken.broodyHenId == null }
+                        ?.let { repository.clutchOnce(it) }
                     _state.update {
                         it.copy(
                             loading = false,
@@ -107,7 +110,11 @@ class EditChickenViewModel(
                             gigante = chicken.gigante,
                             particolarita = chicken.particolarita.orEmpty(),
                             notes = chicken.notes,
-                            broodyHenId = chicken.broodyHenId,
+                            broodyHenId = if (chicken.broodyHenId == null && originClutch?.henId == null && originClutch != null) {
+                                INCUBATOR_HEN_ID
+                            } else {
+                                chicken.broodyHenId
+                            },
                             originClutchId = chicken.originClutchId,
                             ancestry1Id = chicken.ancestry1Id,
                             ancestry2Id = chicken.ancestry2Id,
@@ -155,7 +162,9 @@ class EditChickenViewModel(
     private fun applySex(value: Sex?) {
         val current = _state.value
         if (value == current.sex) return
-        val renamed = current.name.takeIf { it.isNotBlank() }?.let { sexMatchedAutoName(it, value) }
+        val renamed = current.name.takeIf { it.isNotBlank() }?.let {
+            sexMatchedAutoName(it, value, current.chickens.map { chicken -> chicken.name })
+        }
         _state.update {
             it.copy(
                 sex = value,
@@ -239,13 +248,22 @@ class EditChickenViewModel(
     /** Sets the chicken's notes. */
     fun setNotes(value: String) = _state.update { it.copy(notes = value) }
 
-    /** Sets the broody hen, clearing the origin clutch if it is no longer consistent. */
+    /** Returns true when [clutchHenId] is compatible with the selected [broodyId] (null = any). */
+    private fun broodyMatches(broodyId: Long?, clutchHenId: Long?): Boolean = when (broodyId) {
+        null -> true
+        INCUBATOR_HEN_ID -> clutchHenId == null
+        else -> clutchHenId == broodyId
+    }
+
+    /** Sets the broody hen (or incubator), clearing the origin clutch if it is no longer consistent. */
     fun setBroodyHen(id: Long?) = _state.update { s ->
-        val stillValid = s.originClutchId != null && s.allClutches.any { it.id == s.originClutchId && (id == null || it.henId == id) }
+        val stillValid = s.originClutchId != null && s.allClutches.any { clutch ->
+            clutch.id == s.originClutchId && broodyMatches(id, clutch.henId)
+        }
         s.copy(broodyHenId = id, originClutchId = if (stillValid) s.originClutchId else null)
     }
 
-    /** Sets the origin clutch and updates the broody hen and birth date. */
+    /** Sets the origin clutch and updates the broody hen or incubator and birth date. */
     fun setOriginClutch(id: Long?) = _state.update { s ->
         val clutch = s.allClutches.find { it.id == id }
         if (clutch != null && clutch.henId == s.id) {
@@ -253,7 +271,11 @@ class EditChickenViewModel(
         } else {
             s.copy(
                 originClutchId = id,
-                broodyHenId = if (id == null || clutch == null) s.broodyHenId else clutch.henId,
+                broodyHenId = when {
+                    id == null || clutch == null -> s.broodyHenId
+                    clutch.henId == null -> INCUBATOR_HEN_ID
+                    else -> clutch.henId
+                },
                 // The chick is born when its clutch ended.
                 birthDate = clutch?.let { clutchEnd(it.startDay, it.endDay) } ?: s.birthDate,
             )
@@ -336,7 +358,7 @@ class EditChickenViewModel(
                     nana = s.nana,
                     gigante = s.gigante,
                     particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
-                    broodyHenId = s.broodyHenId,
+                    broodyHenId = s.broodyHenId?.takeIf { it != INCUBATOR_HEN_ID },
                     originClutchId = s.originClutchId,
                     ancestry1Id = ancestry1,
                     ancestry2Id = ancestry2,

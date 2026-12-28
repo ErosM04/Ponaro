@@ -137,6 +137,18 @@ class PonaroLogicTest {
         assertEquals("Gallina_12", sexMatchedAutoName("Gallx_12", Sex.FEMALE))
         assertEquals("Gallo_3", sexMatchedAutoName("Gallina_3", Sex.MALE))
         assertEquals("Gallx_3", sexMatchedAutoName("Gallo_3", null))
+        assertEquals(
+            "Gallina_2",
+            sexMatchedAutoName("Gallx_1", Sex.FEMALE, listOf("Gallina_1")),
+        )
+        assertEquals(
+            "Gallina_3",
+            sexMatchedAutoName("Gallx_1", Sex.FEMALE, listOf("Gallina_1", "Gallina_2")),
+        )
+        assertEquals(
+            "Gallina_12",
+            sexMatchedAutoName("Gallx_12", Sex.FEMALE, listOf("Gallina_1", "Gallina_3")),
+        )
         assertNull(sexMatchedAutoName("Gallina_12", Sex.FEMALE))
         assertNull(sexMatchedAutoName("Nina_12", Sex.FEMALE))
         assertNull(sexMatchedAutoName("Gallo_abc", Sex.FEMALE))

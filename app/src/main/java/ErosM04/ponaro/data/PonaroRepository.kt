@@ -68,6 +68,8 @@ class PonaroRepository(private val db: PonaroDatabase) {
     }
     /** Returns a chicken by identifier. */
     suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
+    /** Returns a clutch by identifier. */
+    suspend fun clutchOnce(id: Long) = dao.clutchOnce(id)
     /** Returns the clutches of a hen. */
     suspend fun clutchesOfOnce(henId: Long) = dao.clutchesOfOnce(henId)
 
