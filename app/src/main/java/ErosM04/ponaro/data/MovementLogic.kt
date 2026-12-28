@@ -1,5 +1,7 @@
 package ErosM04.ponaro.data
 
+import ErosM04.ponaro.util.naturalNameComparator
+
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -365,9 +367,9 @@ fun sortMovements(
 ): List<Movement> {
     val comparator: Comparator<Movement> = when (sortBy) {
         MovementSortBy.DATE -> compareBy<Movement> { it.date }.thenBy { it.id }
-        MovementSortBy.NAME -> compareBy<Movement> { titleOf(it).lowercase() }.thenBy { it.id }
-        MovementSortBy.CATEGORY -> compareBy<Movement> { categoryLabel(it.category).lowercase() }
-            .thenBy { titleOf(it).lowercase() }
+        MovementSortBy.NAME -> naturalNameComparator<Movement> { titleOf(it) }.thenBy { it.id }
+        MovementSortBy.CATEGORY -> naturalNameComparator<Movement> { categoryLabel(it.category) }
+            .then(naturalNameComparator { titleOf(it) })
             .thenBy { it.id }
     }
     return if (ascending) list.sortedWith(comparator) else list.sortedWith(comparator.reversed())

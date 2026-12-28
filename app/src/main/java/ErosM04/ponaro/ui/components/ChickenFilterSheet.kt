@@ -47,6 +47,7 @@ import ErosM04.ponaro.data.decodeChickenFilters
 import ErosM04.ponaro.data.encode
 import ErosM04.ponaro.data.monthsLabel
 import ErosM04.ponaro.ui.theme.PonaroShape
+import ErosM04.ponaro.util.naturalNameComparator
 import kotlin.math.roundToInt
 
 /** Saves and restores filters by encoding them into a string. */
@@ -97,7 +98,7 @@ fun ChickenFilterSheet(
     val filters = result.filters
     val bounds = result.bounds
     val zoneList = zones.values.sortedWith(
-        compareBy<Zone>({ !it.pinned }, { it.pinOrder }, { it.name.lowercase() }),
+        compareBy<Zone>({ !it.pinned }, { it.pinOrder }).then(naturalNameComparator { it.name }),
     )
     val zoneOptions = listOf(stringResource(R.string.comp_all_zones)) + zoneList.map { it.name } + stringResource(R.string.comp_no_zone)
     val selectedZoneIndex = when (filters.zoneId) {
@@ -106,7 +107,7 @@ fun ChickenFilterSheet(
         else -> zoneList.indexOfFirst { it.id == filters.zoneId }
             .let { if (it < 0) 0 else it + 1 }
     }
-    val breedList = breeds.values.sortedBy { it.name.lowercase() }
+    val breedList = breeds.values.sortedWith(naturalNameComparator { it.name })
     val breedOptions = listOf(stringResource(R.string.comp_all_breeds)) + breedList.map { it.name } + stringResource(R.string.comp_no_breed)
     val selectedBreedIndex = when (filters.breedId) {
         null -> 0

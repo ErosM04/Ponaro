@@ -39,6 +39,7 @@ import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
 import ErosM04.ponaro.util.formatDate
+import ErosM04.ponaro.util.naturalNameComparator
 import java.time.LocalDate
 
 /** Dialog to create or edit a clutch, including confirmations for changing chick dates. */
@@ -82,7 +83,7 @@ fun ClutchDialog(
         val newBirthDate = clutchEnd(pending.startDay, pending.endDay)
         val afterDeparture = chickensWithDepartureBefore(associatedChickens, newBirthDate)
         val changesDeparture = afterDeparture.isNotEmpty()
-        val listedChicks = associatedChickens.sortedBy { it.name.lowercase() }
+        val listedChicks = associatedChickens.sortedWith(naturalNameComparator { it.name })
         val formattedBirthDate = formatDate(newBirthDate)
         val dialogText = stringResource(
             if (changesDeparture) R.string.clutch_birth_dates_text_departure

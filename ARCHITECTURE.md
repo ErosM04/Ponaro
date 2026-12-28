@@ -110,7 +110,8 @@ app/src/main/
 │   │   └── UpdateViewModel.kt       Controllo aggiornamenti, download APK in cache e installazione
 │   └── util/
 │       ├── Dates.kt                 Formattazione date, età compatta, nome covata, intent calendario
-│       ├── Names.kt                 Generazione nomi automatici
+│       ├── Names.kt                 Generazione nomi automatici e rinomina in base al sesso
+│       ├── NaturalSort.kt           Confronto naturale dei nomi con numeri interi
 │       └── Assets.kt                Nome file immagine delle razze predefinite
 ├── assets/breeds/                   Cartelle delle razze predefinite (es. Serama/1_Serama.jpg)
 ├── assets/icons/                    Icone PNG delle categorie Conti (meat.png, chicken.png) caricate con Coil
@@ -125,6 +126,7 @@ app/src/main/
     ├── ChickenFiltersTest.kt        Test JVM su filtri galline, ascendenza e caratteristiche
     ├── ChickenFiltersRangesTest.kt  Test JVM su range di età, date, covate e limiti adattivi
     ├── ClutchTrendsTest.kt          Test JVM su bucket di mezzo mese e aggregazione covate/pulcini
+    ├── NaturalSortTest.kt           Test JVM sull'ordinamento naturale dei nomi con numeri
     ├── ReleaseNotesTest.kt          Test JVM su parsing e formattazione inline delle note di rilascio
     └── BackupMergeTest.kt           Test JVM su regole pure di unione backup
 ```
@@ -273,6 +275,10 @@ Room esporta lo schema in `app/schemas/ErosM04.ponaro.data.PonaroDatabase/` (`ex
 `util/Names.kt::generateChickenName` usa il prefisso `Gallo`, `Gallina` o `Gallx` in base al sesso e cerca il primo intero libero tra i nomi esistenti che rispettano `^Prefisso_(\d+)$`. Viene invocato da `PonaroRepository.saveChicken` solo se il nome è vuoto.
 
 Quando si modifica il sesso di una gallina già esistente con nome compilato che rispetta il pattern automatico (`Gallina_X`, `Gallo_X`, `Gallx_X`) e il prefisso non corrisponde al nuovo sesso, `EditChickenViewModel` propone un dialog (`NameChangeSuggestion` in `EditState`) che spiega il passaggio di sesso e mostra il nuovo nome suggerito (`sexMatchedAutoName` in `util/Names.kt`). Se c'è anche la conferma per la cancellazione delle covate, il dialog del nome compare dopo la conferma del cambio sesso; premendo "Cambia il nome" il campo nome viene aggiornato, annullando resta il nome precedente.
+
+### Ordinamento naturale dei nomi
+
+`util/NaturalSort.kt` espone `naturalCompare` e `naturalNameComparator`: confrontano i nomi senza distinzione tra maiuscole e minuscole trattando ogni sequenza di cifre come un numero intero, quindi `Gallina_3` precede `Gallina_12`, `Abc4` e `Abc04` precedono `Abc12` e i numeri con zeri iniziali hanno lo stesso valore (a parità vince la stringa con meno zeri). È usato per l'ordinamento per nome (e come spareggio per zona) in `ChickenSorting.kt`, per i nomi dei movimenti in `sortMovements`, per gruppi/ galline/pulcini in `ClutchesViewModel`, per i pulcini elencati in `ClutchDialog`, per razze e zone nei picker dei filtri e per il catalogo razze in `BreedsViewModel`.
 
 ### Nome della covata
 
@@ -440,7 +446,7 @@ Queste operazioni restano nel repository e girano in transazione; le foreign key
 
 ## 6. Build, test e release
 
-I test unitari coprono nomi automatici, selezione polli con dipartita precedente alla nuova nascita (`chickensWithDepartureBefore`), rilevamento cambio età compatta (`ageLabelChanged`), nome covata, durata, rilevamento cambio data di nascita dei pulcini (`clutchBirthDayChanged`), età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), trasformazioni EXIF (`exifTransform` per tutti gli 8 valori), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), rinomina delle razze custom in collisione (`customCollisionBreedName`), pienezza e crescita automatica di una covata piena (`clutchIsFull`, `clutchChicksAfterAdding`), movimenti (`parseEuroToCents`, `parseQuantity`, `formatSignedEuro`, `centsToInput`, `movementDisplayName`, `movementSignedCents`, `movementTotals`, `movementPricePerKgCents`, `movementUnitPriceCents`, `normalizeFeedType`/`feedTypeDisplay`/`feedMovementName`/`feedProductName`, `normalizeHybridTrait`/`hybridTraitDisplay`, `formatCompactEuro`, `assignedChickenIds`, categorie di default, `filterMovements` con limiti adattivi di importo/periodo e sentinelle data, `sortMovements`, round-trip `MovementFilters`, `movementYearReports` con anni passati, bilanci cumulativi, totali per sole entrate/uscite e statistiche per categoria), filtri galline (`filterChickens`: tutti i campi, filtro ascendenza con razza come prima ascendenza per le razze normali, ascendenze esplicite per Ibrido, match su entrambi i campi e indipendente dall'ordine, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), confronto versioni, parsing delle note di rilascio e formattazione inline (`parseNoteSpans` con grassetto, corsivo e codice).
+I test unitari coprono nomi automatici, selezione polli con dipartita precedente alla nuova nascita (`chickensWithDepartureBefore`), rilevamento cambio età compatta (`ageLabelChanged`), nome covata, durata, rilevamento cambio data di nascita dei pulcini (`clutchBirthDayChanged`), età compatta, riordino foto, calcolo del lato thumbnail (`PhotoStore.thumbnailSidePx`), trasformazioni EXIF (`exifTransform` per tutti gli 8 valori), ordinamento delle zone fissate (`pinnedZonesFirst`), taglio dell'input ai limiti (`limitText`), rinomina delle razze custom in collisione (`customCollisionBreedName`), pienezza e crescita automatica di una covata piena (`clutchIsFull`, `clutchChicksAfterAdding`), movimenti (`parseEuroToCents`, `parseQuantity`, `formatSignedEuro`, `centsToInput`, `movementDisplayName`, `movementSignedCents`, `movementTotals`, `movementPricePerKgCents`, `movementUnitPriceCents`, `normalizeFeedType`/`feedTypeDisplay`/`feedMovementName`/`feedProductName`, `normalizeHybridTrait`/`hybridTraitDisplay`, `formatCompactEuro`, `assignedChickenIds`, categorie di default, `filterMovements` con limiti adattivi di importo/periodo e sentinelle data, `sortMovements`, round-trip `MovementFilters`, `movementYearReports` con anni passati, bilanci cumulativi, totali per sole entrate/uscite e statistiche per categoria), filtri galline (`filterChickens`: tutti i campi, filtro ascendenza con razza come prima ascendenza per le razze normali, ascendenze esplicite per Ibrido, match su entrambi i campi e indipendente dall'ordine, età senza data = 0 mesi, aggiornamento e clamp dei limiti dei range, età e data di dipartita che seguono minimo/massimo, range età completo inattivo, dipartita solo nel Forno, round-trip `encode`/`decodeChickenFilters`), ordinamento naturale dei nomi (`naturalCompare`), bucket di mezzo mese e trend covate/pulcini (`halfMonthBucket`, `clutchCountTrend`, `clutchChicksTrend`), rinomina automatica in base al sesso (`sexMatchedAutoName`), confronto versioni, parsing delle note di rilascio e formattazione inline (`parseNoteSpans` con grassetto, corsivo e codice).
 
 Requisiti: JDK 17+ completo con `jlink` (Android Studio JBR va bene) e Android SDK con `compileSdk 37`.
 

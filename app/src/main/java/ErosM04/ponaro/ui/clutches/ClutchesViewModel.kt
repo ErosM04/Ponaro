@@ -8,6 +8,7 @@ import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.util.naturalNameComparator
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -45,16 +46,16 @@ class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() 
                     byId[id]?.let { ClutchGroup(it, list.sortedByDescending { clutch -> clutch.startDay }) }
                 }
             }
-            .sortedBy { it.hen?.name?.lowercase().orEmpty() }
+            .sortedWith(naturalNameComparator { it.hen?.name.orEmpty() })
         val groups = listOfNotNull(incubatorGroup) + henGroups
         val chicksByOrigin = chickens
             .filter { it.originClutchId != null }
             .groupBy { it.originClutchId }
-            .mapValues { (_, list) -> list.sortedBy { it.name.lowercase() } }
+            .mapValues { (_, list) -> list.sortedWith(naturalNameComparator { it.name }) }
         ClutchesState(
             groups = groups,
             hens = chickens.filter { it.sex == Sex.FEMALE && !it.inOven }
-                .sortedBy { it.name.lowercase() },
+                .sortedWith(naturalNameComparator { it.name }),
             chickens = byId,
             breeds = breeds.associateBy { it.id },
             zones = zones.associateBy { it.id },

@@ -7,8 +7,10 @@ import androidx.lifecycle.viewModelScope
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.PonaroRepository
+import ErosM04.ponaro.util.naturalNameComparator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -20,6 +22,7 @@ class BreedsViewModel(
 ) : AndroidViewModel(application) {
 
     val breeds = repository.breeds()
+        .let { flow -> flow.map { list -> list.sortedWith(naturalNameComparator { it.name }) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Saves the breed and invokes the callback when done. */

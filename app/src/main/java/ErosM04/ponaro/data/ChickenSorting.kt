@@ -1,5 +1,7 @@
 package ErosM04.ponaro.data
 
+import ErosM04.ponaro.util.naturalNameComparator
+
 /**
  * Sorts [chickens] with the Home/Forno criteria.
  * [departureSorts] is false in Home; [addedSortsByName] covers old Forno defaults with ADDED.
@@ -13,16 +15,16 @@ fun sortChickens(
     addedSortsByName: Boolean = false,
 ): List<Chicken> {
     val sorted = when (sortBy) {
-        SortBy.NAME -> chickens.sortedBy { it.name.lowercase() }
+        SortBy.NAME -> chickens.sortedWith(naturalNameComparator { it.name })
         SortBy.BIRTH -> chickens.sortedBy { it.birthDate ?: Long.MAX_VALUE }
         SortBy.ADDED -> if (addedSortsByName) {
-            chickens.sortedBy { it.name.lowercase() }
+            chickens.sortedWith(naturalNameComparator { it.name })
         } else {
             chickens.sortedBy { it.addedAt }
         }
         SortBy.ZONE -> chickens.sortedWith(
-            compareBy<Chicken> { zones[it.zoneId]?.name?.lowercase() ?: "\uFFFF" }
-                .thenBy { it.name.lowercase() },
+            naturalNameComparator<Chicken> { zones[it.zoneId]?.name ?: "\uFFFF" }
+                .then(naturalNameComparator { it.name }),
         )
         SortBy.DEPARTURE -> if (departureSorts) {
             chickens.sortedBy { it.deathDate ?: Long.MAX_VALUE }
