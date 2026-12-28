@@ -152,7 +152,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     }
 
     if (points.size < 2) return
-    val curve = smoothPath(points)
+    val curve = smoothPath(points, plotLeft, plotRight, plotTop, plotBottom)
     val area = Path().apply {
         addPath(curve)
         if (timeOnXAxis) {
@@ -175,8 +175,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     }
 }
 
-/** Builds a Catmull-Rom style smooth path through [points]. */
-internal fun smoothPath(points: List<Offset>): Path {
+/** Builds a Catmull-Rom style smooth path through [points], clamped inside the plot bounds. */
+internal fun smoothPath(
+    points: List<Offset>,
+    minX: Float = -Float.MAX_VALUE,
+    maxX: Float = Float.MAX_VALUE,
+    minY: Float = -Float.MAX_VALUE,
+    maxY: Float = Float.MAX_VALUE,
+): Path {
     val path = Path()
     if (points.isEmpty()) return path
     path.moveTo(points.first().x, points.first().y)
@@ -186,10 +192,10 @@ internal fun smoothPath(points: List<Offset>): Path {
         val p2 = points[index + 1]
         val p3 = points[(index + 2).coerceAtMost(points.lastIndex)]
         path.cubicTo(
-            p1.x + (p2.x - p0.x) / 6f,
-            p1.y + (p2.y - p0.y) / 6f,
-            p2.x - (p3.x - p1.x) / 6f,
-            p2.y - (p3.y - p1.y) / 6f,
+            (p1.x + (p2.x - p0.x) / 6f).coerceIn(minX, maxX),
+            (p1.y + (p2.y - p0.y) / 6f).coerceIn(minY, maxY),
+            (p2.x - (p3.x - p1.x) / 6f).coerceIn(minX, maxX),
+            (p2.y - (p3.y - p1.y) / 6f).coerceIn(minY, maxY),
             p2.x,
             p2.y,
         )
