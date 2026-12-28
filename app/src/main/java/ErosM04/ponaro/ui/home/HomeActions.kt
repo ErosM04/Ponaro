@@ -20,12 +20,11 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 
-/** Floating action buttons shown on the Home screen: Trend, Forno and Add. */
+/** Floating action buttons shown on the Home screen: Forno and Add. */
 @Composable
 internal fun HomeActionButtons(
     bottomInset: Dp,
     canAdd: Boolean,
-    onOpenTrend: () -> Unit,
     onOpenOven: () -> Unit,
     onAdd: () -> Unit,
     fabContainer: androidx.compose.ui.graphics.Color,
@@ -36,15 +35,6 @@ internal fun HomeActionButtons(
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ExtendedFloatingActionButton(
-            onClick = onOpenTrend,
-            containerColor = fabContainer,
-            contentColor = fabContent,
-            shape = PonaroShape,
-            elevation = FloatingActionButtonDefaults.elevation(6.dp),
-            icon = { Icon(PonaroIcons.Monitoring, contentDescription = null) },
-            text = { Text(stringResource(R.string.home_trend)) },
-        )
         ExtendedFloatingActionButton(
             onClick = onOpenOven,
             containerColor = MaterialTheme.colorScheme.error,

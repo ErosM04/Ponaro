@@ -69,6 +69,7 @@ import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
+import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.addClutchToCalendar
 import ErosM04.ponaro.util.clutchEnd
@@ -78,7 +79,12 @@ import ErosM04.ponaro.util.shortAgeLabel
 /** Screen of clutches grouped by hen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, openNew: Boolean = false) {
+fun ClutchesScreen(
+    repository: PonaroRepository,
+    onOpenSettings: () -> Unit,
+    onOpenTrend: () -> Unit,
+    openNew: Boolean = false,
+) {
     val viewModel: ClutchesViewModel = viewModel(factory = viewModelFactory {
         initializer { ClutchesViewModel(repository) }
     })
@@ -168,15 +174,28 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
             }
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showAdd = true },
-                containerColor = fabContainer,
-                contentColor = fabContent,
-                shape = PonaroShape,
+            Column(
                 modifier = Modifier.padding(bottom = bottomInset),
-                icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.clutch_new)) },
-            )
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ExtendedFloatingActionButton(
+                    onClick = onOpenTrend,
+                    containerColor = fabContainer,
+                    contentColor = fabContent,
+                    shape = PonaroShape,
+                    icon = { Icon(PonaroIcons.Monitoring, contentDescription = null) },
+                    text = { Text(stringResource(R.string.trend_title)) },
+                )
+                ExtendedFloatingActionButton(
+                    onClick = { showAdd = true },
+                    containerColor = fabContainer,
+                    contentColor = fabContent,
+                    shape = PonaroShape,
+                    icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                    text = { Text(stringResource(R.string.clutch_new)) },
+                )
+            }
         },
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
@@ -220,6 +239,13 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                         val inOven = hen?.inOven == true
                         val headerColor = if (inOven) ovenTileColor() else Color(0xFFFFDCC7)
                         val headerContent = if (inOven) MaterialTheme.colorScheme.onSurface else Color(0xFF3A1200)
+                        val iconBackground = if (inOven) {
+                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                        } else if (ponaroDarkTheme()) {
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                        } else {
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+                        }
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = headerColor,
@@ -243,10 +269,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                     Box(
                                         modifier = Modifier
                                             .size(40.dp)
-                                            .background(
-                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
-                                                RoundedCornerShape(12.dp),
-                                            ),
+                                            .background(iconBackground, RoundedCornerShape(12.dp)),
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         IncubatorIcon(
@@ -262,11 +285,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                         shape = RoundedCornerShape(12.dp),
                                         oven = inOven,
                                         emojiSize = 20.sp,
-                                        background = if (inOven) {
-                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                                        } else {
-                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                        },
+                                        background = iconBackground,
                                     )
                                 }
                                 Column(Modifier.weight(1f)) {

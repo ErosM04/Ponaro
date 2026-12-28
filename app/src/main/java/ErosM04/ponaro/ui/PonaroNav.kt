@@ -157,7 +157,6 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                                 onAdd = { navController.navigate("edit?chickenId=0") },
                                 onEdit = { id -> navController.navigate("edit?chickenId=$id") },
                                 onOpenOven = { navigateTab("oven") },
-                                onOpenTrend = { navController.navigate("trend") },
                                 onOpenSettings = openSettings,
                             )
                         }
@@ -185,6 +184,7 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                             ClutchesScreen(
                                 repository,
                                 onOpenSettings = openSettings,
+                                onOpenTrend = { navController.navigate("trend") },
                                 openNew = entry.arguments?.getString("newClutch") == "true",
                             )
                         }

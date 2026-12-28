@@ -2,6 +2,7 @@ package ErosM04.ponaro.data
 
 import ErosM04.ponaro.util.clutchEnd
 import java.time.LocalDate
+import java.time.Month
 
 /** Number of half-month buckets in a year: 12 months with two halves each. */
 const val TREND_BUCKET_COUNT = 24
@@ -11,6 +12,12 @@ fun halfMonthBucket(epochDay: Long): Int {
     val date = LocalDate.ofEpochDay(epochDay)
     val half = if (date.dayOfMonth <= 15) 0 else 1
     return (date.monthValue - 1) * 2 + half
+}
+
+/** Returns the day-range text of a half-month: "1-15" or "16-<last day>" (February uses 28). */
+fun halfMonthDayRange(month: Int, secondHalf: Boolean): String {
+    val days = Month.of(month).length(false)
+    return if (secondHalf) "16-$days" else "1-15"
 }
 
 /** Counts all clutches per half-month across every year, using their start date. */

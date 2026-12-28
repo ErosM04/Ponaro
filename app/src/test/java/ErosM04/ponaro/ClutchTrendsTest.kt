@@ -5,6 +5,7 @@ import ErosM04.ponaro.data.TREND_BUCKET_COUNT
 import ErosM04.ponaro.data.clutchChicksTrend
 import ErosM04.ponaro.data.clutchCountTrend
 import ErosM04.ponaro.data.halfMonthBucket
+import ErosM04.ponaro.data.halfMonthDayRange
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -20,6 +21,15 @@ class ClutchTrendsTest {
         assertEquals(1, halfMonthBucket(LocalDate.of(2026, 1, 16).toEpochDay()))
         assertEquals(1, halfMonthBucket(LocalDate.of(2026, 1, 31).toEpochDay()))
         assertEquals(23, halfMonthBucket(LocalDate.of(2026, 12, 16).toEpochDay()))
+    }
+
+    /** Verifies half-month day ranges and the extra day on odd-length second halves. */
+    @Test
+    fun halfMonthDayRangesShowBothHalves() {
+        assertEquals("1-15", halfMonthDayRange(11, false))
+        assertEquals("16-30", halfMonthDayRange(11, true))
+        assertEquals("16-31", halfMonthDayRange(1, true))
+        assertEquals("16-28", halfMonthDayRange(2, true))
     }
 
     /** Verifies clutch counts sum the same half-month across different years by start date. */

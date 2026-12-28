@@ -89,7 +89,6 @@ fun HomeScreen(
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
     onOpenOven: () -> Unit,
-    onOpenTrend: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -212,7 +211,6 @@ fun HomeScreen(
             HomeActionButtons(
                 bottomInset = bottomInset,
                 canAdd = state.chickens.isNotEmpty(),
-                onOpenTrend = onOpenTrend,
                 onOpenOven = onOpenOven,
                 onAdd = onAdd,
                 fabContainer = fabContainer,

@@ -18,12 +18,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.data.halfMonthDayRange
 import ErosM04.ponaro.ui.theme.PonaroShape
 import java.time.Month
 import java.time.format.TextStyle as MonthTextStyle
@@ -39,10 +41,14 @@ fun TrendChart(
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
-    val monthLabels = remember {
-        (1..12).map { month ->
-            Month.of(month).getDisplayName(MonthTextStyle.SHORT, Locale.ITALIAN)
+    val halfMonthLabels = remember {
+        (1..12).flatMap { month ->
+            val monthName = Month.of(month).getDisplayName(MonthTextStyle.SHORT, Locale.ITALIAN)
                 .replaceFirstChar { it.uppercase(Locale.ITALIAN) }
+            listOf(
+                "${halfMonthDayRange(month, false)} $monthName",
+                "${halfMonthDayRange(month, true)} $monthName",
+            )
         }
     }
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
@@ -58,7 +64,7 @@ fun TrendChart(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(340.dp)
+                    .height(if (timeOnXAxis) 360.dp else 440.dp)
                     .padding(top = 8.dp),
             ) {
                 drawTrendChart(
@@ -68,7 +74,7 @@ fun TrendChart(
                     fillColor = color.copy(alpha = 0.22f),
                     gridColor = gridColor,
                     labelColor = labelColor,
-                    monthLabels = monthLabels,
+                    halfMonthLabels = halfMonthLabels,
                     textMeasurer = textMeasurer,
                 )
             }
@@ -84,14 +90,15 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     fillColor: Color,
     gridColor: Color,
     labelColor: Color,
-    monthLabels: List<String>,
+    halfMonthLabels: List<String>,
     textMeasurer: TextMeasurer,
 ) {
-    val labelStyle = TextStyle(color = labelColor, fontSize = 10.sp)
-    val left = 42.dp.toPx()
+    val labelStyle = TextStyle(color = labelColor, fontSize = 9.sp)
+    val valueStyle = TextStyle(color = labelColor, fontSize = 10.sp)
+    val left = (if (timeOnXAxis) 42.dp else 76.dp).toPx()
     val right = 14.dp.toPx()
     val top = 14.dp.toPx()
-    val bottom = 30.dp.toPx()
+    val bottom = (if (timeOnXAxis) 56.dp else 30.dp).toPx()
     val plotWidth = (size.width - left - right).coerceAtLeast(1f)
     val plotHeight = (size.height - top - bottom).coerceAtLeast(1f)
     val plotLeft = left
@@ -121,7 +128,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
                 textMeasurer = textMeasurer,
                 text = tick.toString(),
                 center = Offset(plotLeft - 8.dp.toPx(), y),
-                style = labelStyle,
+                style = valueStyle,
                 alignEnd = true,
                 keepInside = size.height,
             )
@@ -132,21 +139,27 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
                 textMeasurer = textMeasurer,
                 text = tick.toString(),
                 center = Offset(x, plotBottom + 14.dp.toPx()),
-                style = labelStyle,
+                style = valueStyle,
                 alignEnd = false,
                 keepInside = size.width,
             )
         }
     }
 
-    monthLabels.forEachIndexed { monthIndex, label ->
-        val first = points.getOrNull(monthIndex * 2) ?: return@forEachIndexed
-        val second = points.getOrNull(monthIndex * 2 + 1) ?: first
+    halfMonthLabels.forEachIndexed { index, label ->
+        val point = points.getOrNull(index) ?: return@forEachIndexed
         if (timeOnXAxis) {
-            val center = Offset((first.x + second.x) / 2f, plotBottom + 14.dp.toPx())
-            drawCenteredText(textMeasurer, label, center, labelStyle, alignEnd = false, keepInside = size.width)
+            val layout = textMeasurer.measure(label, labelStyle)
+            val anchor = Offset(point.x, plotBottom + 6.dp.toPx())
+            rotate(degrees = -45f, pivot = anchor) {
+                drawText(
+                    textLayoutResult = layout,
+                    color = labelStyle.color,
+                    topLeft = Offset(anchor.x - layout.size.width, anchor.y),
+                )
+            }
         } else {
-            val center = Offset(6.dp.toPx(), (first.y + second.y) / 2f)
+            val center = Offset(6.dp.toPx(), point.y)
             drawCenteredText(textMeasurer, label, center, labelStyle, alignEnd = true, keepInside = size.height)
         }
     }
