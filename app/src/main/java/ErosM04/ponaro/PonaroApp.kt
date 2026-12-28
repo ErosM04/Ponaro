@@ -2,12 +2,15 @@ package ErosM04.ponaro
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.core.content.edit
 import ErosM04.ponaro.data.AppDefaults
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementDefaults
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.OvenAppDefaults
+import ErosM04.ponaro.data.PhotoSaveFolder
 import ErosM04.ponaro.data.PonaroDatabase
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.PhotoStore
@@ -41,9 +44,13 @@ class PonaroApp : Application() {
 
     lateinit var contiDefaults: StateFlow<MovementDefaults>
         private set
+
+    lateinit var photoSaveFolder: StateFlow<PhotoSaveFolder>
+        private set
     private val _homeDefaults = MutableStateFlow(AppDefaults())
     private val _ovenDefaults = MutableStateFlow(OvenAppDefaults)
     private val _contiDefaults = MutableStateFlow(MovementDefaults())
+    private val _photoSaveFolder = MutableStateFlow(PhotoSaveFolder())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
     private val cleanupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -74,6 +81,12 @@ class PonaroApp : Application() {
         homeDefaults = _homeDefaults.asStateFlow()
         ovenDefaults = _ovenDefaults.asStateFlow()
         contiDefaults = _contiDefaults.asStateFlow()
+        val folderUri = prefs.getString("photoSaveFolderUri", null)
+        _photoSaveFolder.value = PhotoSaveFolder(
+            treeUri = folderUri,
+            displayName = if (folderUri == null) null else prefs.getString("photoSaveFolderName", null),
+        )
+        photoSaveFolder = _photoSaveFolder.asStateFlow()
         repository = PonaroRepository(PonaroDatabase.build(this).also { database = it })
         // shortcut: startup sweep only, new orphans wait for the next launch.
         cleanupScope.launch {
@@ -126,6 +139,28 @@ class PonaroApp : Application() {
     fun setDefaultMovementOrder(ascending: Boolean) {
         _contiDefaults.value = _contiDefaults.value.copy(ascending = ascending)
         prefs.edit { putBoolean("ascendingConti", ascending) }
+    }
+
+    /** Saves the chosen photo download folder; a null [uri] restores the public Downloads folder. */
+    fun setPhotoSaveFolder(uri: String?, displayName: String?) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        if (uri != null) {
+            runCatching { contentResolver.takePersistableUriPermission(Uri.parse(uri), flags) }
+        } else {
+            _photoSaveFolder.value.treeUri?.let { old ->
+                runCatching { contentResolver.releasePersistableUriPermission(Uri.parse(old), flags) }
+            }
+        }
+        _photoSaveFolder.value = PhotoSaveFolder(uri, if (uri == null) null else displayName)
+        prefs.edit {
+            if (uri == null) {
+                remove("photoSaveFolderUri")
+                remove("photoSaveFolderName")
+            } else {
+                putString("photoSaveFolderUri", uri)
+                putString("photoSaveFolderName", displayName)
+            }
+        }
     }
 
     /** Reads a sort criterion from preferences. */

@@ -56,6 +56,7 @@ import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
+import ErosM04.ponaro.data.treeFolderDisplayName
 import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
@@ -75,6 +76,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val homeDefaults by app.homeDefaults.collectAsState()
     val ovenDefaults by app.ovenDefaults.collectAsState()
     val contiDefaults by app.contiDefaults.collectAsState()
+    val photoFolder by app.photoSaveFolder.collectAsState()
     var target by remember { mutableStateOf(DefaultTarget.HOME) }
     val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
     val scope = rememberCoroutineScope()
@@ -102,6 +104,13 @@ fun SettingsScreen(onBack: () -> Unit) {
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri -> importing = uri }
+    val folderPicker = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        if (uri != null) {
+            app.setPhotoSaveFolder(uri.toString(), treeFolderDisplayName(context, uri))
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -142,6 +151,12 @@ fun SettingsScreen(onBack: () -> Unit) {
                 homeDefaults = homeDefaults,
                 ovenDefaults = ovenDefaults,
                 contiDefaults = contiDefaults,
+            )
+            PhotoSaveSettingsSection(
+                folderName = photoFolder.displayName ?: stringResource(R.string.photo_save_folder_downloads),
+                custom = photoFolder.treeUri != null,
+                onChoose = { folderPicker.launch(null) },
+                onReset = { app.setPhotoSaveFolder(null, null) },
             )
             FormSection(stringResource(R.string.settings_section_performance), spacing = 2.dp) {
                 SettingsSwitch(

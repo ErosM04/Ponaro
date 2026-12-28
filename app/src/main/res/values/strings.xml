@@ -65,6 +65,12 @@
     <string name="comp_decrease_label">Diminuisci %1$s</string>
     <string name="comp_increase_label">Aumenta %1$s</string>
     <string name="comp_crop_photo">Ritaglia foto</string>
+    <string name="photo_viewer_back">Indietro</string>
+    <string name="photo_download_cd">Scarica foto</string>
+    <string name="photo_save_folder_downloads">Download</string>
+    <string name="photo_downloaded_folder">Foto scaricata nella cartella %1$s</string>
+    <string name="photo_save_error">Salvataggio della foto non riuscito</string>
+    <string name="photo_save_permission_denied">Permesso necessario per salvare la foto</string>
     <string name="comp_crop_hint">Trascina e pizzica per ritagliare</string>
     <string name="comp_done">Fatto</string>
     <string name="comp_settings">Impostazioni</string>
@@ -368,6 +374,10 @@
     <string name="settings_layout_list_subtitle">Una gallina per riga</string>
     <string name="settings_layout_grid">Griglia</string>
     <string name="settings_layout_grid_subtitle">Due galline per riga</string>
+    <string name="settings_section_photo_save">Salvataggio foto</string>
+    <string name="settings_photo_folder_title">Cartella di salvataggio</string>
+    <string name="settings_photo_folder_reset">Usa Download</string>
+    <string name="settings_photo_folder_reset_subtitle">Ripristina la cartella predefinita</string>
     <string name="settings_section_performance">Prestazioni</string>
     <string name="settings_fast_mode_title">Velocizza app</string>
     <string name="settings_fast_mode_subtitle">Consigliato per telefoni molto lenti</string>

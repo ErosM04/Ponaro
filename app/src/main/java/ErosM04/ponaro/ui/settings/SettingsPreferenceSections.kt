@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -58,6 +61,32 @@ internal fun ThemeSettingsSection(current: ThemeMode, onSelect: (ThemeMode) -> U
                     }
                 }
             }
+}
+
+/** Settings section to choose where downloaded photos are saved. */
+@Composable
+internal fun PhotoSaveSettingsSection(
+    folderName: String,
+    custom: Boolean,
+    onChoose: () -> Unit,
+    onReset: () -> Unit,
+) {
+    FormSection(stringResource(R.string.settings_section_photo_save), spacing = 2.dp) {
+        SettingsAction(
+            icon = Icons.Rounded.FolderOpen,
+            title = stringResource(R.string.settings_photo_folder_title),
+            subtitle = folderName,
+            onClick = onChoose,
+        )
+        if (custom) {
+            SettingsAction(
+                icon = Icons.Rounded.Download,
+                title = stringResource(R.string.settings_photo_folder_reset),
+                subtitle = stringResource(R.string.settings_photo_folder_reset_subtitle),
+                onClick = onReset,
+            )
+        }
+    }
 }
 
 /** Screen selector with sort, order and layout defaults. */
