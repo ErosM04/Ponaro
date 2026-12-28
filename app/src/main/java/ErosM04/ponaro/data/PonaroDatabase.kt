@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /** Room database for the app. */
 @Database(
     entities = [Chicken::class, Breed::class, Zone::class, Clutch::class, AppSettings::class, Movement::class, FeedType::class, HybridTrait::class],
-    version = 13,
+    version = 14,
     exportSchema = true,
 ) 
 @TypeConverters(Converters::class)
@@ -25,7 +25,7 @@ abstract class PonaroDatabase : RoomDatabase() {
         /** Builds the database [name] registering all non-destructive migrations. */
         fun build(context: Context, name: String = NAME): PonaroDatabase =
             Room.databaseBuilder(context, PonaroDatabase::class.java, name)
-                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14)
                 .addCallback(Seed)
                 .build()
 

@@ -133,3 +133,23 @@ internal val MIGRATION_12_13 = object : Migration(12, 13) {
         )
     }
 }
+
+/** Allows clutches without a hen, used for the incubator. */
+internal val MIGRATION_13_14 = object : Migration(13, 14) {
+    /** Recreates clutches with nullable henId, preserving ids and the chicken-to-clutch references. */
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("PRAGMA defer_foreign_keys = ON")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `clutches_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`henId` INTEGER, `startDay` INTEGER NOT NULL, `endDay` INTEGER, `eggs` INTEGER, `chicks` INTEGER, " +
+                "FOREIGN KEY(`henId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        )
+        db.execSQL(
+            "INSERT INTO `clutches_new` (`id`, `henId`, `startDay`, `endDay`, `eggs`, `chicks`) " +
+                "SELECT `id`, `henId`, `startDay`, `endDay`, `eggs`, `chicks` FROM `clutches`",
+        )
+        db.execSQL("DROP TABLE IF EXISTS `clutches`")
+        db.execSQL("ALTER TABLE `clutches_new` RENAME TO `clutches`")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_clutches_henId` ON `clutches` (`henId`)")
+    }
+}

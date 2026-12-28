@@ -88,7 +88,7 @@ internal fun readImported(db: SupportSQLiteDatabase): ImportedData {
         while (c.moveToNext()) {
             clutches += Clutch(
                 id = c.getLong(id),
-                henId = c.getLong(henId),
+                henId = c.longOrNull(henId),
                 startDay = c.getLong(startDay),
                 endDay = c.longOrNull(endDay),
                 eggs = c.intOrNull(eggs),

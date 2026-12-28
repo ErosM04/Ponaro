@@ -52,8 +52,17 @@ fun ClutchDialog(
     associatedChickens: List<Chicken> = emptyList(),
     breeds: Map<Long, Breed> = emptyMap(),
     zones: Map<Long, Zone> = emptyMap(),
+    includeIncubator: Boolean = true,
 ) {
-    var henId by remember { mutableStateOf(initialHenId ?: existing?.henId ?: hens.firstOrNull()?.id) }
+    var selectedHenId by remember {
+        mutableStateOf(if (existing != null) existing.henId else initialHenId ?: hens.firstOrNull()?.id)
+    }
+    var incubator by remember {
+        mutableStateOf(
+            if (existing != null) existing.henId == null
+            else includeIncubator && initialHenId == null && hens.isEmpty(),
+        )
+    }
     var start by remember { mutableLongStateOf(existing?.startDay ?: LocalDate.now().toEpochDay()) }
     var customEnd by remember { mutableStateOf(existing?.endDay != null) }
     var end by remember { mutableLongStateOf(existing?.endDay ?: (LocalDate.now().toEpochDay() + 20)) }
@@ -61,7 +70,9 @@ fun ClutchDialog(
     var chicks by remember { mutableIntStateOf(existing?.chicks ?: 0) }
     var pendingConfirm by remember { mutableStateOf<Clutch?>(null) }
 
-    val hen = hens.find { it.id == henId }
+    val hen = if (incubator) null else hens.find { it.id == selectedHenId }
+    val incubatorLabel = stringResource(R.string.clutch_incubator)
+    val ownerName = if (incubator) incubatorLabel else hen?.name
     val effectiveEnd = clutchEnd(start, if (customEnd) end else null)
     val clutchFormat = stringResource(R.string.clutch_title_format)
     val maxDialogHeight = LocalConfiguration.current.screenHeightDp.dp * 0.8f
@@ -161,17 +172,30 @@ fun ClutchDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (hens.size > 1) {
+                if (hens.size > 1 || includeIncubator) {
+                    val options = hens.map { it.name } + if (includeIncubator) listOf(incubatorLabel) else emptyList()
                     PickerField(
                         label = stringResource(R.string.clutch_hen_label),
-                        selected = hen?.name ?: stringResource(R.string.clutch_choose),
-                        options = hens.map { it.name },
-                        onSelect = { henId = hens[it].id },
-                        optionLeading = { index ->
-                            hens.getOrNull(index)?.let { ChickenAvatarSmall(it) }
+                        selected = ownerName ?: stringResource(R.string.clutch_choose),
+                        options = options,
+                        onSelect = { index ->
+                            if (index < hens.size) {
+                                selectedHenId = hens[index].id
+                                incubator = false
+                            } else {
+                                selectedHenId = null
+                                incubator = true
+                            }
                         },
-                        selectedLeading = hen?.let { selectedHen ->
-                            { ChickenAvatarSmall(selectedHen) }
+                        optionLeading = { index ->
+                            val optionHen = hens.getOrNull(index)
+                            if (optionHen != null) ChickenAvatarSmall(optionHen)
+                            else if (includeIncubator && index == hens.size) IncubatorAvatarSmall()
+                        },
+                        selectedLeading = when {
+                            incubator && includeIncubator -> ({ IncubatorAvatarSmall() })
+                            hen != null -> ({ ChickenAvatarSmall(hen) })
+                            else -> null
                         },
                     )
                 } else {
@@ -188,9 +212,9 @@ fun ClutchDialog(
                     }
                 }
 
-                if (hen != null) {
+                if (ownerName != null) {
                     Text(
-                        clutchName(hen.name, start, effectiveEnd, clutchFormat),
+                        clutchName(ownerName, start, effectiveEnd, clutchFormat),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -256,12 +280,12 @@ fun ClutchDialog(
         confirmButton = {
             DialogConfirmButton(
                 text = stringResource(R.string.clutch_save),
-                enabled = henId != null,
+                enabled = incubator || selectedHenId != null,
                 onClick = {
-                    val id = henId ?: return@DialogConfirmButton
+                    val ownerId = if (incubator) null else selectedHenId ?: return@DialogConfirmButton
                     val updated = Clutch(
                         id = existing?.id ?: 0,
-                        henId = id,
+                        henId = ownerId,
                         startDay = start,
                         endDay = if (customEnd) end.coerceAtLeast(start) else null,
                         eggs = eggs,

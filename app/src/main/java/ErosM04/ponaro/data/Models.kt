@@ -180,7 +180,7 @@ data class Chicken(
     val deathDate: Long? = null,
 )
 
-/** Clutch of a hen. */
+/** Clutch of a hen; [henId] is null when the clutch is in the incubator. */
 @Entity(
     tableName = "clutches",
     foreignKeys = [
@@ -195,7 +195,8 @@ data class Chicken(
 )
 data class Clutch(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val henId: Long,
+    /** Broody hen identifier, or null when the clutch is in the incubator. */
+    val henId: Long? = null,
     /** Epoch day. */
     val startDay: Long,
     /** Epoch day, null means 21 days from [startDay]. */

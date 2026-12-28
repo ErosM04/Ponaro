@@ -80,7 +80,7 @@ class OvenViewModel(
             chickens = chickens.filter { it.inOven },
             breeds = breeds.associateBy { it.id },
             zones = zones.associateBy { it.id },
-            clutchCounts = clutches.groupingBy { it.henId }.eachCount(),
+            clutchCounts = clutches.filter { it.henId != null }.groupingBy { it.henId!! }.eachCount(),
             movementChickenIds = assignedChickenIds(movements),
             movementAmounts = movements.asSequence()
                 .filter {

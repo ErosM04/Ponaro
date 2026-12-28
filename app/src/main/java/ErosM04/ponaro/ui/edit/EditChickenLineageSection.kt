@@ -6,11 +6,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.ui.components.BreedAvatarSmall
 import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.FormSection
+import ErosM04.ponaro.ui.components.IncubatorAvatarSmall
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.components.PonaroSnackbar
 import ErosM04.ponaro.util.clutchEnd
@@ -26,6 +28,7 @@ internal fun ChickenLineageSection(
 ) {
     val context = LocalContext.current
     val clutchFormat = stringResource(R.string.clutch_title_format)
+    val incubatorLabel = stringResource(R.string.clutch_incubator)
     val breed = state.breeds.find { it.id == state.breedId }
     FormSection(stringResource(R.string.edit_section_lineage), spacing = 16.dp) {
         val none = stringResource(R.string.edit_none)
@@ -49,16 +52,19 @@ internal fun ChickenLineageSection(
             it.henId != state.id && (state.broodyHenId == null || it.henId == state.broodyHenId)
         }
         val nameById = state.chickens.associateBy { it.id }
+        val clutchOwnerName = { clutch: Clutch ->
+            clutch.henId?.let { nameById[it]?.name } ?: incubatorLabel
+        }
         val clutchIndex = clutchOptions.indexOfFirst { it.id == state.originClutchId }
         PickerField(
             label = stringResource(R.string.edit_origin_clutch_label),
             selected = clutchOptions.getOrNull(clutchIndex)?.let { clutch ->
-                clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat)
+                clutchName(clutchOwnerName(clutch), clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat)
             } ?: none,
             options = listOf(none) + clutchOptions.map { clutch ->
                 stringResource(
                     R.string.edit_origin_clutch_option,
-                    clutchName(nameById[clutch.henId]?.name ?: "?", clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
+                    clutchName(clutchOwnerName(clutch), clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
                     formatDate(clutch.startDay),
                 )
             },
@@ -67,7 +73,7 @@ internal fun ChickenLineageSection(
                 if (index > 0) {
                     val clutch = clutchOptions[index - 1]
                     val clutchTitle = clutchName(
-                        nameById[clutch.henId]?.name ?: "?",
+                        clutchOwnerName(clutch),
                         clutch.startDay,
                         clutchEnd(clutch.startDay, clutch.endDay),
                         clutchFormat,
@@ -94,7 +100,8 @@ internal fun ChickenLineageSection(
             optionLeading = if (state.broodyHenId == null) {
                 { index ->
                     clutchOptions.getOrNull(index - 1)?.let { clutch ->
-                        nameById[clutch.henId]?.let { ChickenAvatarSmall(it) }
+                        val owner = clutch.henId?.let { nameById[it] }
+                        if (owner != null) ChickenAvatarSmall(owner) else IncubatorAvatarSmall()
                     }
                 }
             } else null,

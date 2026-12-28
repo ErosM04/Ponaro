@@ -253,7 +253,7 @@ class EditChickenViewModel(
         } else {
             s.copy(
                 originClutchId = id,
-                broodyHenId = if (id == null) s.broodyHenId else clutch?.henId ?: s.broodyHenId,
+                broodyHenId = if (id == null || clutch == null) s.broodyHenId else clutch.henId,
                 // The chick is born when its clutch ended.
                 birthDate = clutch?.let { clutchEnd(it.startDay, it.endDay) } ?: s.birthDate,
             )
@@ -297,15 +297,10 @@ class EditChickenViewModel(
         }
     }
 
-    /** Saves a new clutch for the current chicken. */
-    fun addClutch(start: Long, end: Long?, eggs: Int?, chicks: Int?) {
-        val id = _state.value.id
-        if (id == 0L) return
-        viewModelScope.launch {
-            repository.saveClutch(
-                Clutch(henId = id, startDay = start, endDay = end, eggs = eggs, chicks = chicks),
-            )
-        }
+    /** Saves a new clutch, either for the current chicken or for the incubator. */
+    fun addClutch(clutch: Clutch) {
+        if (_state.value.id == 0L) return
+        viewModelScope.launch { repository.saveClutch(clutch) }
     }
 
     /** Deletes a clutch. */

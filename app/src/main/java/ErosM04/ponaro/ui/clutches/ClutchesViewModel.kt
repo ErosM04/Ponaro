@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Group of clutches belonging to the same hen. */
-data class ClutchGroup(val hen: Chicken, val clutches: List<Clutch>)
+/** Group of clutches belonging to the same hen, or to the incubator when [hen] is null. */
+data class ClutchGroup(val hen: Chicken?, val clutches: List<Clutch>)
 
 /** UI state of the clutches screen. */
 data class ClutchesState(
@@ -35,12 +35,18 @@ class ClutchesViewModel(private val repository: PonaroRepository) : ViewModel() 
         repository.zones(),
     ) { clutches, chickens, breeds, zones ->
         val byId = chickens.associateBy { it.id }
-        val groups = clutches
-            .groupBy { it.henId }
+        val byHen = clutches.groupBy { it.henId }
+        val incubatorGroup = byHen[null]?.let { list ->
+            ClutchGroup(null, list.sortedByDescending { clutch -> clutch.startDay })
+        }
+        val henGroups = byHen
             .mapNotNull { (henId, list) ->
-                byId[henId]?.let { ClutchGroup(it, list.sortedByDescending { clutch -> clutch.startDay }) }
+                henId?.let { id ->
+                    byId[id]?.let { ClutchGroup(it, list.sortedByDescending { clutch -> clutch.startDay }) }
+                }
             }
-            .sortedBy { it.hen.name.lowercase() }
+            .sortedBy { it.hen?.name?.lowercase().orEmpty() }
+        val groups = listOfNotNull(incubatorGroup) + henGroups
         val chicksByOrigin = chickens
             .filter { it.originClutchId != null }
             .groupBy { it.originClutchId }

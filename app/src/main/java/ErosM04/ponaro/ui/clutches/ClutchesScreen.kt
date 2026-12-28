@@ -58,23 +58,15 @@ import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.ConfirmDialog
-import ErosM04.ponaro.ui.components.ClutchDialog
+import ErosM04.ponaro.ui.components.IncubatorIcon
 import ErosM04.ponaro.ui.components.NoSearchResults
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.PonaroIcons
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.SearchField
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.SearchIconButton
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.SettingsIconButton
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.matchesSearch
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
-import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ovenTileColor
 import ErosM04.ponaro.ui.theme.ponaroFabColors
@@ -108,9 +100,10 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
     var searchActive by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val snackbar = rememberPonaroSnackbar()
-    val hasOven = state.groups.any { it.hen.inOven }
-    val groups = (if (hideOven) state.groups.filter { !it.hen.inOven } else state.groups)
-        .filter { matchesSearch(it.hen.name, query) }
+    val incubatorLabel = stringResource(R.string.clutch_incubator)
+    val hasOven = state.groups.any { it.hen?.inOven == true }
+    val groups = (if (hideOven) state.groups.filter { it.hen?.inOven != true } else state.groups)
+        .filter { matchesSearch(it.hen?.name ?: incubatorLabel, query) }
     val totalClutches = groups.sumOf { it.clutches.size }
     val clutchFormat = stringResource(R.string.clutch_title_format)
     val (fabContainer, fabContent) = ponaroFabColors()
@@ -220,18 +213,21 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             groups.forEach { group ->
-                    item(key = "hen_${group.hen.id}") {
-                        val inOven = group.hen.inOven
+                    val hen = group.hen
+                    val groupId = hen?.id ?: -1L
+                    val ownerName = hen?.name ?: incubatorLabel
+                    item(key = "hen_$groupId") {
+                        val inOven = hen?.inOven == true
                         val headerColor = if (inOven) ovenTileColor() else Color(0xFFFFDCC7)
                         val headerContent = if (inOven) MaterialTheme.colorScheme.onSurface else Color(0xFF3A1200)
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = headerColor,
                             onClick = {
-                                hiddenHens = if (group.hen.id in hiddenHens) {
-                                    hiddenHens - group.hen.id
+                                hiddenHens = if (groupId in hiddenHens) {
+                                    hiddenHens - groupId
                                 } else {
-                                    hiddenHens + group.hen.id
+                                    hiddenHens + groupId
                                 }
                             },
                             modifier = Modifier
@@ -243,21 +239,39 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                ChickenPhoto(
-                                    group.hen,
-                                    Modifier.size(40.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    oven = inOven,
-                                    emojiSize = 20.sp,
-                                    background = if (inOven) {
-                                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                                    } else {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                    },
-                                )
+                                if (hen == null) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .background(
+                                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                                                RoundedCornerShape(12.dp),
+                                            ),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        IncubatorIcon(
+                                            modifier = Modifier.size(28.dp),
+                                            tint = headerContent,
+                                            contentDescription = incubatorLabel,
+                                        )
+                                    }
+                                } else {
+                                    ChickenPhoto(
+                                        hen,
+                                        Modifier.size(40.dp),
+                                        shape = RoundedCornerShape(12.dp),
+                                        oven = inOven,
+                                        emojiSize = 20.sp,
+                                        background = if (inOven) {
+                                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                        } else {
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                                        },
+                                    )
+                                }
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        group.hen.name,
+                                        ownerName,
                                         style = MaterialTheme.typography.titleMedium,
                                         color = headerContent,
                                         fontWeight = FontWeight.Bold,
@@ -265,7 +279,8 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        shortAgeLabel(group.hen.birthDate),
+                                        if (hen != null) shortAgeLabel(hen.birthDate)
+                                        else stringResource(R.string.clutch_incubator_count, group.clutches.size),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = headerContent,
                                     )
@@ -279,24 +294,24 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                     )
                                 }
                                 Icon(
-                                    if (group.hen.id in hiddenHens) Icons.Rounded.KeyboardArrowDown
+                                    if (groupId in hiddenHens) Icons.Rounded.KeyboardArrowDown
                                     else Icons.Rounded.KeyboardArrowUp,
-                                    contentDescription = if (group.hen.id in hiddenHens) {
-                                        stringResource(R.string.clutch_show_clutches_of, group.hen.name)
+                                    contentDescription = if (groupId in hiddenHens) {
+                                        stringResource(R.string.clutch_show_clutches_of, ownerName)
                                     } else {
-                                        stringResource(R.string.clutch_hide_clutches_of, group.hen.name)
+                                        stringResource(R.string.clutch_hide_clutches_of, ownerName)
                                     },
                                     tint = headerContent,
                                 )
                             }
                         }
                     }
-                    if (group.hen.id !in hiddenHens) {
+                    if (groupId !in hiddenHens) {
                         items(group.clutches, key = { "clutch_${it.id}" }) { clutch ->
                             ClutchCard(
                                 clutch = clutch,
-                                henName = group.hen.name,
-                                oven = group.hen.inOven,
+                                henName = ownerName,
+                                oven = hen?.inOven == true,
                                 chicks = state.chicksByClutch[clutch.id].orEmpty(),
                                 breeds = state.breeds,
                                 zones = state.zones,
@@ -311,7 +326,7 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
                                 onCalendar = {
                                     addClutchToCalendar(
                                         context,
-                                        clutchName(group.hen.name, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
+                                        clutchName(ownerName, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),
                                         clutch.startDay,
                                         clutchEnd(clutch.startDay, clutch.endDay),
                                     )
@@ -342,22 +357,21 @@ fun ClutchesScreen(repository: PonaroRepository, onOpenSettings: () -> Unit, ope
     }
 
     editing?.let { clutch ->
-        state.chickens[clutch.henId]?.let { hen ->
-            ClutchDialog(
-                hens = listOf(hen),
-                initialHenId = hen.id,
-                existing = clutch,
-                onDismiss = { editing = null },
-                onSave = viewModel::save,
-                associatedChickens = state.chicksByClutch[clutch.id].orEmpty(),
-                breeds = state.breeds,
-                zones = state.zones,
-            )
-        }
+        ClutchDialog(
+            hens = listOfNotNull(clutch.henId?.let { state.chickens[it] }),
+            initialHenId = clutch.henId,
+            existing = clutch,
+            onDismiss = { editing = null },
+            onSave = viewModel::save,
+            associatedChickens = state.chicksByClutch[clutch.id].orEmpty(),
+            breeds = state.breeds,
+            zones = state.zones,
+        )
     }
 
     toDelete?.let { clutch ->
-        val henName = state.chickens[clutch.henId]?.name ?: stringResource(R.string.clutch_hen_fallback)
+        val henName = clutch.henId?.let { state.chickens[it]?.name }
+            ?: if (clutch.henId == null) incubatorLabel else stringResource(R.string.clutch_hen_fallback)
         ConfirmDialog(
             title = stringResource(R.string.clutch_delete_title),
             text = clutchName(henName, clutch.startDay, clutchEnd(clutch.startDay, clutch.endDay), clutchFormat),

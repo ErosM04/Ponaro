@@ -162,6 +162,8 @@
     <string name="clutch_show_clutches_of">Mostra covate di %1$s</string>
     <string name="clutch_hide_clutches_of">Nascondi covate di %1$s</string>
     <string name="clutch_hen_fallback">gallina</string>
+    <string name="clutch_incubator">Incubatrice</string>
+    <string name="clutch_incubator_count">Covate: %1$d</string>
     <string name="clutch_delete_title">Eliminare la covata?</string>
 
     <string name="clutch_add_calendar">Aggiungi al calendario</string>

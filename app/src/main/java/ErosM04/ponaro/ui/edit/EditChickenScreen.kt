@@ -262,9 +262,7 @@ fun EditChickenScreen(
                 hens = listOf(hen),
                 initialHenId = hen.id,
                 onDismiss = { showClutchDialog = false },
-                onSave = { clutch ->
-                    viewModel.addClutch(clutch.startDay, clutch.endDay, clutch.eggs, clutch.chicks)
-                },
+                onSave = viewModel::addClutch,
             )
         }
     }

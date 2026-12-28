@@ -133,7 +133,7 @@ private fun mergeChickens(
     return ids
 }
 
-/** Inserts imported clutches remapping their hen id; clutches of unknown hens are skipped. */
+/** Inserts imported clutches remapping their hen id; clutches of unknown hens are skipped, incubator ones kept. */
 private fun mergeClutches(
     db: SupportSQLiteDatabase,
     imported: List<Clutch>,
@@ -141,9 +141,9 @@ private fun mergeClutches(
 ): MergeIdMap {
     val ids = MergeIdMap()
     imported.forEach { clutch ->
-        val henId = chickenIds.resolve(clutch.henId) ?: return@forEach
+        val henId = clutch.henId?.let { chickenIds.resolve(it) ?: return@forEach }
         val values = ContentValues().apply {
-            put("henId", henId)
+            putNullableLong("henId", henId)
             put("startDay", clutch.startDay)
             putNullableLong("endDay", clutch.endDay)
             putNullableInt("eggs", clutch.eggs)
