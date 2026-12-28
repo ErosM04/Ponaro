@@ -89,6 +89,7 @@ fun HomeScreen(
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
     onOpenOven: () -> Unit,
+    onOpenTrend: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -208,32 +209,15 @@ fun HomeScreen(
             }
         },
         floatingActionButton = {
-            Column(
-                modifier = Modifier.padding(bottom = bottomInset),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ExtendedFloatingActionButton(
-                    onClick = onOpenOven,
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                    shape = PonaroShape,
-                    elevation = FloatingActionButtonDefaults.elevation(6.dp),
-                    icon = { Icon(PonaroIcons.OvenGen, contentDescription = null) },
-                    text = { Text(stringResource(R.string.nav_oven)) },
-                )
-                if (state.chickens.isNotEmpty()) {
-                    ExtendedFloatingActionButton(
-                        onClick = onAdd,
-                        containerColor = fabContainer,
-                        contentColor = fabContent,
-                        shape = PonaroShape,
-                        elevation = FloatingActionButtonDefaults.elevation(6.dp),
-                        icon = { Icon(Icons.Rounded.Add, contentDescription = null) },
-                        text = { Text(stringResource(R.string.home_add)) },
-                    )
-                }
-            }
+            HomeActionButtons(
+                bottomInset = bottomInset,
+                canAdd = state.chickens.isNotEmpty(),
+                onOpenTrend = onOpenTrend,
+                onOpenOven = onOpenOven,
+                onAdd = onAdd,
+                fabContainer = fabContainer,
+                fabContent = fabContent,
+            )
         },
     ) { padding ->
         if (state.chickens.isEmpty()) {

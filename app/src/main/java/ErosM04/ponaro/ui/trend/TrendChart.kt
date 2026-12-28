@@ -1,0 +1,220 @@
+package ErosM04.ponaro.ui.trend
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ErosM04.ponaro.ui.theme.PonaroShape
+import java.time.Month
+import java.time.format.TextStyle as MonthTextStyle
+import java.util.Locale
+
+/** Card with a smooth curve and filled area for a 24-bucket half-month trend. */
+@Composable
+fun TrendChart(
+    title: String,
+    values: List<Int>,
+    timeOnXAxis: Boolean,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    val textMeasurer = rememberTextMeasurer()
+    val monthLabels = remember {
+        (1..12).map { month ->
+            Month.of(month).getDisplayName(MonthTextStyle.SHORT, Locale.ITALIAN)
+                .replaceFirstChar { it.uppercase(Locale.ITALIAN) }
+        }
+    }
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        shape = PonaroShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(340.dp)
+                    .padding(top = 8.dp),
+            ) {
+                drawTrendChart(
+                    values = values,
+                    timeOnXAxis = timeOnXAxis,
+                    color = color,
+                    fillColor = color.copy(alpha = 0.22f),
+                    gridColor = gridColor,
+                    labelColor = labelColor,
+                    monthLabels = monthLabels,
+                    textMeasurer = textMeasurer,
+                )
+            }
+        }
+    }
+}
+
+/** Draws axes, grid, smooth curve and translucent area inside the current canvas. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
+    values: List<Int>,
+    timeOnXAxis: Boolean,
+    color: Color,
+    fillColor: Color,
+    gridColor: Color,
+    labelColor: Color,
+    monthLabels: List<String>,
+    textMeasurer: TextMeasurer,
+) {
+    val labelStyle = TextStyle(color = labelColor, fontSize = 10.sp)
+    val left = 42.dp.toPx()
+    val right = 14.dp.toPx()
+    val top = 14.dp.toPx()
+    val bottom = 30.dp.toPx()
+    val plotWidth = (size.width - left - right).coerceAtLeast(1f)
+    val plotHeight = (size.height - top - bottom).coerceAtLeast(1f)
+    val plotLeft = left
+    val plotTop = top
+    val plotRight = left + plotWidth
+    val plotBottom = top + plotHeight
+    val maxValue = maxOf(1, values.maxOrNull() ?: 0)
+    val lastIndex = (values.size - 1).coerceAtLeast(1)
+
+    val points = values.mapIndexed { index, value ->
+        val fraction = index.toFloat() / lastIndex
+        val amount = value.toFloat() / maxValue
+        if (timeOnXAxis) {
+            Offset(plotLeft + fraction * plotWidth, plotBottom - amount * plotHeight)
+        } else {
+            Offset(plotLeft + amount * plotWidth, plotTop + fraction * plotHeight)
+        }
+    }
+
+    val ticks = listOf(0, maxValue / 2, maxValue).distinct()
+    ticks.forEach { tick ->
+        val fraction = tick.toFloat() / maxValue
+        if (timeOnXAxis) {
+            val y = plotBottom - fraction * plotHeight
+            drawLine(gridColor, Offset(plotLeft, y), Offset(plotRight, y), strokeWidth = 1.dp.toPx())
+            drawCenteredText(
+                textMeasurer = textMeasurer,
+                text = tick.toString(),
+                center = Offset(plotLeft - 8.dp.toPx(), y),
+                style = labelStyle,
+                alignEnd = true,
+                keepInside = size.height,
+            )
+        } else {
+            val x = plotLeft + fraction * plotWidth
+            drawLine(gridColor, Offset(x, plotTop), Offset(x, plotBottom), strokeWidth = 1.dp.toPx())
+            drawCenteredText(
+                textMeasurer = textMeasurer,
+                text = tick.toString(),
+                center = Offset(x, plotBottom + 14.dp.toPx()),
+                style = labelStyle,
+                alignEnd = false,
+                keepInside = size.width,
+            )
+        }
+    }
+
+    monthLabels.forEachIndexed { monthIndex, label ->
+        val first = points.getOrNull(monthIndex * 2) ?: return@forEachIndexed
+        val second = points.getOrNull(monthIndex * 2 + 1) ?: first
+        if (timeOnXAxis) {
+            val center = Offset((first.x + second.x) / 2f, plotBottom + 14.dp.toPx())
+            drawCenteredText(textMeasurer, label, center, labelStyle, alignEnd = false, keepInside = size.width)
+        } else {
+            val center = Offset(6.dp.toPx(), (first.y + second.y) / 2f)
+            drawCenteredText(textMeasurer, label, center, labelStyle, alignEnd = true, keepInside = size.height)
+        }
+    }
+
+    if (points.size < 2) return
+    val curve = smoothPath(points)
+    val area = Path().apply {
+        addPath(curve)
+        if (timeOnXAxis) {
+            lineTo(points.last().x, plotBottom)
+            lineTo(points.first().x, plotBottom)
+        } else {
+            lineTo(plotLeft, points.last().y)
+            lineTo(plotLeft, points.first().y)
+        }
+        close()
+    }
+    drawPath(area, fillColor)
+    drawPath(
+        path = curve,
+        color = color,
+        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+    points.forEach { point ->
+        drawCircle(color, radius = 2.2.dp.toPx(), center = point)
+    }
+}
+
+/** Builds a Catmull-Rom style smooth path through [points]. */
+internal fun smoothPath(points: List<Offset>): Path {
+    val path = Path()
+    if (points.isEmpty()) return path
+    path.moveTo(points.first().x, points.first().y)
+    for (index in 0 until points.lastIndex) {
+        val p0 = points[(index - 1).coerceAtLeast(0)]
+        val p1 = points[index]
+        val p2 = points[index + 1]
+        val p3 = points[(index + 2).coerceAtMost(points.lastIndex)]
+        path.cubicTo(
+            p1.x + (p2.x - p0.x) / 6f,
+            p1.y + (p2.y - p0.y) / 6f,
+            p2.x - (p3.x - p1.x) / 6f,
+            p2.y - (p3.y - p1.y) / 6f,
+            p2.x,
+            p2.y,
+        )
+    }
+    return path
+}
+
+/** Draws [text] centered at [center]; when [alignEnd] is true the center is the right edge. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCenteredText(
+    textMeasurer: TextMeasurer,
+    text: String,
+    center: Offset,
+    style: TextStyle,
+    alignEnd: Boolean,
+    keepInside: Float,
+) {
+    val layout = textMeasurer.measure(text, style)
+    val x = if (alignEnd) center.x - layout.size.width else center.x - layout.size.width / 2f
+    val rawY = if (alignEnd) center.y - layout.size.height / 2f else center.y - layout.size.height / 2f
+    drawText(
+        textLayoutResult = layout,
+        color = style.color,
+        topLeft = Offset(
+            x.coerceIn(0f, (keepInside - layout.size.width).coerceAtLeast(0f)),
+            rawY.coerceIn(0f, (size.height - layout.size.height).coerceAtLeast(0f)),
+        ),
+    )
+}

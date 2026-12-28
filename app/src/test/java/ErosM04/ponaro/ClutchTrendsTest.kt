@@ -1,0 +1,62 @@
+package ErosM04.ponaro
+
+import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.TREND_BUCKET_COUNT
+import ErosM04.ponaro.data.clutchChicksTrend
+import ErosM04.ponaro.data.clutchCountTrend
+import ErosM04.ponaro.data.halfMonthBucket
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** JVM tests for the half-month clutch trend aggregation. */
+class ClutchTrendsTest {
+
+    /** Verifies half-month buckets split each month on day 15/16. */
+    @Test
+    fun halfMonthBucketsSplitMonthsInTwo() {
+        assertEquals(0, halfMonthBucket(LocalDate.of(2026, 1, 1).toEpochDay()))
+        assertEquals(0, halfMonthBucket(LocalDate.of(2026, 1, 15).toEpochDay()))
+        assertEquals(1, halfMonthBucket(LocalDate.of(2026, 1, 16).toEpochDay()))
+        assertEquals(1, halfMonthBucket(LocalDate.of(2026, 1, 31).toEpochDay()))
+        assertEquals(23, halfMonthBucket(LocalDate.of(2026, 12, 16).toEpochDay()))
+    }
+
+    /** Verifies clutch counts sum the same half-month across different years by start date. */
+    @Test
+    fun clutchCountsUseStartDateAcrossYears() {
+        val clutches = listOf(
+            Clutch(id = 1, henId = 1, startDay = LocalDate.of(2025, 3, 10).toEpochDay()),
+            Clutch(id = 2, henId = 1, startDay = LocalDate.of(2026, 3, 15).toEpochDay()),
+            Clutch(id = 3, henId = 1, startDay = LocalDate.of(2026, 3, 20).toEpochDay()),
+        )
+        val trend = clutchCountTrend(clutches)
+        assertEquals(TREND_BUCKET_COUNT, trend.size)
+        assertEquals(2, trend[4])
+        assertEquals(1, trend[5])
+        assertEquals(3, trend.sum())
+    }
+
+    /** Verifies chick counts use the effective end date and sum chicks by half-month. */
+    @Test
+    fun chickCountsUseEndDateAndChicks() {
+        val clutches = listOf(
+            // Starts in March, default 21 days ends in April first half.
+            Clutch(id = 1, henId = 1, startDay = LocalDate.of(2026, 3, 20).toEpochDay(), chicks = 4),
+            // Explicit end in April second half.
+            Clutch(
+                id = 2,
+                henId = 1,
+                startDay = LocalDate.of(2026, 3, 25).toEpochDay(),
+                endDay = LocalDate.of(2026, 4, 20).toEpochDay(),
+                chicks = 3,
+            ),
+            // Missing chicks count as zero.
+            Clutch(id = 3, henId = 1, startDay = LocalDate.of(2025, 4, 1).toEpochDay(), chicks = null),
+        )
+        val trend = clutchChicksTrend(clutches)
+        assertEquals(4, trend[6])
+        assertEquals(3, trend[7])
+        assertEquals(7, trend.sum())
+    }
+}

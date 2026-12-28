@@ -41,6 +41,7 @@ import ErosM04.ponaro.ui.edit.EditChickenScreen
 import ErosM04.ponaro.ui.home.HomeScreen
 import ErosM04.ponaro.ui.oven.OvenScreen
 import ErosM04.ponaro.ui.settings.SettingsScreen
+import ErosM04.ponaro.ui.trend.TrendScreen
 import ErosM04.ponaro.ui.zones.ZonesScreen
 
 /** App root with tab navigation and bottom bar. */
@@ -156,6 +157,7 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                                 onAdd = { navController.navigate("edit?chickenId=0") },
                                 onEdit = { id -> navController.navigate("edit?chickenId=$id") },
                                 onOpenOven = { navigateTab("oven") },
+                                onOpenTrend = { navController.navigate("trend") },
                                 onOpenSettings = openSettings,
                             )
                         }
@@ -210,6 +212,12 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                                 onOpenSettings = openSettings,
                             )
                         }
+                    }
+                    composable("trend") {
+                        TrendScreen(
+                            repository = repository,
+                            onBack = { navController.popBackStack() },
+                        )
                     }
                     composable("settings") { SettingsScreen(onBack = { navController.popBackStack() }) }
                     composable(

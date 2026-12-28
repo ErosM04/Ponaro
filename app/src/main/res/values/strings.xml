@@ -102,6 +102,7 @@
     <string name="home_oven_text_male">Il gallo sarà spostato nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.</string>
     <string name="home_oven_text_female">La gallina sarà spostata nella schermata Forno. Verranno eliminate tutte le foto tranne la principale.</string>
     <string name="home_oven_confirm">In forno</string>
+    <string name="home_trend">Trend</string>
 
     <string name="home_put_in_oven">Metti in forno</string>
     <string name="home_edit">Modifica</string>
@@ -191,6 +192,12 @@
     <string name="clutch_birth_dates_title_departure">Modificare le date di nascita e di dipartita?</string>
     <string name="clutch_birth_dates_text">Le date di nascita dei polli associati verranno cambiate in %1$s:</string>
     <string name="clutch_birth_dates_text_departure">Le date di nascita dei polli associati verranno cambiate in %1$s. Per mantenere l\'integrità, la data di dipartita dei polli che risulterebbe precedente verrà spostata avanti allo stesso giorno di nascita:</string>
+    <!-- trend -->
+    <string name="trend_title">Trend</string>
+    <string name="trend_back">Indietro</string>
+    <string name="trend_clutches_title">Numero di covate</string>
+    <string name="trend_chicks_title">Numero di pulcini nati</string>
+
     <!-- edit -->
 
     <!-- EditChickenScreen -->

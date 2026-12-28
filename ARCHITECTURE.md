@@ -29,6 +29,7 @@ Caratteristiche principali:
 - Zone con 8 colori fissi e "Zona principale" predefinita, non eliminabile (flag `isMain`) anche se rinominata.
 - Covate con durata di 21 giorni o date personalizzate, nome derivato da covatrice e mese, aggiunta al calendario del dispositivo.
 - Home con ordinamento, tile espandibili e due layout (elenco / griglia 2 colonne); con ordinamento per zona mostra una tile per zona (nome, numero di galline, colore della zona) che può nascondere le galline associate ed è fissabile con un pin, salvato nel DB.
+- Trend accessibile da un FAB in Home (icona Monitoring) che apre una schermata senza bottom bar con due grafici a curva (area sottesa trasparente): numero di covate per metà mese (data di inizio) e numero di pulcini nati per metà mese (data di fine), sommando tutti gli anni. Se lo schermo è più largo che alto o in landscape il tempo è sull'asse delle ascisse, altrimenti sulle ordinate.
 - Forno accessibile da un FAB rosso in Home sopra "Aggiungi": sostituisce Home nella prima voce della bottom bar (Conti resta nell'ultima); il Forno ha un FAB color Aggiungi con icona e testo Home che riporta alla Home. Il cambio Home/Forno resta cambiando scheda ma si azzera chiudendo l'app. Nelle tile delle galline in forno, accanto a Sesso/Fa uova/Età, un box mostra l'importo del movimento Carne/Pollo associato (formato compatto senza decimali inutili, verde se positivo, rosso se negativo, neutro se zero).
 - Conti con sottotitolo "X movimenti", widget Bilancio, nella lista Movimenti, dopo i movimenti, una card resoconto per ogni anno passato che ha movimenti (escluso l'anno corrente): mostra bilancio iniziale/finale cumulativo, entrate e uscite iniziali/finali, numero di movimenti e, per ogni categoria presente, numero di movimenti e bilancio; toccando la card si espande e sotto compaiono i movimenti di quell'anno (nascosti di default), (in tema scuro color/border al 65%, in tema chiaro colori pieni; titolo grande bianco in tema scuro, valore attuale a destra che va sotto il titolo se troppo largo, valore precedente in piccolo sotto e icona Trending Up/Down colorata; in basso una riga "Entrate/Uscite tot." con "X € / Y €" a destra, X entrate in verde e Y uscite in rosso, oppure se non entra due righe separate "Entrate tot." e "Uscite tot."), elenco Movimenti in box con icona categoria (Wheat per Mangime, asset Coil per Carne/Pollo o foto della gallina associata con icona categoria sovraimpressa e immagine attenuata; se la gallina non ha foto resta solo l'icona categoria, icone thematiche bianche in tema scuro e scure in chiaro), data, quantità (kg per Carne/Mangime, assente per Pollo) e prezzo unitario (al kg "10,00 €/kg" se in kg, "X €/l'uno" se a numero) su una riga se entra o una voce per riga se troppo lunga, importo colorato, cestino con conferma e modifica; ricerca, filtri (tipo, categoria, periodo con date Da/A, range di importo assoluto) con limiti ricalcolati sulla lista corrente e che seguono gli estremi, ordinamento per data (default), nome o categoria e direzione; Aggiungi diventa Annulla e apre le categorie Uova, Mangime, Carne, Pollo, Altro; editor con nome prodotto (per Mangime anche "Tipo di mangime" con suggerimenti dai valori già usati e nome finale "Nome prodotto Tipo di mangime"; per Carne/Pollo selettore "Nome pollo (dal Forno)" delle galline in forno con foto; quantità kg per Carne, assente per Pollo), quantità vuota di default (kg per Mangime, slider Numero/Kilogrammi solo per Altro), importo in €, slider Entrata/Uscita rosso/verde con barra sempre piena e pallino color inattivo dentro la barra dal lato dell'opzione non selezionata, campo Data con date picker (default oggi in creazione, modificabile in modifica), errori sotto i singoli campi, tasto Conteggia e Elimina movimento in modifica.
 - Swipe orizzontale tra le schermate principali (Home/Forno, Razze, Zone, Covate, Conti).
@@ -59,6 +60,7 @@ app/src/main/
 │   │   ├── Models.kt                Entity Room (Chicken, Breed, Zone, Clutch, Movement, FeedType, HybridTrait), enum, Converters
 │   │   ├── ChickenFilters.kt        Modello, enum e serializzazione dei filtri galline
 │   │   ├── ChickenFilterEngine.kt   Motore puro `filterChickens`: range, normalizzazione e limiti adattivi
+│   │   ├── ClutchTrends.kt          Bucket di mezzo mese e aggregazione covate/pulcini per la schermata Trend
 │   │   ├── MovementLogic.kt         Modello/motore puro di filtri, ordinamento, importi e quantità dei movimenti
 │   │   ├── ChickenSorting.kt        Ordinamento condiviso Home/Forno, ZoneGroup e raggruppamento per zona
 │   │   ├── PonaroDao.kt             Query e operazioni Room
@@ -86,19 +88,20 @@ app/src/main/
 │   │   ├── components/ChickenFilterFields.kt  FilterSection, ChoiceChip, TriFilterRow
 │   │   ├── components/ChickenFilterDateFields.kt  Campi data "Da"/"A" e calendari con limiti
 │   │   ├── components/Snackbars.kt  PonaroSnackbar (show con dismiss della precedente) e host con l'icona dell'app
-│   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
+│   │   ├── components/PonaroIcons.kt Icone Material Symbols custom (Heart Plus, Oven Gen, Monitoring, Frame Bug, Line End Arrow Notch, Feature Seasonal and Gifts, Mobile, Steppers, GitHub)
 │   │   ├── components/BreedAvatar.kt Miniatura razza (asset predefinito, foto utente o emoji)
 │   │   ├── components/Photos.kt     Sorgenti foto (file/asset), immagine riusabile e viewer fullscreen
 │   │   ├── components/ImageCropperDialog.kt  Ritaglio 4:3 con pan e pinch-zoom
 │   │   ├── components/ChickTile.kt  Tile compatta condivisa da elenco covate e dialog date covata
 │   │   ├── components/ClutchDialog.kt  Dialog creazione/modifica covata condiviso da Covate ed editor gallina
-│   │   ├── home/                    HomeScreen + HomeCards (tile elenco/griglia, dettagli, stato vuoto) + HomeViewModel
+│   │   ├── home/                    HomeScreen + HomeCards (tile elenco/griglia, dettagli, stato vuoto) + HomeActions (FAB Trend/Forno/Aggiungi) + HomeViewModel
 │   │   ├── edit/                    EditChickenScreen + EditChickenComponents + EditChickenPhotoSection + EditChickenFormSections + EditChickenLineageSection + EditChickenViewModel + EditState
 │   │   ├── breeds/                  BreedsScreen + BreedCard + BreedEditorSheet + BreedsViewModel
 │   │   ├── zones/                   ZonesScreen + ZonesViewModel
 │   │   ├── clutches/                ClutchesScreen + ClutchCards + ClutchesViewModel
 │   │   ├── conti/                   ContiScreen + ContiComponents (Bilancio) + YearReportCard + MovementCard + ContiFilterSheet + ContiViewModel + MovementEditorScreen/ViewModel
 │   │   ├── oven/                    OvenScreen + OvenCards (tile Forno, dettagli, stato vuoto) + OvenDialogs (conferma resurrezione) + OvenViewModel (galline mangiate/vendute)
+│   │   ├── trend/                   TrendScreen + TrendChart (curva e area, assi adattivi) + TrendViewModel
 │   │   ├── update/                  UpdateDialogs (dialoghi di aggiornamento)
 │   │   └── settings/                SettingsScreen + SettingsPreferenceSections (tema e default schermate) + SettingsComponents (righe impostazioni) + SettingsDialogs (conferme/errori) + backup/info
 │   ├── update/
@@ -120,6 +123,7 @@ app/src/main/
     ├── MovementLogicTest.kt         Test JVM su movimenti, importi, filtri, ordinamento, resoconti annuali e nomi mangime/ibridi
     ├── ChickenFiltersTest.kt        Test JVM su filtri galline, ascendenza e caratteristiche
     ├── ChickenFiltersRangesTest.kt  Test JVM su range di età, date, covate e limiti adattivi
+    ├── ClutchTrendsTest.kt          Test JVM su bucket di mezzo mese e aggregazione covate/pulcini
     ├── ReleaseNotesTest.kt          Test JVM su parsing e formattazione inline delle note di rilascio
     └── BackupMergeTest.kt           Test JVM su regole pure di unione backup
 ```
@@ -169,6 +173,7 @@ Route in `ui/PonaroNav.kt`:
 | `clutches` | Covate | sì |
 | `conti` | Conti | sì |
 | `oven` | Forno (raggiunto dal FAB rosso di Home o dalla prima voce in modalità Forno) | sì in modalità Forno |
+| `trend` | Trend (raggiunta dal FAB Monitoring in Home, freccia o gesto indietro per tornare) | no |
 | `settings` | Impostazioni (aperta dall'icona ingranaggio in ogni schermata) | no |
 | `edit?chickenId={id}` | Nuova/modifica gallina (`0` = nuova) | no |
 | `movement?category={cat}&movementId={id}` | Nuovo/modifica movimento (`0` = nuovo) | no |
@@ -287,6 +292,10 @@ Nel form di aggiunta/modifica gallina (sia da Home sia da Forno), la sezione Tip
 ### Forno
 
 Dalla tile di una gallina in Home il pulsante Forno (icona `PonaroIcons.OvenGen`, la stessa del FAB Forno, con dialogo di conferma) chiama `PonaroRepository.sendToOven`: imposta `inOven = true`, `deathDate = oggi` e conserva solo la prima foto; i nomi delle foto extra tornano al chiamante per la cancellazione da `PhotoStore`. La Forno mostra solo `inOven = true` con tile grigio chiaro (tema chiaro) o più chiare della surface (tema scuro), data di dipartita nelle tile espanse; la tile espansa non mostra foto, la principale resta solo come miniatura della tile chiusa. Ogni tile ha l'icona Edit che apre la stessa schermata di modifica della Home: per le galline in forno la sezione Foto ha titolo "Foto", mostra la foto attuale senza rimozione/riordino e con Galleria/Scatta che, se c'è già una foto, chiedono conferma prima di sostituirla (quella attuale viene scartata al salvataggio); sotto la data di nascita compare la data di dipartita, con snackbar e azzeramento della selezione se è precedente alla nascita. Il pulsante di resurrezione con l'icona Heart Plus (`PonaroIcons.HeartPlus`) e un dialogo di conferma chiama `resurrect`, che in un'unica transazione elimina l'eventuale movimento associato (`movements.chickenId`, `deleteMovementByChicken`) e azzera `inOven` e `deathDate`; `OvenViewModel` espone `movementChickenIds` e `movementAmounts` (importo del movimento Carne/Pollo per `chickenId`) e, se la gallina ha un movimento associato, il dialogo avvisa che verrà eliminato anche quel movimento nei Conti. Nelle tile (elenco e griglia), nella riga con Sesso/Fa uova/Età compare un box con l'importo del movimento Carne/Pollo associato, se presente: `formatCompactEuro` mostra `10€` per 1000 centesimi, `-4,3€` per -430 (omette la seconda cifra decimale se 0 e entrambe se entrambe 0); il box è verde se l'importo è positivo, rosso se negativo, neutro se zero. I dialoghi di ingresso e uscita dal Forno declinano il testo al maschile ("gallo") o al femminile ("gallina", usato anche per sesso sconosciuto). Il Forno si apre dal FAB rosso in Home (sopra "Aggiungi", icona `PonaroIcons.OvenGen`, titolo "Forno"); in modalità Forno la prima voce della bottom bar diventa Forno (attiva) mentre Conti resta l'ultima voce, il FAB "Aggiungi" non è presente, e il Forno mostra un FAB con gli stessi colori di Aggiungi, icona casa e titolo "Home" che riporta alla modalità normale. L'ordinamento è quello della Home più `DEPARTURE` e senza `ADDED` (un default salvato con `ADDED` ripiega su `NAME`); con `SortBy.ZONE` anche il Forno raggruppa le tile sotto le stesse `ZoneHeaderTile` colorate della Home, con conteggio e nascondi/mostra. Le galline in forno sono escluse da Home, dai picker delle covatrici e dalle new-clutch; in Covate restano visibili con colori dedicati, l'icona Oven Gen accanto al nome e un toggle in app bar che nasconde le loro covate (ma non le galline in forno nate da covate di galline non in forno).
+
+### Trend
+
+`data/ClutchTrends.kt` calcola `halfMonthBucket(epochDay)` (24 bucket: giorni 1-15 e 16-fine mese, indice 0-23) e due aggregazioni su tutti gli anni: `clutchCountTrend` somma 1 per ogni covata nel bucket della data di inizio, `clutchChicksTrend` somma `chicks` (null = 0) nel bucket della data di fine effettiva (`clutchEnd`). `TrendScreen` (`ui/trend/`) usa `TrendViewModel` per osservare tutte le covate e mostra due `TrendChart` in card: curva morbida Catmull-Rom (`smoothPath`) con area sottesa dello stesso colore al 22% di alpha, punti, griglia e etichette dei mesi. La disposizione dipende da `LocalConfiguration`: se la larghezza supera l'altezza o l'orientamento è landscape il tempo è sulle ascisse, altrimenti (portrait o schermo quadrato) sulle ordinate; i mesi sono sull'asse del tempo e i valori sull'altro. La route `trend` non è nella bottom bar e non modifica la modalità Forno; la freccia in alto e il tasto/gesto indietro dello smartphone tornano indietro.
 
 ### Conti e movimenti
 
