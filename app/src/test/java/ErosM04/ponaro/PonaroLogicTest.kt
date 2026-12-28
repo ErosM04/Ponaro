@@ -51,6 +51,7 @@ import ErosM04.ponaro.data.hybridTraitDisplay
 import ErosM04.ponaro.data.merge.MergeIdMap
 import ErosM04.ponaro.data.merge.mergeNameKey
 import ErosM04.ponaro.data.normalizeFeedType
+import ErosM04.ponaro.data.ovenKeptPhotos
 import ErosM04.ponaro.data.normalizeHybridTrait
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
@@ -116,6 +117,17 @@ class PonaroLogicTest {
         assertEquals("Gallo_2", generateChickenName(Sex.MALE, listOf("Gallo_1", "Gallo_3", "Gallina_1")))
         assertEquals("Gallina_2", generateChickenName(Sex.FEMALE, listOf("Gallina_1", "Gallo_2")))
         assertEquals("Gallx_1", generateChickenName(null, emptyList()))
+    }
+
+    /** Verifies that the oven keeps at least the main photo and at most all photos. */
+    @Test
+    fun ovenKeepsRequestedPhotosWithinBounds() {
+        val photos = listOf("a.jpg", "b.jpg", "c.jpg")
+        assertEquals(listOf("a.jpg"), ovenKeptPhotos(photos, 1))
+        assertEquals(listOf("a.jpg", "b.jpg"), ovenKeptPhotos(photos, 2))
+        assertEquals(photos, ovenKeptPhotos(photos, 99))
+        assertEquals(listOf("a.jpg"), ovenKeptPhotos(photos, 0))
+        assertEquals(emptyList<String>(), ovenKeptPhotos(emptyList(), 3))
     }
 
     /** Verifies that automatic names are renamed to the prefix matching the new sex. */

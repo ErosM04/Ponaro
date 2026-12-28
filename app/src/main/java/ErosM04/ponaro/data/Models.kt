@@ -38,6 +38,10 @@ internal fun clutchIsFull(chicks: Int?, associatedChickens: Int): Boolean =
 internal fun chickensWithDepartureBefore(chickens: List<Chicken>, birthDay: Long): List<Chicken> =
     chickens.filter { it.deathDate != null && it.deathDate < birthDay }
 
+/** Returns the photos kept when moving to the oven: at least the main one and at most all of them. */
+internal fun ovenKeptPhotos(photos: List<String>, keepCount: Int): List<String> =
+    photos.take(keepCount.coerceIn(1, photos.size.coerceAtLeast(1)))
+
 /** Returns the increased chick count when adding a chicken to a full clutch, or null when no increase is needed. */
 internal fun clutchChicksAfterAdding(clutch: Clutch, otherChicks: Int): Int? =
     if (clutchIsFull(clutch.chicks, otherChicks)) clutch.chicks?.plus(1) else null

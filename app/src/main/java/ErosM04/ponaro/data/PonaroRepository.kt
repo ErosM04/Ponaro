@@ -133,12 +133,13 @@ class PonaroRepository(private val db: PonaroDatabase) {
     }
 
     /**
-     * Marks a chicken as eaten/sold, keeping only its main photo.
+     * Marks a chicken as eaten/sold, keeping the first [keepCount] photos (default 1, the main photo).
      * Returns the extra photo file names the caller must delete.
      */
-    suspend fun sendToOven(chicken: Chicken, day: Long): List<String> {
-        val extra = chicken.photos.drop(1)
-        dao.updateChicken(chicken.copy(inOven = true, deathDate = day, photos = chicken.photos.take(1)))
+    suspend fun sendToOven(chicken: Chicken, day: Long, keepCount: Int = 1): List<String> {
+        val kept = ovenKeptPhotos(chicken.photos, keepCount)
+        val extra = chicken.photos.drop(kept.size)
+        dao.updateChicken(chicken.copy(inOven = true, deathDate = day, photos = kept))
         return extra
     }
 

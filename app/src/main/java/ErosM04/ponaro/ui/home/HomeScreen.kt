@@ -348,16 +348,11 @@ fun HomeScreen(
     }
 
     pendingOven?.let { chicken ->
-        val male = chicken.sex == Sex.MALE
-        ConfirmDialog(
-            title = stringResource(R.string.home_oven_title, chicken.name),
-            text = stringResource(
-                if (male) R.string.home_oven_text_male else R.string.home_oven_text_female,
-            ),
-            confirmLabel = stringResource(R.string.home_oven_confirm),
-            onConfirm = {
+        OvenSendDialog(
+            chicken = chicken,
+            onConfirm = { keepPhotos ->
                 scope.launch {
-                    val extra = repository.sendToOven(chicken, LocalDate.now().toEpochDay())
+                    val extra = repository.sendToOven(chicken, LocalDate.now().toEpochDay(), keepPhotos)
                     extra.forEach { PhotoStore.delete(context, it) }
                 }
             },
