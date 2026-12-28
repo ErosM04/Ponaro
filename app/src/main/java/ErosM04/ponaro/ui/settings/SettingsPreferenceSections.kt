@@ -6,13 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
@@ -79,13 +81,16 @@ internal fun PhotoSaveSettingsSection(
         stringResource(R.string.settings_section_photo_save),
         spacing = 2.dp,
         headerTrailing = {
-            IconButton(onClick = onInfo) {
-                Icon(
-                    Icons.Rounded.Info,
-                    contentDescription = stringResource(R.string.settings_photo_info_cd),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
+            Icon(
+                Icons.Rounded.Info,
+                contentDescription = stringResource(R.string.settings_photo_info_cd),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onInfo)
+                    .padding(4.dp),
+            )
         },
     ) {
         SettingsAction(

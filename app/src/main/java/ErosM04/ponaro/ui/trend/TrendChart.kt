@@ -93,7 +93,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     halfMonthLabels: List<String>,
     textMeasurer: TextMeasurer,
 ) {
-    val labelStyle = TextStyle(color = labelColor, fontSize = 9.sp)
+    val labelStyle = TextStyle(color = labelColor, fontSize = 11.sp)
     val valueStyle = TextStyle(color = labelColor, fontSize = 10.sp)
     val left = (if (timeOnXAxis) 42.dp else 76.dp).toPx()
     val right = 14.dp.toPx()
