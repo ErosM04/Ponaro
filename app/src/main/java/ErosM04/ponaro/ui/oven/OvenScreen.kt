@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -64,6 +63,7 @@ import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.Sex
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.filterChickens
+import ErosM04.ponaro.ui.components.AssetIcon
 import ErosM04.ponaro.ui.components.ChickenFilterButton
 import ErosM04.ponaro.ui.components.ChickenFilterSheet
 import ErosM04.ponaro.ui.components.ChickenFiltersSaver
@@ -227,7 +227,7 @@ fun OvenScreen(
                 shape = PonaroShape,
                 elevation = FloatingActionButtonDefaults.elevation(6.dp),
                 modifier = Modifier.padding(bottom = bottomInset),
-                icon = { Icon(Icons.Rounded.Home, contentDescription = null) },
+                icon = { AssetIcon("icons/chicken-coop.png", null, Modifier.size(24.dp), fabContent) },
                 text = { Text(stringResource(R.string.nav_home)) },
             )
         },

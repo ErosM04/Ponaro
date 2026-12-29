@@ -9,10 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 
 /** Incubator icon loaded from the bundled asset and tinted for the current theme. */
 @Composable
@@ -21,12 +18,11 @@ fun IncubatorIcon(
     tint: Color = MaterialTheme.colorScheme.onSurface,
     contentDescription: String? = null,
 ) {
-    AsyncImage(
-        model = "file:///android_asset/icons/egg-incubator.png",
+    AssetIcon(
+        path = "icons/egg-incubator.png",
         contentDescription = contentDescription,
-        colorFilter = ColorFilter.tint(tint),
-        contentScale = ContentScale.Fit,
         modifier = modifier,
+        tint = tint,
     )
 }
 

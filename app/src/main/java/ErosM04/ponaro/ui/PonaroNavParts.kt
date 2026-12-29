@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.Egg
-import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,16 +50,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.ui.components.AssetIcon
 import ErosM04.ponaro.ui.components.PonaroIcons
 
-/** Bottom bar navigation destination. */
+/** Bottom bar navigation destination: either a vector icon or a bundled asset icon. */
 internal data class Destination(
     val route: String,
     @StringRes val labelRes: Int,
-    val icon: ImageVector,
+    val icon: ImageVector? = null,
+    val assetIcon: String? = null,
 )
 
-internal val homeDestination = Destination("home", R.string.nav_home, Icons.Rounded.Home)
+internal val homeDestination = Destination(
+    "home",
+    R.string.nav_home,
+    assetIcon = "icons/chicken-coop.png",
+)
 internal val ovenDestination = Destination("oven", R.string.nav_oven, PonaroIcons.OvenGen)
 internal val topLevel = listOf(
     homeDestination,
@@ -161,12 +166,21 @@ internal fun RowScope.NavItem(destination: Destination, selected: Boolean, onCli
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                destination.icon,
-                contentDescription = label,
-                tint = contentColor,
-                modifier = Modifier.size(24.dp),
-            )
+            if (destination.assetIcon != null) {
+                AssetIcon(
+                    path = destination.assetIcon,
+                    contentDescription = label,
+                    modifier = Modifier.size(24.dp),
+                    tint = contentColor,
+                )
+            } else {
+                Icon(
+                    destination.icon!!,
+                    contentDescription = label,
+                    tint = contentColor,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
         Spacer(Modifier.height(4.dp))
         NavLabel(

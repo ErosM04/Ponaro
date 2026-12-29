@@ -38,8 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -50,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
@@ -59,6 +56,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.YearReport
 import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.formatSignedEuro
+import ErosM04.ponaro.ui.components.AssetIcon
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.amountColor
@@ -76,18 +74,12 @@ internal fun MovementCategoryIcon(
     tint: Color = categoryIconTint(),
 ) {
     val asset = when (category) {
-        MovementCategory.MEAT -> "file:///android_asset/icons/meat.png"
-        MovementCategory.CHICKEN -> "file:///android_asset/icons/chicken.png"
+        MovementCategory.MEAT -> "icons/meat.png"
+        MovementCategory.CHICKEN -> "icons/chicken.png"
         else -> null
     }
     if (asset != null) {
-        AsyncImage(
-            model = asset,
-            contentDescription = null,
-            modifier = modifier,
-            colorFilter = ColorFilter.tint(tint),
-            contentScale = ContentScale.Fit,
-        )
+        AssetIcon(asset, contentDescription = null, modifier = modifier, tint = tint)
     } else {
         Icon(
             when (category) {

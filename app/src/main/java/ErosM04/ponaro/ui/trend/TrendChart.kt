@@ -25,7 +25,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -33,7 +32,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -44,8 +42,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.halfMonthDayRange
+import ErosM04.ponaro.ui.components.AssetIcon
 import ErosM04.ponaro.ui.theme.PonaroShape
 import java.time.Month
 import java.time.format.TextStyle as MonthTextStyle
@@ -89,12 +87,11 @@ fun TrendChart(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                AsyncImage(
-                    model = "file:///android_asset/$iconPath",
+                AssetIcon(
+                    path = iconPath,
                     contentDescription = null,
-                    colorFilter = ColorFilter.tint(color),
-                    contentScale = ContentScale.Fit,
                     modifier = Modifier.size(26.dp),
+                    tint = color,
                 )
                 Text(title, style = MaterialTheme.typography.titleMedium)
             }
