@@ -11,6 +11,7 @@ import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.centsToInput
+import ErosM04.ponaro.data.chickenMovementName
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
 import ErosM04.ponaro.data.eatenMeatAmountCents
@@ -134,9 +135,13 @@ class MovementEditorViewModel(
     /** Sets the feed type (Feed category only). */
     fun setFeedType(value: String) = _state.update { it.copy(feedType = value) }
 
-    /** Associates the chosen chicken in the oven (Meat/Chicken only) and uses its name. */
-    fun selectChicken(chicken: Chicken?) = _state.update {
-        it.copy(chickenId = chicken?.id, name = chicken?.name.orEmpty(), nameError = null)
+    /** Associates the chosen chicken in the oven (Meat/Eaten/Chicken) and builds its movement name. */
+    fun selectChicken(chicken: Chicken?) = _state.update { state ->
+        state.copy(
+            chickenId = chicken?.id,
+            name = chicken?.let { chickenMovementName(state.category, it.name) }.orEmpty(),
+            nameError = null,
+        )
     }
 
     /** Sets the quantity text. */

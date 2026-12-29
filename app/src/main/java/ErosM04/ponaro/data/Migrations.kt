@@ -169,5 +169,14 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_movements_feedType` ON `movements` (`feedType`)")
         db.execSQL("DROP TABLE IF EXISTS `feed_types`")
         db.execSQL("DROP TABLE IF EXISTS `hybrid_traits`")
+        db.execSQL(
+            "UPDATE `movements` SET `name` = 'Carne di ' || `name` " +
+                "WHERE `category` = 'MEAT' AND `name` NOT LIKE 'Carne di %' " +
+                "AND `name` NOT LIKE 'Vend. Carne di %' AND `name` NOT LIKE 'Acq. Carne di %'",
+        )
+        db.execSQL(
+            "UPDATE `movements` SET `name` = 'Pranzo con ' || `name` " +
+                "WHERE `category` = 'EATEN' AND `name` NOT LIKE 'Pranzo con %'",
+        )
     }
 }

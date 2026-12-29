@@ -39,8 +39,10 @@ class PonaroRepository(private val db: PonaroDatabase) {
         } else {
             null
         }
+        val baseName = normalizedMovementName(movement.category, movement.name)
         val value = if (movement.category == MovementCategory.EATEN) {
             movement.copy(
+                name = baseName,
                 feedType = null,
                 isKg = true,
                 amountCents = eatenMeatAmountCents(
@@ -49,7 +51,7 @@ class PonaroRepository(private val db: PonaroDatabase) {
                 ),
             )
         } else {
-            movement.copy(feedType = feedType)
+            movement.copy(name = baseName, feedType = feedType)
         }
         return if (value.id == 0L) dao.insertMovement(value) else {
             dao.updateMovement(value)

@@ -55,6 +55,26 @@ fun eatenMeatPriceCents(settings: AppSettings?): Long =
 fun eatenMeatAmountCents(quantityKg: Double, valueCentsPerKg: Long): Long =
     round(quantityKg * valueCentsPerKg).toLong()
 
+/** Prefix stored in Meat movement names before the chicken name. */
+const val MEAT_MOVEMENT_PREFIX = "Carne di "
+
+/** Prefix stored in Eaten movement names before the chicken name. */
+const val EATEN_MOVEMENT_PREFIX = "Pranzo con "
+
+/** Builds the stored movement name from the chicken name for chicken-linked categories. */
+fun chickenMovementName(category: MovementCategory, chickenName: String): String = when (category) {
+    MovementCategory.MEAT -> "$MEAT_MOVEMENT_PREFIX$chickenName"
+    MovementCategory.EATEN -> "$EATEN_MOVEMENT_PREFIX$chickenName"
+    else -> chickenName
+}
+
+/** Ensures Meat and Eaten stored names carry their category prefix without duplicating it. */
+fun normalizedMovementName(category: MovementCategory, name: String): String = when (category) {
+    MovementCategory.MEAT -> if (name.startsWith(MEAT_MOVEMENT_PREFIX)) name else "$MEAT_MOVEMENT_PREFIX$name"
+    MovementCategory.EATEN -> if (name.startsWith(EATEN_MOVEMENT_PREFIX)) name else "$EATEN_MOVEMENT_PREFIX$name"
+    else -> name
+}
+
 /** Lowercase key with collapsed whitespace for a feed type. */
 fun normalizeFeedType(input: String): String =
     input.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ITALIAN)

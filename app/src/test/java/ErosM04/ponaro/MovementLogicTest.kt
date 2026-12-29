@@ -28,6 +28,7 @@ import ErosM04.ponaro.data.chickensWithDepartureBefore
 import ErosM04.ponaro.data.clutchChicksAfterAdding
 import ErosM04.ponaro.data.clutchIsFull
 import ErosM04.ponaro.data.centsToInput
+import ErosM04.ponaro.data.chickenMovementName
 import ErosM04.ponaro.data.customCollisionBreedName
 import ErosM04.ponaro.data.decodeMovementFilters
 import ErosM04.ponaro.data.defaultIncome
@@ -56,6 +57,7 @@ import ErosM04.ponaro.data.merge.mergeNameKey
 import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.normalizeHybridTrait
 import ErosM04.ponaro.data.normalizeSuggestions
+import ErosM04.ponaro.data.normalizedMovementName
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import ErosM04.ponaro.data.merge.resolveImportedAncestry
@@ -134,8 +136,19 @@ class MovementLogicTest {
         assertEquals(1250L, eatenMeatPriceCents(AppSettings(eatenMeatValueCents = 1250)))
         assertEquals(900L, eatenMeatAmountCents(1.5, 600))
         assertEquals(0L, eatenMeatAmountCents(0.0001, 600))
-        val eaten = Movement(category = MovementCategory.EATEN, name = "Gallina_1", amountCents = 900)
-        assertEquals("Gallina_1", movementDisplayName(eaten, "Vend.", "Acq."))
+        assertEquals("Carne di Gallina_1", chickenMovementName(MovementCategory.MEAT, "Gallina_1"))
+        assertEquals("Pranzo con Gallina_1", chickenMovementName(MovementCategory.EATEN, "Gallina_1"))
+        assertEquals("Gallina_1", chickenMovementName(MovementCategory.CHICKEN, "Gallina_1"))
+        assertEquals("Carne di Gallina_1", normalizedMovementName(MovementCategory.MEAT, "Gallina_1"))
+        assertEquals("Carne di Gallina_1", normalizedMovementName(MovementCategory.MEAT, "Carne di Gallina_1"))
+        assertEquals("Pranzo con Gallina_1", normalizedMovementName(MovementCategory.EATEN, "Gallina_1"))
+        assertEquals("Pranzo con Gallina_1", normalizedMovementName(MovementCategory.EATEN, "Pranzo con Gallina_1"))
+        val eaten = Movement(category = MovementCategory.EATEN, name = "Pranzo con Gallina_1", amountCents = 900)
+        assertEquals("Pranzo con Gallina_1", movementDisplayName(eaten, "Vend.", "Acq."))
+        val meatSold = Movement(category = MovementCategory.MEAT, name = "Carne di Gallina_1", amountCents = 900)
+        assertEquals("Vend. Carne di Gallina_1", movementDisplayName(meatSold, "Vend.", "Acq."))
+        val meatBought = Movement(category = MovementCategory.MEAT, name = "Carne di Gallina_1", amountCents = -900)
+        assertEquals("Acq. Carne di Gallina_1", movementDisplayName(meatBought, "Vend.", "Acq."))
     }
 
     /** Verifies that feed type names normalize and combine. */
