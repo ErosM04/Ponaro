@@ -12,8 +12,8 @@ internal object BackupMerge {
 
     /**
      * Migrates the staged backup database, copies its photos and inserts its rows into [database].
-     * Existing zones and breeds with the same name are reused; all imported chickens, clutches,
-     * movements, feed types and hybrid traits are added with remapped ids. Current settings remain.
+     * Existing zones and breeds with the same name are reused; all imported chickens, clutches and
+     * movements are added with remapped ids. Current settings remain.
      */
     suspend fun merge(
         context: Context,

@@ -234,12 +234,6 @@ enum class MovementCategory(@StringRes val labelRes: Int) {
             childColumns = ["chickenId"],
             onDelete = ForeignKey.SET_NULL,
         ),
-        ForeignKey(
-            entity = FeedType::class,
-            parentColumns = ["name"],
-            childColumns = ["feedType"],
-            onDelete = ForeignKey.NO_ACTION,
-        ),
     ],
     indices = [Index(value = ["chickenId"], unique = true), Index(value = ["feedType"])],
 )
@@ -258,18 +252,6 @@ data class Movement(
     val chickenId: Long? = null,
     /** Lowercase feed type key (Feed only), appended to [name] for the title; null when absent. */
     val feedType: String? = null,
-)
-
-/** Feed type already entered, stored in lowercase for case-insensitive comparison. */
-@Entity(tableName = "feed_types")
-data class FeedType(
-    @PrimaryKey val name: String,
-)
-
-/** Particularity already used for a hybrid chicken, stored in lowercase for case-insensitive comparison. */
-@Entity(tableName = "hybrid_traits")
-data class HybridTrait(
-    @PrimaryKey val name: String,
 )
 
 /** Global settings stored in the database. */

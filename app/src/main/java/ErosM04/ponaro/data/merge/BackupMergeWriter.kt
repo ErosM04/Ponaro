@@ -16,7 +16,6 @@ internal fun insertMerged(db: SupportSQLiteDatabase, imported: ImportedData) {
     val chickenIds = mergeChickens(db, imported.chickens, zoneIds, breedIds)
     val clutchIds = mergeClutches(db, imported.clutches, chickenIds)
     linkChickenReferences(db, imported.chickens, chickenIds, clutchIds)
-    mergeFeedAndTraits(db, imported)
     mergeMovements(db, imported.movements, chickenIds)
 }
 
@@ -173,17 +172,6 @@ private fun linkChickenReferences(
                 arrayOf<Any?>(broody, clutch, id),
             )
         }
-    }
-}
-
-/** Adds imported feed types and hybrid traits, ignoring duplicates by primary key. */
-private fun mergeFeedAndTraits(db: SupportSQLiteDatabase, imported: ImportedData) {
-    val feedTypes = (imported.feedTypes + imported.movements.mapNotNull { it.feedType }).distinct()
-    feedTypes.forEach { name ->
-        db.execSQL("INSERT OR IGNORE INTO feed_types (name) VALUES (?)", arrayOf(name))
-    }
-    imported.hybridTraits.forEach { name ->
-        db.execSQL("INSERT OR IGNORE INTO hybrid_traits (name) VALUES (?)", arrayOf(name))
     }
 }
 

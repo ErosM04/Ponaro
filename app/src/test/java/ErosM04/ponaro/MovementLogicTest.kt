@@ -52,6 +52,7 @@ import ErosM04.ponaro.data.merge.MergeIdMap
 import ErosM04.ponaro.data.merge.mergeNameKey
 import ErosM04.ponaro.data.normalizeFeedType
 import ErosM04.ponaro.data.normalizeHybridTrait
+import ErosM04.ponaro.data.normalizeSuggestions
 import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.data.parseQuantity
 import ErosM04.ponaro.data.merge.resolveImportedAncestry
@@ -324,6 +325,22 @@ class MovementLogicTest {
         assertEquals("cresta a farfalla", normalizeHybridTrait("  Cresta   A Farfalla "))
         assertEquals("Cresta a farfalla", hybridTraitDisplay("CRESTA a farfalla"))
         assertEquals("", normalizeHybridTrait("   "))
+    }
+
+    /** Verifies that derived suggestions are normalized, deduplicated and sorted. */
+    @Test
+    fun suggestionsAreNormalizedDeduplicatedAndSorted() {
+        assertEquals(
+            listOf("mais", "mais bio"),
+            normalizeSuggestions(listOf(" Mais ", "MAIS", "mais bio", "   "), ::normalizeFeedType),
+        )
+        assertEquals(
+            listOf("cresta a farfalla", "piumaggio riccio"),
+            normalizeSuggestions(
+                listOf("Cresta A Farfalla", " piumaggio   riccio", "cresta  a farfalla"),
+                ::normalizeHybridTrait,
+            ),
+        )
     }
 
     /** Verifies that compact euro omits zero decimals. */

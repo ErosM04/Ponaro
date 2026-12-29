@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import ErosM04.ponaro.util.clutchBirthDayChanged
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.generateChickenName
+import kotlinx.coroutines.flow.map
 
 /** Central repository for data access and modifications. */
 class PonaroRepository(private val db: PonaroDatabase) {
@@ -23,38 +24,30 @@ class PonaroRepository(private val db: PonaroDatabase) {
     fun clutchesOf(henId: Long) = dao.clutchesOf(henId)
     /** Observes all movements. */
     fun movements() = dao.movements()
-    /** Observes feed types already used. */
-    fun feedTypes() = dao.feedTypes()
-    /** Observes particularities already used for hybrid chickens. */
-    fun hybridTraits() = dao.hybridTraits()
+    /** Observes feed types already used by movements, normalized and sorted. */
+    fun feedTypes() = dao.feedTypes().map { normalizeSuggestions(it, ::normalizeFeedType) }
+    /** Observes particularities already used by hybrid chickens, normalized and sorted. */
+    fun hybridTraits() = dao.hybridTraits().map { normalizeSuggestions(it, ::normalizeHybridTrait) }
 
     /** Returns a movement by identifier. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
 
-    /** Saves a new or existing movement, remembers the feed type used, and removes those no longer referenced. */
-    suspend fun saveMovement(movement: Movement): Long = db.withTransaction {
+    /** Saves a new or existing movement with its normalized feed type. */
+    suspend fun saveMovement(movement: Movement): Long {
         val feedType = if (movement.category == MovementCategory.FEED) {
             normalizeFeedType(movement.feedType.orEmpty()).takeIf { it.isNotEmpty() }
         } else {
             null
         }
         val value = movement.copy(feedType = feedType)
-        if (feedType != null) {
-            dao.insertFeedType(FeedType(feedType))
-        }
-        val id = if (value.id == 0L) dao.insertMovement(value) else {
+        return if (value.id == 0L) dao.insertMovement(value) else {
             dao.updateMovement(value)
             value.id
         }
-        dao.deleteUnusedFeedTypes()
-        id
     }
 
-    /** Deletes a movement and feed types left without movements. */
-    suspend fun deleteMovement(movement: Movement) = db.withTransaction {
-        dao.deleteMovement(movement)
-        dao.deleteUnusedFeedTypes()
-    }
+    /** Deletes a movement. */
+    suspend fun deleteMovement(movement: Movement) = dao.deleteMovement(movement)
 
     /** Observes global settings. */
     fun settings() = dao.settings()
@@ -94,9 +87,6 @@ class PonaroRepository(private val db: PonaroDatabase) {
         if (value.zoneId == null) {
             value = value.copy(zoneId = dao.mainZoneId() ?: dao.firstZoneId())
         }
-        val hybrid = value.breedId?.let { dao.breedOnce(it) }?.isHybrid == true
-        val trait = if (hybrid) normalizeHybridTrait(value.particolarita.orEmpty()).takeIf { it.isNotEmpty() } else null
-        if (trait != null) dao.insertHybridTrait(HybridTrait(trait))
         val originClutchId = value.originClutchId
         if (originClutchId != null) {
             val clutch = dao.clutchOnce(originClutchId)
@@ -106,23 +96,12 @@ class PonaroRepository(private val db: PonaroDatabase) {
                 if (newChicks != null) dao.updateClutch(clutch.copy(chicks = newChicks))
             }
         }
-        val id = if (value.id == 0L) {
+        if (value.id == 0L) {
             dao.insertChicken(value)
         } else {
             dao.updateChicken(value)
             value.id
         }
-        deleteUnusedHybridTraits()
-        id
-    }
-
-    /** Deletes hybrid particularities not referenced by any hybrid chicken. */
-    private suspend fun deleteUnusedHybridTraits() {
-        val referenced = dao.hybridChickenParticolarita()
-            .map(::normalizeHybridTrait)
-            .filter { it.isNotEmpty() }
-            .toSet()
-        dao.allHybridTraitsOnce().filter { it !in referenced }.forEach { dao.deleteHybridTrait(it) }
     }
 
     /**
@@ -158,7 +137,6 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.deleteClutchesOf(id)
         dao.clearBroodyHen(id)
         dao.deleteChicken(id)
-        deleteUnusedHybridTraits()
         chicken.photos
     }
 
@@ -237,7 +215,6 @@ class PonaroRepository(private val db: PonaroDatabase) {
         dao.clearAncestry1(breed.id)
         dao.clearAncestry2(breed.id)
         dao.deleteBreed(breed)
-        deleteUnusedHybridTraits()
     }
 
     /** Saves a new or existing zone. */

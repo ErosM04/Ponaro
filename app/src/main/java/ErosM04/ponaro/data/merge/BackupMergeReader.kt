@@ -17,8 +17,6 @@ internal data class ImportedData(
     val clutches: List<Clutch>,
     val chickens: List<Chicken>,
     val movements: List<Movement>,
-    val feedTypes: List<String>,
-    val hybridTraits: List<String>,
 )
 
 /** Reads every row of the migrated import database. */
@@ -175,15 +173,7 @@ internal fun readImported(db: SupportSQLiteDatabase): ImportedData {
             )
         }
     }
-    val feedTypes = mutableListOf<String>()
-    db.query("SELECT name FROM feed_types ORDER BY name").use { c ->
-        while (c.moveToNext()) feedTypes += c.getString(0)
-    }
-    val hybridTraits = mutableListOf<String>()
-    db.query("SELECT name FROM hybrid_traits ORDER BY name").use { c ->
-        while (c.moveToNext()) hybridTraits += c.getString(0)
-    }
-    return ImportedData(zones, breeds, clutches, chickens, movements, feedTypes, hybridTraits)
+    return ImportedData(zones, breeds, clutches, chickens, movements)
 }
 
 /** Reads a nullable long column. */

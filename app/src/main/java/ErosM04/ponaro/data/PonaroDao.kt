@@ -3,7 +3,6 @@ package ErosM04.ponaro.data
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -80,40 +79,20 @@ interface PonaroDao {
     @Query("DELETE FROM movements WHERE chickenId = :chickenId")
     suspend fun deleteMovementByChicken(chickenId: Long)
 
-    /** List of feed types already used, case-insensitive. */
-    @Query("SELECT name FROM feed_types ORDER BY name COLLATE NOCASE")
+    /** List of feed types already used by Feed movements, case-insensitive. */
+    @Query(
+        "SELECT DISTINCT feedType FROM movements " +
+            "WHERE category = 'FEED' AND feedType IS NOT NULL AND feedType != '' " +
+            "ORDER BY feedType COLLATE NOCASE",
+    )
     fun feedTypes(): Flow<List<String>>
 
-    /** Saves a feed type ignoring duplicates. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertFeedType(feedType: FeedType)
-
-    /** Deletes feed types not referenced by any movement. */
-    @Query("DELETE FROM feed_types WHERE NOT EXISTS (SELECT 1 FROM movements WHERE movements.feedType = feed_types.name)")
-    suspend fun deleteUnusedFeedTypes()
-
-    /** List of particularities already used for hybrid chickens, case-insensitive. */
-    @Query("SELECT name FROM hybrid_traits ORDER BY name COLLATE NOCASE")
-    fun hybridTraits(): Flow<List<String>>
-
-    /** Returns all saved hybrid particularities. */
-    @Query("SELECT name FROM hybrid_traits")
-    suspend fun allHybridTraitsOnce(): List<String>
-
-    /** Saves a hybrid particularity ignoring duplicates. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertHybridTrait(trait: HybridTrait)
-
-    /** Deletes a hybrid particularity that is no longer referenced. */
-    @Query("DELETE FROM hybrid_traits WHERE name = :name")
-    suspend fun deleteHybridTrait(name: String)
-
-    /** Particularity of chickens using a hybrid breed. */
+    /** Particularities already used by chickens with a hybrid breed. */
     @Query(
-        "SELECT c.particolarita FROM chickens c JOIN breeds b ON c.breedId = b.id " +
-            "WHERE b.isHybrid = 1 AND c.particolarita IS NOT NULL",
+        "SELECT DISTINCT c.particolarita FROM chickens c JOIN breeds b ON c.breedId = b.id " +
+            "WHERE b.isHybrid = 1 AND c.particolarita IS NOT NULL AND TRIM(c.particolarita) != ''",
     )
-    suspend fun hybridChickenParticolarita(): List<String>
+    fun hybridTraits(): Flow<List<String>>
 
     /** Observes global settings. */
     @Query("SELECT * FROM app_settings WHERE id = 1")

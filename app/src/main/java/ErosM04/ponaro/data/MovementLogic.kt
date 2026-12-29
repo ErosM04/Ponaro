@@ -61,6 +61,10 @@ fun normalizeHybridTrait(input: String): String = normalizeFeedType(input)
 /** Display text for a hybrid trait: first letter of the first word capitalized. */
 fun hybridTraitDisplay(input: String): String = feedTypeDisplay(input)
 
+/** Normalizes, drops blanks, deduplicates and sorts suggestion values stored in the DB. */
+internal fun normalizeSuggestions(values: List<String>, normalize: (String) -> String): List<String> =
+    values.map(normalize).filter { it.isNotEmpty() }.distinct().sorted()
+
 /** Joins product name and feed type into a single name. */
 fun feedMovementName(productName: String, feedType: String): String =
     listOf(productName.trim(), feedTypeDisplay(feedType))

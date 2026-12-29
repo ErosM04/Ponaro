@@ -134,9 +134,9 @@ internal val MIGRATION_12_13 = object : Migration(12, 13) {
     }
 }
 
-/** Allows clutches without a hen and stores the incubator as a broody option. */
+/** Allows incubator clutches and broody incubator, and derives suggestions from source rows. */
 internal val MIGRATION_13_14 = object : Migration(13, 14) {
-    /** Recreates clutches with nullable henId and adds the incubator broody flag to chickens. */
+    /** Rebuilds clutches and movements, adds the incubator flag and drops suggestion tables. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `chickens` ADD COLUMN `broodyIsIncubator` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("PRAGMA defer_foreign_keys = ON")
@@ -152,5 +152,21 @@ internal val MIGRATION_13_14 = object : Migration(13, 14) {
         db.execSQL("DROP TABLE IF EXISTS `clutches`")
         db.execSQL("ALTER TABLE `clutches_new` RENAME TO `clutches`")
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_clutches_henId` ON `clutches` (`henId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `movements_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`category` TEXT NOT NULL, `name` TEXT NOT NULL, `quantity` REAL NOT NULL, `isKg` INTEGER NOT NULL, " +
+                "`amountCents` INTEGER NOT NULL, `date` INTEGER NOT NULL, `chickenId` INTEGER, `feedType` TEXT, " +
+                "FOREIGN KEY(`chickenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        )
+        db.execSQL(
+            "INSERT INTO `movements_new` (`id`, `category`, `name`, `quantity`, `isKg`, `amountCents`, `date`, `chickenId`, `feedType`) " +
+                "SELECT `id`, `category`, `name`, `quantity`, `isKg`, `amountCents`, `date`, `chickenId`, `feedType` FROM `movements`",
+        )
+        db.execSQL("DROP TABLE IF EXISTS `movements`")
+        db.execSQL("ALTER TABLE `movements_new` RENAME TO `movements`")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_movements_chickenId` ON `movements` (`chickenId`)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_movements_feedType` ON `movements` (`feedType`)")
+        db.execSQL("DROP TABLE IF EXISTS `feed_types`")
+        db.execSQL("DROP TABLE IF EXISTS `hybrid_traits`")
     }
 }
