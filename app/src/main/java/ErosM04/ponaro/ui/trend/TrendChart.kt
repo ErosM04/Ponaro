@@ -125,12 +125,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     val plotTop = top
     val plotRight = left + plotWidth
     val plotBottom = top + plotHeight
-    val maxValue = maxOf(1, values.maxOrNull() ?: 0)
+    val ticks = trendAxisTicks(values.maxOrNull() ?: 0)
+    val axisMax = ticks.last()
     val lastIndex = (values.size - 1).coerceAtLeast(1)
 
     val points = values.mapIndexed { index, value ->
         val fraction = index.toFloat() / lastIndex
-        val amount = value.toFloat() / maxValue
+        val amount = value.toFloat() / axisMax
         if (timeOnXAxis) {
             Offset(plotLeft + fraction * plotWidth, plotBottom - amount * plotHeight)
         } else {
@@ -138,9 +139,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
         }
     }
 
-    val ticks = listOf(0, maxValue / 2, maxValue).distinct()
     ticks.forEach { tick ->
-        val fraction = tick.toFloat() / maxValue
+        val fraction = tick.toFloat() / axisMax
         if (timeOnXAxis) {
             val y = plotBottom - fraction * plotHeight
             drawLine(gridColor, Offset(plotLeft, y), Offset(plotRight, y), strokeWidth = 1.dp.toPx())
@@ -206,6 +206,26 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
     points.forEach { point ->
         drawCircle(color, radius = 2.2.dp.toPx(), center = point)
     }
+}
+
+/** Builds evenly spaced integer value-axis ticks (about 5 intervals) with a rounded top. */
+internal fun trendAxisTicks(maxValue: Int): List<Int> {
+    val max = maxValue.coerceAtLeast(0)
+    if (max == 0) return listOf(0, 1)
+    val rough = max / 5.0
+    var magnitude = 1.0
+    while (magnitude * 10 <= rough) magnitude *= 10
+    val normalized = rough / magnitude
+    val nice = when {
+        normalized <= 1 -> 1
+        normalized <= 2 -> 2
+        normalized <= 3 -> 3
+        normalized <= 5 -> 5
+        else -> 10
+    }
+    val step = (nice * magnitude).toInt().coerceAtLeast(1)
+    val axisMax = ((max + step - 1) / step) * step
+    return (0..axisMax step step).toList()
 }
 
 /** Builds a Catmull-Rom style smooth path through [points], clamped inside the plot bounds. */

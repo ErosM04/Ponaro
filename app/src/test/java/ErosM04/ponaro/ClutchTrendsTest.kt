@@ -6,6 +6,7 @@ import ErosM04.ponaro.data.clutchChicksTrend
 import ErosM04.ponaro.data.clutchCountTrend
 import ErosM04.ponaro.data.halfMonthBucket
 import ErosM04.ponaro.data.halfMonthDayRange
+import ErosM04.ponaro.ui.trend.trendAxisTicks
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -68,5 +69,15 @@ class ClutchTrendsTest {
         assertEquals(4, trend[6])
         assertEquals(3, trend[7])
         assertEquals(7, trend.sum())
+    }
+
+    /** Verifies the value axis gets several evenly spaced ticks with a rounded top. */
+    @Test
+    fun trendAxisTicksUseNiceSteps() {
+        assertEquals(listOf(0, 5, 10, 15, 20, 25), trendAxisTicks(22))
+        assertEquals(listOf(0, 3, 6, 9, 12), trendAxisTicks(11))
+        assertEquals(listOf(0, 2, 4, 6), trendAxisTicks(6))
+        assertEquals(listOf(0, 1), trendAxisTicks(1))
+        assertEquals(listOf(0, 1), trendAxisTicks(0))
     }
 }
