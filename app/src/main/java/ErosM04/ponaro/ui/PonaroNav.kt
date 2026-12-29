@@ -19,10 +19,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -32,8 +34,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import ErosM04.ponaro.PonaroApp
+import ErosM04.ponaro.R
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.ui.breeds.BreedsScreen
+import ErosM04.ponaro.ui.components.LoadingDialog
 import ErosM04.ponaro.ui.clutches.ClutchesScreen
 import ErosM04.ponaro.ui.conti.ContiScreen
 import ErosM04.ponaro.ui.conti.MovementEditorScreen
@@ -43,6 +47,8 @@ import ErosM04.ponaro.ui.oven.OvenScreen
 import ErosM04.ponaro.ui.settings.SettingsScreen
 import ErosM04.ponaro.ui.trend.TrendScreen
 import ErosM04.ponaro.ui.zones.ZonesScreen
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /** App root with tab navigation and bottom bar. */
 @Composable
@@ -50,6 +56,18 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
     val context = LocalContext.current
     val repository = remember(context) {
         (context.applicationContext as PonaroApp).repository
+    }
+    var dataLoaded by remember { mutableStateOf(false) }
+    LaunchedEffect(repository) {
+        combine(
+            repository.chickens(),
+            repository.breeds(),
+            repository.zones(),
+            repository.clutches(),
+        ) { _, _, _, _ -> Unit }.first()
+        // Let the screens collect the same first emission before hiding the dialog.
+        withFrameNanos { }
+        dataLoaded = true
     }
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -261,5 +279,11 @@ fun PonaroRoot(deepLink: Uri? = null, onDeepLinkHandled: () -> Unit = {}) {
                 }
             }
         }
+    }
+    if (!dataLoaded) {
+        LoadingDialog(
+            title = stringResource(R.string.startup_loading_title),
+            text = stringResource(R.string.startup_loading_text),
+        )
     }
 }

@@ -59,6 +59,7 @@ import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.treeFolderDisplayName
 import ErosM04.ponaro.ui.components.FormSection
+import ErosM04.ponaro.ui.components.LoadingDialog
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
@@ -292,7 +293,10 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 
     if (optimizing) {
-        OptimizingDialog()
+        LoadingDialog(
+            title = stringResource(R.string.settings_optimizing_title),
+            text = stringResource(R.string.settings_optimizing_text),
+        )
     }
 
     thumbnailError?.let { message ->

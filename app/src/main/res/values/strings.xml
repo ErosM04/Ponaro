@@ -415,6 +415,8 @@
     <string name="settings_ok">OK</string>
     <string name="settings_fast_mode_confirm_text">Verrà creata una seconda versione più piccola di ogni foto: le liste si caricheranno più velocemente, ma ogni immagine salvata occuperà dal 20 al 60% in più di spazio sul dispositivo.</string>
     <string name="settings_fast_mode_confirm_warning">⚠️ Attenzione: Questa funzione è sconsigliata per i dispositivi pieghevoli</string>
+    <string name="startup_loading_title">Caricamento dati</string>
+    <string name="startup_loading_text">Attendere mentre vengono caricati i dati.</string>
     <string name="settings_optimizing_title">Ottimizzazione in corso</string>
     <string name="settings_optimizing_text">Creazione delle versioni ridotte delle foto…</string>
     <string name="settings_optimization_error_title">Errore di ottimizzazione</string>

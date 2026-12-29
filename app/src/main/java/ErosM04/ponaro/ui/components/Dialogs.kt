@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -76,6 +77,27 @@ fun ConfirmDialog(
             )
         },
         dismissButton = { DialogDismissButton(stringResource(R.string.comp_cancel), onDismiss) },
+    )
+}
+
+/** Blocking loading dialog with a spinner, shared by startup data loading and thumbnail creation. */
+@Composable
+fun LoadingDialog(title: String, text: String) {
+    AlertDialog(
+        onDismissRequest = {},
+        shape = PonaroShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(title) },
+        text = {
+            Row(
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
+                Text(text)
+            }
+        },
+        confirmButton = {},
     )
 }
 

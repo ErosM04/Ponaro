@@ -2,17 +2,13 @@ package ErosM04.ponaro.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -46,27 +42,6 @@ internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit)
         },
         confirmButton = { DialogConfirmButton(text = stringResource(R.string.settings_proceed), onClick = onConfirm) },
         dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), onClick = onDismiss) },
-    )
-}
-
-/** Waiting dialog shown while thumbnails are being created. */
-@Composable
-internal fun OptimizingDialog() {
-    AlertDialog(
-        onDismissRequest = {},
-        shape = PonaroShape,
-        containerColor = MaterialTheme.colorScheme.surface,
-        title = { Text(stringResource(R.string.settings_optimizing_title)) },
-        text = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(26.dp), strokeWidth = 2.dp)
-                Text(stringResource(R.string.settings_optimizing_text))
-            }
-        },
-        confirmButton = {},
     )
 }
 
