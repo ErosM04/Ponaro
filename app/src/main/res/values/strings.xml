@@ -110,8 +110,8 @@
     <string name="home_oven_title">Mettere %1$s in forno?</string>
     <string name="home_oven_text_male">Il gallo sarà spostato nella schermata Forno.</string>
     <string name="home_oven_text_female">La gallina sarà spostata nella schermata Forno.</string>
-    <string name="home_oven_photos_male">Per non occupare troppo spazio verranno eliminate tutte le foto tranne la principale. Se vuoi cambiare il numero di foto salvate per questo gallo usa lo slider.</string>
-    <string name="home_oven_photos_female">Per non occupare troppo spazio verranno eliminate tutte le foto tranne la principale. Se vuoi cambiare il numero di foto salvate per questa gallina usa lo slider.</string>
+    <string name="home_oven_photos_male">Per non occupare troppo spazio puoi scegliere con lo slider quante foto tenere per questo gallo: quelle in più verranno eliminate.</string>
+    <string name="home_oven_photos_female">Per non occupare troppo spazio puoi scegliere con lo slider quante foto tenere per questa gallina: quelle in più verranno eliminate.</string>
     <string name="home_oven_keep_photos">Foto da tenere: %1$d</string>
     <string name="home_oven_confirm">In forno</string>
 

@@ -41,9 +41,9 @@ internal fun chickensWithDepartureBefore(chickens: List<Chicken>, birthDay: Long
 /** UI-only sentinel for choosing the incubator where a broody hen is expected; never stored in the DB. */
 const val INCUBATOR_HEN_ID = -1L
 
-/** Returns the photos kept when moving to the oven: at least the main one and at most all of them. */
+/** Returns the photos kept when moving to the oven: between none and all of them. */
 internal fun ovenKeptPhotos(photos: List<String>, keepCount: Int): List<String> =
-    photos.take(keepCount.coerceIn(1, photos.size.coerceAtLeast(1)))
+    photos.take(keepCount.coerceIn(0, photos.size))
 
 /** Returns the increased chick count when adding a chicken to a full clutch, or null when no increase is needed. */
 internal fun clutchChicksAfterAdding(clutch: Clutch, otherChicks: Int): Int? =

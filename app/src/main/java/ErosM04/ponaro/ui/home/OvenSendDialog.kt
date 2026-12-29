@@ -44,7 +44,7 @@ internal fun OvenSendDialog(
                         if (male) R.string.home_oven_text_male else R.string.home_oven_text_female,
                     ),
                 )
-                if (photoCount > 1) {
+                if (photoCount > 0) {
                     Text(
                         stringResource(
                             if (male) R.string.home_oven_photos_male
@@ -58,10 +58,10 @@ internal fun OvenSendDialog(
                     Slider(
                         value = keepPhotos.toFloat(),
                         onValueChange = { value ->
-                            keepPhotos = value.roundToInt().coerceIn(1, photoCount)
+                            keepPhotos = value.roundToInt().coerceIn(0, photoCount)
                         },
-                        valueRange = 1f..photoCount.toFloat(),
-                        steps = (photoCount - 2).coerceAtLeast(0),
+                        valueRange = 0f..photoCount.toFloat(),
+                        steps = (photoCount - 1).coerceAtLeast(0),
                     )
                 }
             }

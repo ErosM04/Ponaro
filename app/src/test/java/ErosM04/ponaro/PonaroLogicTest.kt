@@ -128,14 +128,14 @@ class PonaroLogicTest {
         assertEquals("Nina_2_N1_2026-12-28.png", photoDownloadFileName("Nina/2", 1, date, ".png"))
     }
 
-    /** Verifies that the oven keeps at least the main photo and at most all photos. */
+    /** Verifies that the oven keeps between zero and all photos as requested. */
     @Test
     fun ovenKeepsRequestedPhotosWithinBounds() {
         val photos = listOf("a.jpg", "b.jpg", "c.jpg")
+        assertEquals(emptyList<String>(), ovenKeptPhotos(photos, 0))
         assertEquals(listOf("a.jpg"), ovenKeptPhotos(photos, 1))
         assertEquals(listOf("a.jpg", "b.jpg"), ovenKeptPhotos(photos, 2))
         assertEquals(photos, ovenKeptPhotos(photos, 99))
-        assertEquals(listOf("a.jpg"), ovenKeptPhotos(photos, 0))
         assertEquals(emptyList<String>(), ovenKeptPhotos(emptyList(), 3))
     }
 
