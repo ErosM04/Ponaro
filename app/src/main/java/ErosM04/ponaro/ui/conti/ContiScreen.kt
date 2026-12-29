@@ -356,7 +356,7 @@ private fun ContiMovementCard(
     onDelete: () -> Unit,
 ) {
     val isChickenTile = movement.category == MovementCategory.MEAT ||
-        movement.category == MovementCategory.CHICKEN
+        movement.category == MovementCategory.EATEN || movement.category == MovementCategory.CHICKEN
     val hideQuantity = movement.category == MovementCategory.CHICKEN
     val unit = stringResource(
         if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,

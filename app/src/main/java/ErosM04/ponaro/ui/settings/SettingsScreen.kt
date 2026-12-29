@@ -57,8 +57,10 @@ import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.SortBy
+import ErosM04.ponaro.data.eatenMeatPriceCents
 import ErosM04.ponaro.data.treeFolderDisplayName
 import ErosM04.ponaro.ui.components.FormSection
+import ErosM04.ponaro.ui.components.InfoDialog
 import ErosM04.ponaro.ui.components.LoadingDialog
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
@@ -94,6 +96,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     var fastModeBusy by remember { mutableStateOf(false) }
     var optimizing by remember { mutableStateOf(false) }
     var thumbnailError by remember { mutableStateOf<String?>(null) }
+    var editingEatenValue by remember { mutableStateOf(false) }
+    var showEatenInfo by remember { mutableStateOf(false) }
+    val eatenMeatValueCents = eatenMeatPriceCents(settings)
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -171,6 +176,11 @@ fun SettingsScreen(onBack: () -> Unit) {
                         durationMillis = 10_000L,
                     )
                 },
+            )
+            EatenMeatSettingsSection(
+                valueCents = eatenMeatValueCents,
+                onEdit = { editingEatenValue = true },
+                onInfo = { showEatenInfo = true },
             )
             FormSection(stringResource(R.string.settings_section_performance), spacing = 2.dp) {
                 SettingsSwitch(
@@ -301,6 +311,22 @@ fun SettingsScreen(onBack: () -> Unit) {
 
     thumbnailError?.let { message ->
         ThumbnailErrorDialog(message = message, onDismiss = { thumbnailError = null })
+    }
+
+    if (editingEatenValue) {
+        EatenMeatValueDialog(
+            initialCents = eatenMeatValueCents,
+            onConfirm = { cents -> scope.launch { app.repository.setEatenMeatValueCents(cents) } },
+            onDismiss = { editingEatenValue = false },
+        )
+    }
+
+    if (showEatenInfo) {
+        InfoDialog(
+            title = stringResource(R.string.settings_section_eaten_meat),
+            text = stringResource(R.string.eaten_meat_info_short),
+            onDismiss = { showEatenInfo = false },
+        )
     }
 
     importing?.let { uri ->

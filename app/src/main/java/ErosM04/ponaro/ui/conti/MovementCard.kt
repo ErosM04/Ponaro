@@ -77,7 +77,8 @@ internal fun MovementCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isChickenTile = movement.category == MovementCategory.MEAT || movement.category == MovementCategory.CHICKEN
+    val isChickenTile = movement.category == MovementCategory.MEAT ||
+        movement.category == MovementCategory.EATEN || movement.category == MovementCategory.CHICKEN
     val chickenPhotos = chicken?.photos?.takeIf { isChickenTile && it.isNotEmpty() }
     val tileShape = RoundedCornerShape(14.dp)
     val tileBackground = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)

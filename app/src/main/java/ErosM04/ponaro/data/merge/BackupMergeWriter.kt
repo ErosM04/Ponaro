@@ -6,8 +6,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.DEFAULT_EATEN_MEAT_VALUE_CENTS
 import ErosM04.ponaro.data.Movement
+import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.Zone
+import ErosM04.ponaro.data.eatenMeatAmountCents
 
 /** Inserts imported rows in foreign-key order, remapping ids and reusing existing named zones/breeds. */
 internal fun insertMerged(db: SupportSQLiteDatabase, imported: ImportedData) {
@@ -175,19 +178,27 @@ private fun linkChickenReferences(
     }
 }
 
-/** Inserts imported movements with remapped chicken ids. */
+/** Inserts imported movements with remapped chicken ids, keeping Eaten amounts aligned with current settings. */
 private fun mergeMovements(
     db: SupportSQLiteDatabase,
     imported: List<Movement>,
     chickenIds: MergeIdMap,
 ) {
+    val eatenPrice = db.query("SELECT eatenMeatValueCents FROM app_settings WHERE id = 1").use { c ->
+        if (c.moveToFirst()) c.getLong(0) else DEFAULT_EATEN_MEAT_VALUE_CENTS
+    }
     imported.forEach { movement ->
+        val amountCents = if (movement.category == MovementCategory.EATEN) {
+            eatenMeatAmountCents(movement.quantity, eatenPrice)
+        } else {
+            movement.amountCents
+        }
         val values = ContentValues().apply {
             put("category", movement.category.name)
             put("name", movement.name)
             put("quantity", movement.quantity)
-            put("isKg", if (movement.isKg) 1 else 0)
-            put("amountCents", movement.amountCents)
+            put("isKg", if (movement.category == MovementCategory.EATEN || movement.isKg) 1 else 0)
+            put("amountCents", amountCents)
             put("date", movement.date)
             putNullableLong("chickenId", chickenIds.resolve(movement.chickenId))
             putNullableString("feedType", movement.feedType)

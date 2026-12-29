@@ -25,8 +25,10 @@ import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Egg
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -91,12 +93,48 @@ internal fun MovementCategoryIcon(
             when (category) {
                 MovementCategory.EGGS -> Icons.Rounded.Egg
                 MovementCategory.FEED -> PonaroIcons.Wheat
+                MovementCategory.EATEN -> Icons.Rounded.Restaurant
                 else -> Icons.Rounded.Category
             },
             contentDescription = null,
             tint = tint,
             modifier = modifier,
         )
+    }
+}
+
+/** Colored box with the current eaten meat value and an info button on the right. */
+@Composable
+internal fun EatenMeatValueBox(valueCents: Long, onInfo: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Surface(
+            shape = PonaroShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.weight(1f),
+        ) {
+            Box(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    stringResource(R.string.conti_eaten_value, formatEuro(valueCents)),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        IconButton(onClick = onInfo) {
+            Icon(
+                Icons.Rounded.Info,
+                contentDescription = stringResource(R.string.conti_eaten_info_cd),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

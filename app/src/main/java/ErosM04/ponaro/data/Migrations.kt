@@ -136,9 +136,10 @@ internal val MIGRATION_12_13 = object : Migration(12, 13) {
 
 /** Allows incubator clutches and broody incubator, and derives suggestions from source rows. */
 internal val MIGRATION_13_14 = object : Migration(13, 14) {
-    /** Rebuilds clutches and movements, adds the incubator flag and drops suggestion tables. */
+    /** Rebuilds clutches and movements, adds the incubator flag and eaten meat value, and drops suggestion tables. */
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `chickens` ADD COLUMN `broodyIsIncubator` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `app_settings` ADD COLUMN `eatenMeatValueCents` INTEGER NOT NULL DEFAULT 600")
         db.execSQL("PRAGMA defer_foreign_keys = ON")
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `clutches_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

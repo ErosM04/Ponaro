@@ -37,15 +37,23 @@ data class MovementFilterResult(
     val dateMax: Long?,
 )
 
-/** Eggs, Meat and Chicken categories default to income; Feed and Other default to expense. */
+/** Eggs, Meat, Eaten and Chicken categories default to income; Feed and Other default to expense. */
 fun defaultIncome(category: MovementCategory): Boolean = when (category) {
-    MovementCategory.EGGS, MovementCategory.MEAT, MovementCategory.CHICKEN -> true
+    MovementCategory.EGGS, MovementCategory.MEAT, MovementCategory.EATEN, MovementCategory.CHICKEN -> true
     MovementCategory.FEED, MovementCategory.OTHER -> false
 }
 
-/** Meat and Feed use kilograms by default; the other categories use pieces. */
+/** Meat, Eaten and Feed use kilograms by default; the other categories use pieces. */
 fun defaultIsKg(category: MovementCategory): Boolean =
-    category == MovementCategory.MEAT || category == MovementCategory.FEED
+    category == MovementCategory.MEAT || category == MovementCategory.EATEN || category == MovementCategory.FEED
+
+/** Current value per kg of eaten meat, falling back to the default when no settings row exists. */
+fun eatenMeatPriceCents(settings: AppSettings?): Long =
+    settings?.eatenMeatValueCents ?: DEFAULT_EATEN_MEAT_VALUE_CENTS
+
+/** Income cents of an Eaten movement: kilograms multiplied by the value per kg. */
+fun eatenMeatAmountCents(quantityKg: Double, valueCentsPerKg: Long): Long =
+    round(quantityKg * valueCentsPerKg).toLong()
 
 /** Lowercase key with collapsed whitespace for a feed type. */
 fun normalizeFeedType(input: String): String =
@@ -102,9 +110,10 @@ fun movementTotals(movements: List<Movement>): MovementTotals {
     return MovementTotals(income, expense)
 }
 
-/** Builds the displayed name: sale/purchase prefix only when the movement is not zero. */
+/** Builds the displayed name: Eaten has no prefix, the others use sale/purchase when not zero. */
 fun movementDisplayName(movement: Movement, salePrefix: String, purchasePrefix: String): String =
     when {
+        movement.category == MovementCategory.EATEN -> movement.name
         movement.amountCents > 0 -> "$salePrefix ${movement.name}"
         movement.amountCents < 0 -> "$purchasePrefix ${movement.name}"
         else -> movement.name

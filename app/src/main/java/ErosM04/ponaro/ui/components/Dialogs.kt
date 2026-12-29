@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
@@ -98,6 +99,34 @@ fun LoadingDialog(title: String, text: String) {
             }
         },
         confirmButton = {},
+    )
+}
+
+/** Informational dialog with a single OK action and an optional bold phrase in the body. */
+@Composable
+fun InfoDialog(title: String, text: String, boldText: String? = null, onDismiss: () -> Unit) {
+    val start = boldText?.takeIf { it.isNotEmpty() }?.let(text::indexOf)?.takeIf { it >= 0 }
+    val formatted = if (start == null || boldText == null) {
+        AnnotatedString(text)
+    } else {
+        AnnotatedString(
+            text,
+            spanStyles = listOf(
+                AnnotatedString.Range(
+                    SpanStyle(fontWeight = FontWeight.Bold),
+                    start,
+                    start + boldText.length,
+                ),
+            ),
+        )
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = PonaroShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(title) },
+        text = { Text(formatted) },
+        confirmButton = { DialogConfirmButton(stringResource(R.string.settings_ok), onDismiss) },
     )
 }
 

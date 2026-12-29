@@ -389,6 +389,15 @@
     <string name="settings_photo_folder_title">Cartella di salvataggio</string>
     <string name="settings_photo_folder_reset">Usa Download</string>
     <string name="settings_photo_folder_reset_subtitle">Ripristina la cartella predefinita</string>
+    <string name="settings_section_eaten_meat">Valore carne mangiata</string>
+    <string name="settings_eaten_meat_info_cd">Informazioni sul valore carne mangiata</string>
+    <string name="settings_eaten_meat_row_title">Valore al kg</string>
+    <string name="settings_eaten_meat_row_subtitle">%1$s/kg</string>
+    <string name="settings_eaten_meat_value_label">Valore</string>
+    <string name="settings_eaten_meat_unit">€/kg</string>
+    <string name="settings_eaten_meat_error">Inserisci un valore valido</string>
+    <string name="eaten_meat_info_full">Questo è il valore dato alla carne dei polli che vengono mangiati, invece che venduti. In questo modo è possibile contare la carne mangiata come un\'entrata per dare una stima più realistica dei benefici del Ponaro. Si consiglia di impostare questo valore al valore del pollo intero che normalmente acquisteremo al supermercato.\n\nPer modificare questo valore andare nelle Impostazioni alla sezione Valore carne mangiata. Cambiamenti a questo valore vengono applicati anche a tutti i movimenti di carne mangiata passati.</string>
+    <string name="eaten_meat_info_short">Questo è il valore dato alla carne dei polli che vengono mangiati, invece che venduti. In questo modo è possibile contare la carne mangiata come un\'entrata per dare una stima più realistica dei benefici del Ponaro. Si consiglia di impostare questo valore al valore del pollo intero che normalmente acquisteremo al supermercato.</string>
     <string name="settings_section_performance">Prestazioni</string>
     <string name="settings_fast_mode_title">Velocizza app</string>
     <string name="settings_fast_mode_subtitle">Consigliato per telefoni molto lenti</string>
@@ -492,6 +501,7 @@
     <string name="conti_category_eggs">Uova</string>
     <string name="conti_category_feed">Mangime</string>
     <string name="conti_category_meat">Carne</string>
+    <string name="conti_category_eaten">Mangiato</string>
     <string name="conti_category_chicken">Pollo</string>
     <string name="conti_category_other">Altro</string>
     <string name="conti_sale_prefix">Vend.</string>
@@ -537,6 +547,8 @@
     <string name="conti_amount_label">Movimento (€)</string>
     <string name="conti_date_label">Data</string>
     <string name="conti_amount_slider_cd">Tipo di movimento</string>
+    <string name="conti_eaten_value">Valore: %1$s/kg</string>
+    <string name="conti_eaten_info_cd">Informazioni sul valore carne mangiata</string>
     <string name="conti_income">Entrata</string>
     <string name="conti_expense">Uscita</string>
     <string name="conti_confirm">Conteggia</string>

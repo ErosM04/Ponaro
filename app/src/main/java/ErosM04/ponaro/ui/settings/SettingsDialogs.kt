@@ -5,18 +5,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.BackupImportException
+import ErosM04.ponaro.data.centsToInput
+import ErosM04.ponaro.data.parseEuroToCents
 import ErosM04.ponaro.ui.components.DialogConfirmButton
 import ErosM04.ponaro.ui.components.DialogDismissButton
 import ErosM04.ponaro.ui.components.ErrorMessage
@@ -42,6 +51,61 @@ internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit)
         },
         confirmButton = { DialogConfirmButton(text = stringResource(R.string.settings_proceed), onClick = onConfirm) },
         dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), onClick = onDismiss) },
+    )
+}
+
+/** Dialog for editing the value per kg of eaten chicken meat. */
+@Composable
+internal fun EatenMeatValueDialog(
+    initialCents: Long,
+    onConfirm: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember { mutableStateOf(centsToInput(initialCents)) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val errorMessage = stringResource(R.string.settings_eaten_meat_error)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = PonaroShape,
+        containerColor = MaterialTheme.colorScheme.surface,
+        title = { Text(stringResource(R.string.settings_section_eaten_meat)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = {
+                        text = it
+                        error = null
+                    },
+                    label = { Text(stringResource(R.string.settings_eaten_meat_value_label)) },
+                    suffix = { Text(stringResource(R.string.settings_eaten_meat_unit)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    shape = PonaroShape,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (error != null) {
+                    Text(
+                        error.orEmpty(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            DialogConfirmButton(
+                text = stringResource(R.string.settings_ok),
+                onClick = {
+                    val cents = parseEuroToCents(text)
+                    if (cents == null) error = errorMessage else {
+                        onConfirm(cents)
+                        onDismiss()
+                    }
+                },
+            )
+        },
+        dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), onDismiss) },
     )
 }
 

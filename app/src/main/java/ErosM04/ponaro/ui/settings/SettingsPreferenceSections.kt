@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -31,6 +32,7 @@ import ErosM04.ponaro.data.ClutchDefaults
 import ErosM04.ponaro.data.ClutchSortBy
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementDefaults
+import ErosM04.ponaro.data.formatEuro
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.ui.components.FormSection
@@ -109,6 +111,38 @@ internal fun PhotoSaveSettingsSection(
                 onClick = onReset,
             )
         }
+    }
+}
+
+/** Settings section to edit the value per kg of eaten chicken meat. */
+@Composable
+internal fun EatenMeatSettingsSection(
+    valueCents: Long,
+    onEdit: () -> Unit,
+    onInfo: () -> Unit,
+) {
+    FormSection(
+        stringResource(R.string.settings_section_eaten_meat),
+        spacing = 2.dp,
+        headerTrailing = {
+            Icon(
+                Icons.Rounded.Info,
+                contentDescription = stringResource(R.string.settings_eaten_meat_info_cd),
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onInfo)
+                    .padding(4.dp),
+            )
+        },
+    ) {
+        SettingsAction(
+            icon = Icons.Rounded.Restaurant,
+            title = stringResource(R.string.settings_eaten_meat_row_title),
+            subtitle = stringResource(R.string.settings_eaten_meat_row_subtitle, formatEuro(valueCents)),
+            onClick = onEdit,
+        )
     }
 }
 

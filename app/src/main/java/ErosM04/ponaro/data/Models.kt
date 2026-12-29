@@ -18,6 +18,7 @@ const val CHICKEN_NOTES_MAX_CHARS = 500
 const val PARTICOLARITA_MAX_CHARS = 80
 const val BREED_NAME_MAX_CHARS = 50
 const val MOVEMENT_NAME_MAX_CHARS = 50
+const val DEFAULT_EATEN_MEAT_VALUE_CENTS = 600L
 
 /** Suffix added to custom breeds that collided with a default breed. */
 internal const val CUSTOM_BREED_SUFFIX = " custom"
@@ -220,6 +221,7 @@ enum class MovementCategory(@StringRes val labelRes: Int) {
     EGGS(R.string.conti_category_eggs),
     FEED(R.string.conti_category_feed),
     MEAT(R.string.conti_category_meat),
+    EATEN(R.string.conti_category_eaten),
     CHICKEN(R.string.conti_category_chicken),
     OTHER(R.string.conti_category_other),
 }
@@ -248,7 +250,7 @@ data class Movement(
     val amountCents: Long = 0,
     /** Epoch day. */
     val date: Long = 0,
-    /** Chicken in the oven associated with this movement (Meat/Chicken); the unique index limits it to one movement. */
+    /** Chicken in the oven associated with this movement (Meat/Eaten/Chicken); the unique index limits it to one movement. */
     val chickenId: Long? = null,
     /** Lowercase feed type key (Feed only), appended to [name] for the title; null when absent. */
     val feedType: String? = null,
@@ -261,6 +263,9 @@ data class AppSettings(
     /** Creates and uses smaller copies of the photos; stored in the DB so backups keep it. */
     @ColumnInfo(defaultValue = "0")
     val fastMode: Boolean = false,
+    /** Value per kg of eaten chicken meat, applied to every Eaten movement; stored in the DB for backups. */
+    @ColumnInfo(defaultValue = "600")
+    val eatenMeatValueCents: Long = DEFAULT_EATEN_MEAT_VALUE_CENTS,
 )
 
 /** Pinned zones first, in the order they were pinned; the others keep the order they already have. */

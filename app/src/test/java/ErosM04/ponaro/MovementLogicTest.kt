@@ -2,6 +2,7 @@ package ErosM04.ponaro
 
 import ErosM04.ponaro.data.BREED_NAME_MAX_CHARS
 import androidx.exifinterface.media.ExifInterface
+import ErosM04.ponaro.data.AppSettings
 import ErosM04.ponaro.data.Breed
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.ChickenFilters
@@ -31,6 +32,8 @@ import ErosM04.ponaro.data.customCollisionBreedName
 import ErosM04.ponaro.data.decodeMovementFilters
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
+import ErosM04.ponaro.data.eatenMeatAmountCents
+import ErosM04.ponaro.data.eatenMeatPriceCents
 import ErosM04.ponaro.data.filterMovements
 import ErosM04.ponaro.data.formatCompactEuro
 import ErosM04.ponaro.data.formatQuantityInput
@@ -118,6 +121,21 @@ class MovementLogicTest {
         assertTrue(formatSignedEuro(-1250L).startsWith("-"))
         assertFalse(formatSignedEuro(0L).startsWith("+"))
         assertFalse(formatSignedEuro(0L).startsWith("-"))
+    }
+
+    /** Verifies that Eaten meat defaults, price lookup and income calculation work. */
+    @Test
+    fun eatenMeatValueAndAmountWork() {
+        assertEquals(MovementCategory.MEAT.ordinal + 1, MovementCategory.EATEN.ordinal)
+        assertTrue(defaultIncome(MovementCategory.EATEN))
+        assertTrue(defaultIsKg(MovementCategory.EATEN))
+        assertEquals(600L, eatenMeatPriceCents(null))
+        assertEquals(600L, eatenMeatPriceCents(AppSettings()))
+        assertEquals(1250L, eatenMeatPriceCents(AppSettings(eatenMeatValueCents = 1250)))
+        assertEquals(900L, eatenMeatAmountCents(1.5, 600))
+        assertEquals(0L, eatenMeatAmountCents(0.0001, 600))
+        val eaten = Movement(category = MovementCategory.EATEN, name = "Gallina_1", amountCents = 900)
+        assertEquals("Gallina_1", movementDisplayName(eaten, "Vend.", "Acq."))
     }
 
     /** Verifies that feed type names normalize and combine. */

@@ -58,6 +58,7 @@ import ErosM04.ponaro.ui.components.ChickenAvatarSmall
 import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.DateField
 import ErosM04.ponaro.ui.components.FormSection
+import ErosM04.ponaro.ui.components.InfoDialog
 import ErosM04.ponaro.ui.components.PickerField
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.SuggestionField
@@ -168,14 +169,17 @@ fun MovementEditorScreen(
     val snackbar = rememberPonaroSnackbar()
     val nameLimitMessage = stringResource(R.string.edit_limit_chars, MOVEMENT_NAME_MAX_CHARS)
     var confirmDelete by remember { mutableStateOf(false) }
+    var showEatenInfo by remember { mutableStateOf(false) }
     val quantitySliderCd = stringResource(R.string.conti_quantity_slider_cd)
     val amountSliderCd = stringResource(R.string.conti_amount_slider_cd)
     val quantityLabel = stringResource(
         if (state.isKg) R.string.conti_quantity_label_kg else R.string.conti_quantity_label,
     )
     val amountSignColor = if (state.income) amountColor(1) else amountColor(-1)
-    val pickerChicken = state.category == MovementCategory.MEAT || state.category == MovementCategory.CHICKEN
+    val pickerChicken = state.category == MovementCategory.MEAT ||
+        state.category == MovementCategory.EATEN || state.category == MovementCategory.CHICKEN
     val hideQuantity = state.category == MovementCategory.CHICKEN
+    val isEaten = state.category == MovementCategory.EATEN
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -284,25 +288,32 @@ fun MovementEditorScreen(
                         )
                     }
                 }
-                OutlinedTextField(
-                    value = state.amount,
-                    onValueChange = viewModel::setAmount,
-                    label = { Text(stringResource(R.string.conti_amount_label)) },
-                    prefix = { Text(if (state.income) "+" else "-") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = PonaroShape,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                FieldError(state.amountError)
-                MovementOptionSlider(
-                    leftLabel = stringResource(R.string.conti_expense),
-                    rightLabel = stringResource(R.string.conti_income),
-                    rightSelected = state.income,
-                    color = amountSignColor,
-                    onSelectedChange = viewModel::setIncome,
-                    contentDesc = amountSliderCd,
-                )
+                if (isEaten) {
+                    EatenMeatValueBox(
+                        valueCents = state.eatenMeatValueCents,
+                        onInfo = { showEatenInfo = true },
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = state.amount,
+                        onValueChange = viewModel::setAmount,
+                        label = { Text(stringResource(R.string.conti_amount_label)) },
+                        prefix = { Text(if (state.income) "+" else "-") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        shape = PonaroShape,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    FieldError(state.amountError)
+                    MovementOptionSlider(
+                        leftLabel = stringResource(R.string.conti_expense),
+                        rightLabel = stringResource(R.string.conti_income),
+                        rightSelected = state.income,
+                        color = amountSignColor,
+                        onSelectedChange = viewModel::setIncome,
+                        contentDesc = amountSliderCd,
+                    )
+                }
                 DateField(
                     label = stringResource(R.string.conti_date_label),
                     epochDay = state.date,
@@ -357,6 +368,14 @@ fun MovementEditorScreen(
             text = stringResource(R.string.conti_delete_text),
             onConfirm = { viewModel.delete(onBack) },
             onDismiss = { confirmDelete = false },
+        )
+    }
+    if (showEatenInfo) {
+        InfoDialog(
+            title = stringResource(R.string.settings_section_eaten_meat),
+            text = stringResource(R.string.eaten_meat_info_full),
+            boldText = stringResource(R.string.settings_section_eaten_meat),
+            onDismiss = { showEatenInfo = false },
         )
     }
 }

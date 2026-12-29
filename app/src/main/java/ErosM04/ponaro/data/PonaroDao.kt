@@ -79,6 +79,10 @@ interface PonaroDao {
     @Query("DELETE FROM movements WHERE chickenId = :chickenId")
     suspend fun deleteMovementByChicken(chickenId: Long)
 
+    /** Returns every Eaten movement, used to recalculate amounts when the value changes. */
+    @Query("SELECT * FROM movements WHERE category = 'EATEN'")
+    suspend fun eatenMeatMovementsOnce(): List<Movement>
+
     /** List of feed types already used by Feed movements, case-insensitive. */
     @Query(
         "SELECT DISTINCT feedType FROM movements " +

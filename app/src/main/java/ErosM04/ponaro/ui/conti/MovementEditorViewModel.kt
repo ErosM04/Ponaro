@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
+import ErosM04.ponaro.data.DEFAULT_EATEN_MEAT_VALUE_CENTS
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PonaroRepository
@@ -12,6 +13,8 @@ import ErosM04.ponaro.data.assignedChickenIds
 import ErosM04.ponaro.data.centsToInput
 import ErosM04.ponaro.data.defaultIncome
 import ErosM04.ponaro.data.defaultIsKg
+import ErosM04.ponaro.data.eatenMeatAmountCents
+import ErosM04.ponaro.data.eatenMeatPriceCents
 import ErosM04.ponaro.data.feedMovementName
 import ErosM04.ponaro.data.feedProductName
 import ErosM04.ponaro.data.feedTypeDisplay
@@ -44,6 +47,7 @@ data class MovementEditorState(
     val date: Long = LocalDate.now().toEpochDay(),
     val ovenChickens: List<Chicken> = emptyList(),
     val feedTypeSuggestions: List<String> = emptyList(),
+    val eatenMeatValueCents: Long = DEFAULT_EATEN_MEAT_VALUE_CENTS,
     val nameError: String? = null,
     val quantityError: String? = null,
     val amountError: String? = null,
@@ -84,6 +88,11 @@ class MovementEditorViewModel(
         viewModelScope.launch {
             repository.feedTypes().collect { list ->
                 _state.update { it.copy(feedTypeSuggestions = list.map(::feedTypeDisplay)) }
+            }
+        }
+        viewModelScope.launch {
+            repository.settings().collect { settings ->
+                _state.update { it.copy(eatenMeatValueCents = eatenMeatPriceCents(settings)) }
             }
         }
         if (movementId != 0L) {
@@ -152,9 +161,11 @@ class MovementEditorViewModel(
         val name = s.name.trim()
         val hideQuantity = s.category == MovementCategory.CHICKEN
         val quantity = if (hideQuantity) 1.0 else parseQuantity(s.quantity)
-        val cents = parseEuroToCents(s.amount)
+        val isEaten = s.category == MovementCategory.EATEN
+        val cents = if (isEaten) null else parseEuroToCents(s.amount)
         val app = getApplication<Application>()
-        val pickerChicken = s.category == MovementCategory.MEAT || s.category == MovementCategory.CHICKEN
+        val pickerChicken = s.category == MovementCategory.MEAT ||
+            s.category == MovementCategory.EATEN || s.category == MovementCategory.CHICKEN
         val isFeed = s.category == MovementCategory.FEED
         val feedType = if (isFeed) normalizeFeedType(s.feedType).takeIf { it.isNotEmpty() } else null
         val movementName = if (isFeed) feedMovementName(name, feedType.orEmpty()) else name
@@ -164,7 +175,7 @@ class MovementEditorViewModel(
             null
         }
         val quantityError = if (quantity == null) app.getString(R.string.conti_error_quantity) else null
-        val amountError = if (cents == null) app.getString(R.string.conti_error_amount) else null
+        val amountError = if (!isEaten && cents == null) app.getString(R.string.conti_error_amount) else null
         if (nameError != null || quantityError != null || amountError != null) {
             _state.update {
                 it.copy(
@@ -188,7 +199,7 @@ class MovementEditorViewModel(
         viewModelScope.launch {
             try {
                 val isKg = when (s.category) {
-                    MovementCategory.MEAT, MovementCategory.FEED -> true
+                    MovementCategory.MEAT, MovementCategory.EATEN, MovementCategory.FEED -> true
                     MovementCategory.OTHER -> s.isKg
                     else -> false
                 }
@@ -198,7 +209,11 @@ class MovementEditorViewModel(
                     name = movementName,
                     quantity = quantity!!,
                     isKg = isKg,
-                    amountCents = movementSignedCents(cents!!, s.income),
+                    amountCents = if (isEaten) {
+                        eatenMeatAmountCents(quantity!!, s.eatenMeatValueCents)
+                    } else {
+                        movementSignedCents(cents!!, s.income)
+                    },
                     date = s.date,
                     chickenId = if (pickerChicken) s.chickenId else null,
                     feedType = feedType,

@@ -32,14 +32,25 @@ class PonaroRepository(private val db: PonaroDatabase) {
     /** Returns a movement by identifier. */
     suspend fun movementOnce(id: Long) = dao.movementOnce(id)
 
-    /** Saves a new or existing movement with its normalized feed type. */
+    /** Saves a new or existing movement, normalizing feed types and Eaten meat amounts. */
     suspend fun saveMovement(movement: Movement): Long {
         val feedType = if (movement.category == MovementCategory.FEED) {
             normalizeFeedType(movement.feedType.orEmpty()).takeIf { it.isNotEmpty() }
         } else {
             null
         }
-        val value = movement.copy(feedType = feedType)
+        val value = if (movement.category == MovementCategory.EATEN) {
+            movement.copy(
+                feedType = null,
+                isKg = true,
+                amountCents = eatenMeatAmountCents(
+                    movement.quantity,
+                    eatenMeatPriceCents(dao.settingsOnce()),
+                ),
+            )
+        } else {
+            movement.copy(feedType = feedType)
+        }
         return if (value.id == 0L) dao.insertMovement(value) else {
             dao.updateMovement(value)
             value.id
@@ -58,6 +69,21 @@ class PonaroRepository(private val db: PonaroDatabase) {
         val current = dao.settingsOnce()
         if (current == null) dao.insertSettings(AppSettings(fastMode = enabled))
         else if (current.fastMode != enabled) dao.updateSettings(current.copy(fastMode = enabled))
+    }
+    /** Saves the eaten meat value and recalculates every past Eaten movement in the same transaction. */
+    suspend fun setEatenMeatValueCents(valueCents: Long) {
+        val value = valueCents.coerceAtLeast(0)
+        db.withTransaction {
+            val current = dao.settingsOnce()
+            if (current == null) dao.insertSettings(AppSettings(eatenMeatValueCents = value))
+            else if (current.eatenMeatValueCents != value) {
+                dao.updateSettings(current.copy(eatenMeatValueCents = value))
+            }
+            dao.eatenMeatMovementsOnce().forEach { movement ->
+                val amount = eatenMeatAmountCents(movement.quantity, value)
+                if (movement.amountCents != amount) dao.updateMovement(movement.copy(amountCents = amount))
+            }
+        }
     }
     /** Returns a chicken by identifier. */
     suspend fun chickenOnce(id: Long) = dao.chickenOnce(id)
