@@ -38,8 +38,13 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.PhotoStore
+import ErosM04.ponaro.data.formatEuro
+import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.formatSignedEuro
+import ErosM04.ponaro.data.movementPricePerKgCents
+import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.ui.theme.amountColor
+import ErosM04.ponaro.util.formatDate
 
 /** Date, quantity and unit price: on one row if they fit, otherwise one item per row. */
 @Composable
@@ -157,4 +162,47 @@ internal fun MovementCard(
             }
         }
     }
+}
+
+/** Movement card with formatted date, quantity and unit price details. */
+@Composable
+internal fun ContiMovementCard(
+    movement: Movement,
+    title: String,
+    chickensById: Map<Long, Chicken>,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val isChickenTile = movement.category == MovementCategory.MEAT ||
+        movement.category == MovementCategory.EATEN || movement.category == MovementCategory.CHICKEN
+    val hideQuantity = movement.category == MovementCategory.CHICKEN
+    val unit = stringResource(
+        if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
+    )
+    val priceText = when {
+        hideQuantity -> null
+        movement.isKg -> movementPricePerKgCents(movement)?.let { perKg ->
+            stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
+        }
+        else -> movementUnitPriceCents(movement)?.let { perUnit ->
+            stringResource(R.string.conti_unit_price_piece, formatEuro(perUnit))
+        }
+    }
+    val detailItems = if (hideQuantity) {
+        listOf(formatDate(movement.date))
+    } else {
+        listOfNotNull(
+            formatDate(movement.date),
+            "${formatQuantityInput(movement.quantity)} $unit",
+            priceText,
+        )
+    }
+    MovementCard(
+        movement = movement,
+        title = title,
+        detailItems = detailItems,
+        chicken = if (isChickenTile) movement.chickenId?.let(chickensById::get) else null,
+        onEdit = onEdit,
+        onDelete = onDelete,
+    )
 }

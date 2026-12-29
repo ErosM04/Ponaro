@@ -1,5 +1,8 @@
 package ErosM04.ponaro.ui.conti
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,33 +53,33 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
-import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
+import ErosM04.ponaro.data.MovementCsvLabels
 import ErosM04.ponaro.data.MovementFilters
 import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.filterMovements
-import ErosM04.ponaro.data.formatEuro
-import ErosM04.ponaro.data.formatQuantityInput
 import ErosM04.ponaro.data.movementDisplayName
-import ErosM04.ponaro.data.movementPricePerKgCents
 import ErosM04.ponaro.data.movementTotals
-import ErosM04.ponaro.data.movementUnitPriceCents
 import ErosM04.ponaro.data.movementYear
 import ErosM04.ponaro.data.movementYearReports
+import ErosM04.ponaro.data.movementsCsv
 import ErosM04.ponaro.data.sortMovements
 import java.time.LocalDate
 import ErosM04.ponaro.ui.LocalBottomBarInset
 import ErosM04.ponaro.ui.components.ChickenFilterButton
 import ErosM04.ponaro.ui.components.ConfirmDialog
+import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
 import ErosM04.ponaro.ui.components.SortMenu
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
-import ErosM04.ponaro.util.formatDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Conti screen with balance, movement list, search, filters and sorting. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,6 +129,45 @@ fun ContiScreen(
     val showYearReports = !searchActive && yearReports.isNotEmpty()
     val (fabContainer, fabContent) = ponaroFabColors()
     val bottomInset = LocalBottomBarInset.current
+    val scope = rememberCoroutineScope()
+    val csvLabels = MovementCsvLabels(
+        headers = listOf(
+            stringResource(R.string.conti_csv_header_date),
+            stringResource(R.string.conti_csv_header_type),
+            stringResource(R.string.conti_csv_header_category),
+            stringResource(R.string.conti_csv_header_name),
+            stringResource(R.string.conti_csv_header_quantity),
+            stringResource(R.string.conti_csv_header_unit),
+            stringResource(R.string.conti_csv_header_unit_price),
+            stringResource(R.string.conti_csv_header_amount),
+        ),
+        income = stringResource(R.string.conti_income),
+        expense = stringResource(R.string.conti_expense),
+        neutral = stringResource(R.string.conti_csv_type_neutral),
+        unitKg = stringResource(R.string.conti_unit_kg),
+        unitPieces = stringResource(R.string.conti_unit_pieces),
+        salePrefix = salePrefix,
+        purchasePrefix = purchasePrefix,
+    )
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        val csv = movementsCsv(state.movements, csvLabels) { categoryLabels.getValue(it) }
+        scope.launch {
+            val message = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(csv.toByteArray(Charsets.UTF_8))
+                    } ?: error(context.getString(R.string.backup_error_write))
+                }.fold(
+                    onSuccess = { context.getString(R.string.conti_csv_exported) },
+                    onFailure = { context.getString(R.string.conti_csv_export_failed, it.message.orEmpty()) },
+                )
+            }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -173,6 +216,12 @@ fun ContiScreen(
                         onSort = viewModel::setSort,
                         description = stringResource(R.string.conti_sort),
                     )
+                        IconButton(
+                            onClick = { exportLauncher.launch("ponaro-movimenti-${LocalDate.now()}.csv") },
+                            modifier = Modifier.size(40.dp),
+                        ) {
+                            Icon(PonaroIcons.FileExport, contentDescription = stringResource(R.string.conti_csv_export_cd))
+                        }
                         SettingsIconButton(onOpenSettings)
                     },
                 )
@@ -344,47 +393,4 @@ fun ContiScreen(
             onDismiss = { pendingDelete = null },
         )
     }
-}
-
-/** Movement card with formatted date, quantity and unit price details. */
-@Composable
-private fun ContiMovementCard(
-    movement: Movement,
-    title: String,
-    chickensById: Map<Long, Chicken>,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    val isChickenTile = movement.category == MovementCategory.MEAT ||
-        movement.category == MovementCategory.EATEN || movement.category == MovementCategory.CHICKEN
-    val hideQuantity = movement.category == MovementCategory.CHICKEN
-    val unit = stringResource(
-        if (movement.isKg) R.string.conti_unit_kg else R.string.conti_unit_pieces,
-    )
-    val priceText = when {
-        hideQuantity -> null
-        movement.isKg -> movementPricePerKgCents(movement)?.let { perKg ->
-            stringResource(R.string.conti_unit_price_kg, formatEuro(perKg))
-        }
-        else -> movementUnitPriceCents(movement)?.let { perUnit ->
-            stringResource(R.string.conti_unit_price_piece, formatEuro(perUnit))
-        }
-    }
-    val detailItems = if (hideQuantity) {
-        listOf(formatDate(movement.date))
-    } else {
-        listOfNotNull(
-            formatDate(movement.date),
-            "${formatQuantityInput(movement.quantity)} $unit",
-            priceText,
-        )
-    }
-    MovementCard(
-        movement = movement,
-        title = title,
-        detailItems = detailItems,
-        chicken = if (isChickenTile) movement.chickenId?.let(chickensById::get) else null,
-        onEdit = onEdit,
-        onDelete = onDelete,
-    )
 }
