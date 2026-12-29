@@ -24,7 +24,7 @@ Le funzioni principali fornite dall'applicazione sono:
 
 - 📝**Note** libere per ogni pollo e **foto ingrandibili** a schermo intero.
 
-- 📈Lista **Movimenti** con nome, prezzo, quantità e categoria (Uova, Mangime, Carne, ...) e resoconti annuali.
+- 📈Lista **Movimenti** con nome, prezzo, quantità e categoria (Uova, Mangime, Carne, ...) e resoconti annuali, con export in `.csv`.
 
 - 🐓**Razze customizzabili** con caratteristiche predefinite (ovaiola, da carne, ornamentale, nana, gigante, particolarità), fino a 3 foto e razza ibrida con ascendenze scelte sulla gallina. Vi è un elenco pre-esistente di razze predefinite (con immagini da `app/src/main/assets/breeds/<Nome_razza>/`) non modificabili dall'utente.
 
@@ -36,7 +36,7 @@ Le funzioni principali fornite dall'applicazione sono:
 
 - 🗺️**Zone** del pollaio con 8 colori fissi; `"Zona principale"` predefinita.
 
-- 🐣**Covate** raggruppate per covatrice (gruppi comprimibili), durata 21 giorni o date personalizzate, nome derivato da covatrice e mese, funzionalità di sincronizzazione con calendario📆.
+- 🐣**Covate** raggruppate per gallina covatrice o incubatrice, durata 21 giorni o date personalizzate, nome derivato da covatrice e mese, funzionalità di sincronizzazione con calendario📆 e trend📈 dei periodi di covata.
 
 Potete trovare più informazioni in [ARCHITECTURE](ARCHITECTURE.md).
 
