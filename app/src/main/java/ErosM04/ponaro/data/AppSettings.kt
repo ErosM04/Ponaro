@@ -57,6 +57,6 @@ data class ClutchDefaults(
 enum class DefaultTarget(@StringRes val labelRes: Int) {
     HOME(R.string.data_target_home),
     OVEN(R.string.data_target_oven),
-    CONTI(R.string.data_target_conti),
     CLUTCHES(R.string.data_target_clutches),
+    CONTI(R.string.data_target_conti),
 }

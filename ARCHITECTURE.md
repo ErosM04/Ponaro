@@ -329,7 +329,7 @@ Subito dopo "Download foto" (prima di "Prestazioni"), Impostazioni mostra la sez
 
 ### Impostazioni: ordinamenti
 
-Nella sezione "Schermata" si sceglie Home, Forno, Conti o Covate. Il box colorato (`primaryContainer` al 75%) ingloba anche la sezione "Schermata": la card resta sopra il box e il colore si vede dietro i suoi bordi stondati inferiori, senza stacco. Le tre sezioni sottostanti (Ordinamento predefinito, Ordine predefinito, Disposizione predefinita) sono larghe il 93% della sezione "Schermata" e stanno nello stesso box, che prosegue poco sotto l'ultima sezione. Per Conti la sezione Disposizione non è mostrata e l'ordinamento offre Data/Nome/Categoria; per Covate non è mostrata e l'ordinamento offre Nome, Data di nascita (gallina), Data inizio ultima covata (default) e Data fine ultima covata.
+Nella sezione "Schermata" si sceglie Home, Forno, Covate o Conti. Il box colorato (`primaryContainer` al 75%) ingloba anche la sezione "Schermata": la card resta sopra il box e il colore si vede dietro i suoi bordi stondati inferiori, senza stacco. Le tre sezioni sottostanti (Ordinamento predefinito, Ordine predefinito, Disposizione predefinita) sono larghe il 93% della sezione "Schermata" e stanno nello stesso box, che prosegue poco sotto l'ultima sezione. Per Conti la sezione Disposizione non è mostrata e l'ordinamento offre Data/Nome/Categoria; per Covate non è mostrata e l'ordinamento offre Nome, Data di nascita (gallina), Data inizio ultima covata (default) e Data fine ultima covata.
 
 ### Foto e ritaglio
 
