@@ -285,9 +285,9 @@
     <string name="edit_move_right_cd">Sposta a destra</string>
     <string name="edit_gallery">Galleria</string>
     <string name="edit_camera">Scatta</string>
-    <string name="edit_photo_change_title">Cambiare la foto?</string>
-    <string name="edit_photo_change_text">La foto attuale verrà scartata e sostituita da quella nuova.</string>
-    <string name="edit_photo_change_confirm">Cambia</string>
+    <string name="edit_photo_change_title">Sostituire la foto principale?</string>
+    <string name="edit_photo_change_text">La foto principale verrà sostituita da quella nuova. Se vuoi sostituire un\'altra foto, spostala prima nel primo slot.</string>
+    <string name="edit_photo_change_confirm">Sostituisci</string>
 
     <!-- EditChickenViewModel -->
     <string name="edit_save_failed">Salvataggio non riuscito</string>

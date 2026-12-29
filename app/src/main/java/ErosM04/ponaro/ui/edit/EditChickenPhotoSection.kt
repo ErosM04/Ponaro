@@ -63,19 +63,17 @@ internal fun ChickenPhotoSection(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(92.dp).clip(PonaroShape),
                     )
-                    if (!inOven) {
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                                .size(24.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
-                                .clickable { onRemove(path) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.edit_remove_photo_cd), modifier = Modifier.size(15.dp))
-                        }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(4.dp)
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                            .clickable { onRemove(path) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.edit_remove_photo_cd), modifier = Modifier.size(15.dp))
                     }
                     if (index > 0) {
                         PhotoMoveButton(

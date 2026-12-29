@@ -289,13 +289,14 @@ class EditChickenViewModel(
                 var discarded = emptyList<String>()
                 _state.update { current ->
                     if (current.inOven) {
-                        discarded = current.photos.filter { it !in originalPhotos }
-                        current.copy(photos = listOf(path))
+                        // In the oven the new photo replaces the main one; the other slots stay.
+                        discarded = current.photos.take(1)
+                        current.copy(photos = listOf(path) + current.photos.drop(1))
                     } else {
                         current.copy(photos = (current.photos + path).take(3))
                     }
                 }
-                discarded.forEach { PhotoStore.delete(getApplication(), it) }
+                discarded.filter { it !in originalPhotos }.forEach { PhotoStore.delete(getApplication(), it) }
             }
         }
     }
