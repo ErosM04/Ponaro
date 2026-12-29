@@ -41,7 +41,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -63,8 +62,6 @@ import ErosM04.ponaro.ui.components.FormSection
 import ErosM04.ponaro.ui.components.InfoDialog
 import ErosM04.ponaro.ui.components.LoadingDialog
 import ErosM04.ponaro.ui.components.PonaroIcons
-import ErosM04.ponaro.ui.components.PonaroSnackbarHost
-import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ThemeMode
 import java.time.LocalDate
@@ -87,7 +84,6 @@ fun SettingsScreen(onBack: () -> Unit) {
     var target by remember { mutableStateOf(DefaultTarget.HOME) }
     val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
     val scope = rememberCoroutineScope()
-    val snackbar = rememberPonaroSnackbar()
     var importing by remember { mutableStateOf<Uri?>(null) }
     var importError by remember { mutableStateOf<Throwable?>(null) }
     val settings by app.repository.settings().collectAsState(initial = null)
@@ -98,6 +94,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var thumbnailError by remember { mutableStateOf<String?>(null) }
     var editingEatenValue by remember { mutableStateOf(false) }
     var showEatenInfo by remember { mutableStateOf(false) }
+    var showPhotoInfo by remember { mutableStateOf(false) }
     val eatenMeatValueCents = eatenMeatPriceCents(settings)
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -170,12 +167,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 custom = photoFolder.treeUri != null,
                 onChoose = { folderPicker.launch(null) },
                 onReset = { app.setPhotoSaveFolder(null, null) },
-                onInfo = {
-                    snackbar.show(
-                        context.getString(R.string.settings_photo_info_text),
-                        durationMillis = 10_000L,
-                    )
-                },
+                onInfo = { showPhotoInfo = true },
             )
             EatenMeatSettingsSection(
                 valueCents = eatenMeatValueCents,
@@ -258,12 +250,6 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(100.dp))
         }
-        PonaroSnackbarHost(
-            snackbar.hostState,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = padding.calculateTopPadding()),
-        )
         }
     }
 
@@ -326,6 +312,14 @@ fun SettingsScreen(onBack: () -> Unit) {
             title = stringResource(R.string.settings_section_eaten_meat),
             text = stringResource(R.string.eaten_meat_info_short),
             onDismiss = { showEatenInfo = false },
+        )
+    }
+
+    if (showPhotoInfo) {
+        InfoDialog(
+            title = stringResource(R.string.settings_section_photo_save),
+            text = stringResource(R.string.settings_photo_info_text),
+            onDismiss = { showPhotoInfo = false },
         )
     }
 
