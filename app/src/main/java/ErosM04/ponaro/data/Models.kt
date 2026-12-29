@@ -175,6 +175,9 @@ data class Chicken(
     val gigante: Boolean? = null,
     val particolarita: String? = null,
     val broodyHenId: Long? = null,
+    /** True when the broody hen is the incubator instead of a chicken. */
+    @ColumnInfo(defaultValue = "0")
+    val broodyIsIncubator: Boolean = false,
     val originClutchId: Long? = null,
     val ancestry1Id: Long? = null,
     val ancestry2Id: Long? = null,

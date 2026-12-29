@@ -114,6 +114,7 @@ internal fun readImported(db: SupportSQLiteDatabase): ImportedData {
         val gigante = c.getColumnIndexOrThrow("gigante")
         val particolarita = c.getColumnIndexOrThrow("particolarita")
         val broodyHenId = c.getColumnIndexOrThrow("broodyHenId")
+        val broodyIsIncubator = c.getColumnIndexOrThrow("broodyIsIncubator")
         val originClutchId = c.getColumnIndexOrThrow("originClutchId")
         val ancestry1Id = c.getColumnIndexOrThrow("ancestry1Id")
         val ancestry2Id = c.getColumnIndexOrThrow("ancestry2Id")
@@ -121,6 +122,7 @@ internal fun readImported(db: SupportSQLiteDatabase): ImportedData {
         val inOven = c.getColumnIndexOrThrow("inOven")
         val deathDate = c.getColumnIndexOrThrow("deathDate")
         while (c.moveToNext()) {
+            val incubator = c.getInt(broodyIsIncubator) != 0
             chickens += Chicken(
                 id = c.getLong(id),
                 name = c.getString(name),
@@ -137,7 +139,8 @@ internal fun readImported(db: SupportSQLiteDatabase): ImportedData {
                 nana = c.flagOrNull(nana),
                 gigante = c.flagOrNull(gigante),
                 particolarita = c.stringOrNull(particolarita),
-                broodyHenId = c.longOrNull(broodyHenId),
+                broodyHenId = if (incubator) null else c.longOrNull(broodyHenId),
+                broodyIsIncubator = incubator,
                 originClutchId = c.longOrNull(originClutchId),
                 ancestry1Id = c.longOrNull(ancestry1Id),
                 ancestry2Id = c.longOrNull(ancestry2Id),

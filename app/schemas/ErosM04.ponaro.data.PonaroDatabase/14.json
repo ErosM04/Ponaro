@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 14,
-    "identityHash": "3b823e50130fcbbc2f51a95d1ee710b3",
+    "identityHash": "6935109b7a701c34c75f205f745b13a0",
     "entities": [
       {
         "tableName": "chickens",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sex` TEXT, `birthDate` INTEGER, `addedAt` INTEGER NOT NULL, `laysEggs` INTEGER NOT NULL, `breedId` INTEGER, `zoneId` INTEGER, `photos` TEXT NOT NULL, `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `broodyHenId` INTEGER, `originClutchId` INTEGER, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `notes` TEXT NOT NULL DEFAULT '', `inOven` INTEGER NOT NULL DEFAULT 0, `deathDate` INTEGER, FOREIGN KEY(`breedId`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`zoneId`) REFERENCES `zones`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`originClutchId`) REFERENCES `clutches`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`broodyHenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `sex` TEXT, `birthDate` INTEGER, `addedAt` INTEGER NOT NULL, `laysEggs` INTEGER NOT NULL, `breedId` INTEGER, `zoneId` INTEGER, `photos` TEXT NOT NULL, `ovaiola` INTEGER, `carne` INTEGER, `ornamentale` INTEGER, `nana` INTEGER, `gigante` INTEGER, `particolarita` TEXT, `broodyHenId` INTEGER, `broodyIsIncubator` INTEGER NOT NULL DEFAULT 0, `originClutchId` INTEGER, `ancestry1Id` INTEGER, `ancestry2Id` INTEGER, `notes` TEXT NOT NULL DEFAULT '', `inOven` INTEGER NOT NULL DEFAULT 0, `deathDate` INTEGER, FOREIGN KEY(`breedId`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`zoneId`) REFERENCES `zones`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`originClutchId`) REFERENCES `clutches`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`broodyHenId`) REFERENCES `chickens`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry1Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL , FOREIGN KEY(`ancestry2Id`) REFERENCES `breeds`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
         "fields": [
           {
             "fieldPath": "id",
@@ -92,6 +92,13 @@
             "fieldPath": "broodyHenId",
             "columnName": "broodyHenId",
             "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "broodyIsIncubator",
+            "columnName": "broodyIsIncubator",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
           },
           {
             "fieldPath": "originClutchId",
@@ -683,7 +690,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3b823e50130fcbbc2f51a95d1ee710b3')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '6935109b7a701c34c75f205f745b13a0')"
     ]
   }
 }

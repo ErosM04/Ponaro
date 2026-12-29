@@ -134,10 +134,11 @@ internal val MIGRATION_12_13 = object : Migration(12, 13) {
     }
 }
 
-/** Allows clutches without a hen, used for the incubator. */
+/** Allows clutches without a hen and stores the incubator as a broody option. */
 internal val MIGRATION_13_14 = object : Migration(13, 14) {
-    /** Recreates clutches with nullable henId, preserving ids and the chicken-to-clutch references. */
+    /** Recreates clutches with nullable henId and adds the incubator broody flag to chickens. */
     override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `chickens` ADD COLUMN `broodyIsIncubator` INTEGER NOT NULL DEFAULT 0")
         db.execSQL("PRAGMA defer_foreign_keys = ON")
         db.execSQL(
             "CREATE TABLE IF NOT EXISTS `clutches_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

@@ -120,6 +120,7 @@ private fun mergeChickens(
             putNullableFlag("gigante", chicken.gigante)
             putNullableString("particolarita", chicken.particolarita)
             putNull("broodyHenId")
+            put("broodyIsIncubator", if (chicken.broodyIsIncubator) 1 else 0)
             putNull("originClutchId")
             putNullableLong("ancestry1Id", ancestry1)
             putNullableLong("ancestry2Id", ancestry2)

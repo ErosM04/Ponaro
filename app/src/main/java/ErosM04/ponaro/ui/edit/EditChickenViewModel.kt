@@ -87,8 +87,6 @@ class EditChickenViewModel(
                 repository.chickenOnce(chickenId)?.let { chicken ->
                     originalPhotos = chicken.photos
                     originalSex = chicken.sex
-                    val originClutch = chicken.originClutchId?.takeIf { chicken.broodyHenId == null }
-                        ?.let { repository.clutchOnce(it) }
                     _state.update {
                         it.copy(
                             loading = false,
@@ -110,11 +108,7 @@ class EditChickenViewModel(
                             gigante = chicken.gigante,
                             particolarita = chicken.particolarita.orEmpty(),
                             notes = chicken.notes,
-                            broodyHenId = if (chicken.broodyHenId == null && originClutch?.henId == null && originClutch != null) {
-                                INCUBATOR_HEN_ID
-                            } else {
-                                chicken.broodyHenId
-                            },
+                            broodyHenId = if (chicken.broodyIsIncubator) INCUBATOR_HEN_ID else chicken.broodyHenId,
                             originClutchId = chicken.originClutchId,
                             ancestry1Id = chicken.ancestry1Id,
                             ancestry2Id = chicken.ancestry2Id,
@@ -359,6 +353,7 @@ class EditChickenViewModel(
                     gigante = s.gigante,
                     particolarita = s.particolarita.trim().takeIf { it.isNotBlank() },
                     broodyHenId = s.broodyHenId?.takeIf { it != INCUBATOR_HEN_ID },
+                    broodyIsIncubator = s.broodyHenId == INCUBATOR_HEN_ID,
                     originClutchId = s.originClutchId,
                     ancestry1Id = ancestry1,
                     ancestry2Id = ancestry2,
