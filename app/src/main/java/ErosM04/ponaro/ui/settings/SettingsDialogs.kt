@@ -3,7 +3,9 @@ package ErosM04.ponaro.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -33,7 +35,14 @@ internal fun FastModeConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit)
         containerColor = MaterialTheme.colorScheme.surface,
         title = { Text(stringResource(R.string.settings_fast_mode_title)) },
         text = {
-            Text(stringResource(R.string.settings_fast_mode_confirm_text))
+            Column {
+                Text(stringResource(R.string.settings_fast_mode_confirm_text))
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    stringResource(R.string.settings_fast_mode_confirm_warning),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         },
         confirmButton = { DialogConfirmButton(text = stringResource(R.string.settings_proceed), onClick = onConfirm) },
         dismissButton = { DialogDismissButton(stringResource(R.string.settings_cancel), onClick = onDismiss) },

@@ -38,6 +38,26 @@ class ClutchSortingTest {
         assertEquals(listOf(3L, 2L, 1L), ids(ClutchSortBy.NAME, false))
     }
 
+    /** Verifies Covate name sorting compares embedded numbers like Home (Gallina_4 before Gallina_12). */
+    @Test
+    fun sortsNumericNamesNaturally() {
+        val names = listOf("Gallina_12", "Gallina_3", "Gallina_100", "Gallina_4")
+        val numericGroups = names.mapIndexed { index, name ->
+            ClutchGroup(
+                Chicken(id = index + 1L, name = name),
+                listOf(Clutch(id = index + 1L, henId = index + 1L, startDay = 1)),
+            )
+        }
+        assertEquals(
+            listOf("Gallina_3", "Gallina_4", "Gallina_12", "Gallina_100"),
+            sortClutchGroups(numericGroups, ClutchSortBy.NAME, true).map { it.hen!!.name },
+        )
+        assertEquals(
+            listOf("Gallina_100", "Gallina_12", "Gallina_4", "Gallina_3"),
+            sortClutchGroups(numericGroups, ClutchSortBy.NAME, false).map { it.hen!!.name },
+        )
+    }
+
     /** Verifies sorting by hen birth date, with unknown dates last when ascending. */
     @Test
     fun sortsByHenBirthDate() {
