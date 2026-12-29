@@ -87,9 +87,12 @@
     <string name="data_sort_departure">Data di dipartita</string>
     <string name="data_sort_date">Data</string>
     <string name="data_sort_category">Categoria</string>
+    <string name="data_sort_last_clutch_start">Data inizio ultima covata</string>
+    <string name="data_sort_last_clutch_end">Data fine ultima covata</string>
     <string name="data_target_home">Home</string>
     <string name="data_target_oven">Forno</string>
     <string name="data_target_conti">Conti</string>
+    <string name="data_target_clutches">Covate</string>
     <!-- home -->
 
     <string name="home_title">Ponaro</string>
@@ -166,6 +169,9 @@
     <string name="clutch_empty_title">Nessuna covata</string>
     <string name="clutch_empty_text">Aggiungi una covata scegliendo la gallina covatrice.</string>
     <string name="clutch_no_results">Nessuna covata trovata.</string>
+    <string name="clutch_sort">Ordina covate</string>
+    <string name="clutch_order_asc">Ordinamento crescente</string>
+    <string name="clutch_order_desc">Ordinamento decrescente</string>
     <string name="clutch_in_oven">In forno</string>
     <string name="clutch_show_clutches_of">Mostra covate di %1$s</string>
     <string name="clutch_hide_clutches_of">Nascondi covate di %1$s</string>
@@ -367,6 +373,7 @@
     <string name="settings_target_home_subtitle">Ordinamento della Home</string>
     <string name="settings_target_oven_subtitle">Ordinamento del Forno, con data di dipartita</string>
     <string name="settings_target_conti_subtitle">Ordinamento della schermata Conti</string>
+    <string name="settings_target_clutches_subtitle">Ordinamento della schermata Covate</string>
     <string name="settings_section_sort">Ordinamento predefinito</string>
     <string name="settings_section_order">Ordine predefinito</string>
     <string name="settings_order_ascending">Crescente</string>

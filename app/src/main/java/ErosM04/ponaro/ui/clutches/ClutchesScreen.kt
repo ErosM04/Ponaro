@@ -17,6 +17,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Visibility
@@ -51,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Clutch
 import ErosM04.ponaro.data.PonaroRepository
@@ -85,11 +88,12 @@ fun ClutchesScreen(
     onOpenTrend: () -> Unit,
     openNew: Boolean = false,
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as PonaroApp
     val viewModel: ClutchesViewModel = viewModel(factory = viewModelFactory {
-        initializer { ClutchesViewModel(repository) }
+        initializer { ClutchesViewModel(repository, app.clutchesDefaults) }
     })
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var showAdd by remember { mutableStateOf(false) }
     var pendingNew by rememberSaveable { mutableStateOf(openNew) }
     LaunchedEffect(pendingNew) {
@@ -136,6 +140,19 @@ fun ClutchesScreen(
                     SearchIconButton(searchActive) {
                         searchActive = !searchActive
                         if (!searchActive) query = ""
+                    }
+                    if (!searchActive) {
+                        IconButton(onClick = viewModel::toggleOrder, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                if (state.ascending) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
+                                contentDescription = if (state.ascending) {
+                                    stringResource(R.string.clutch_order_asc)
+                                } else {
+                                    stringResource(R.string.clutch_order_desc)
+                                },
+                            )
+                        }
+                        ClutchesSortMenu(state.sortBy, viewModel::setSort)
                     }
                     if (!searchActive && hasOven) {
                         IconButton(

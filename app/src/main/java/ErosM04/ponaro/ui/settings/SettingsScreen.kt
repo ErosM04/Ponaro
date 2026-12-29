@@ -79,6 +79,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val homeDefaults by app.homeDefaults.collectAsState()
     val ovenDefaults by app.ovenDefaults.collectAsState()
     val contiDefaults by app.contiDefaults.collectAsState()
+    val clutchesDefaults by app.clutchesDefaults.collectAsState()
     val photoFolder by app.photoSaveFolder.collectAsState()
     var target by remember { mutableStateOf(DefaultTarget.HOME) }
     val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
@@ -156,6 +157,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 homeDefaults = homeDefaults,
                 ovenDefaults = ovenDefaults,
                 contiDefaults = contiDefaults,
+                clutchesDefaults = clutchesDefaults,
             )
             PhotoSaveSettingsSection(
                 folderName = photoFolder.displayName ?: stringResource(R.string.photo_save_folder_downloads),

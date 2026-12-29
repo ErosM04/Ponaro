@@ -39,9 +39,24 @@ data class MovementDefaults(
     val ascending: Boolean = false,
 )
 
+/** Sort criteria available for the Covate screen. */
+enum class ClutchSortBy(@StringRes val labelRes: Int) {
+    NAME(R.string.data_sort_name),
+    HEN_BIRTH(R.string.data_sort_birth),
+    LAST_START(R.string.data_sort_last_clutch_start),
+    LAST_END(R.string.data_sort_last_clutch_end),
+}
+
+/** Defaults used when Covate opens; changed from Settings. */
+data class ClutchDefaults(
+    val sortBy: ClutchSortBy = ClutchSortBy.LAST_START,
+    val ascending: Boolean = false,
+)
+
 /** The screen whose defaults are being edited in Settings. */
 enum class DefaultTarget(@StringRes val labelRes: Int) {
     HOME(R.string.data_target_home),
     OVEN(R.string.data_target_oven),
     CONTI(R.string.data_target_conti),
+    CLUTCHES(R.string.data_target_clutches),
 }

@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
+import ErosM04.ponaro.data.ClutchDefaults
+import ErosM04.ponaro.data.ClutchSortBy
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementDefaults
 import ErosM04.ponaro.data.MovementSortBy
@@ -119,6 +121,7 @@ internal fun DefaultSettingsSection(
     homeDefaults: ErosM04.ponaro.data.AppDefaults,
     ovenDefaults: ErosM04.ponaro.data.AppDefaults,
     contiDefaults: MovementDefaults,
+    clutchesDefaults: ClutchDefaults,
 ) {
     val defaults = if (target == DefaultTarget.OVEN) ovenDefaults else homeDefaults
             Surface(
@@ -143,6 +146,7 @@ internal fun DefaultSettingsSection(
                                         DefaultTarget.HOME -> R.string.settings_target_home_subtitle
                                         DefaultTarget.OVEN -> R.string.settings_target_oven_subtitle
                                         DefaultTarget.CONTI -> R.string.settings_target_conti_subtitle
+                                        DefaultTarget.CLUTCHES -> R.string.settings_target_clutches_subtitle
                                     },
                                 ),
                                 onClick = { onTargetChange(option) },
@@ -155,16 +159,22 @@ internal fun DefaultSettingsSection(
                         modifier = subSectionModifier,
                         spacing = 2.dp,
                     ) {
-                        if (target == DefaultTarget.CONTI) {
-                            MovementSortBy.entries.forEach { option ->
+                        when (target) {
+                            DefaultTarget.CONTI -> MovementSortBy.entries.forEach { option ->
                                 SettingsRadio(
                                     selected = contiDefaults.sortBy == option,
                                     title = stringResource(option.labelRes),
                                     onClick = { app.setDefaultMovementSort(option) },
                                 )
                             }
-                        } else {
-                            SortBy.entries.filter {
+                            DefaultTarget.CLUTCHES -> ClutchSortBy.entries.forEach { option ->
+                                SettingsRadio(
+                                    selected = clutchesDefaults.sortBy == option,
+                                    title = stringResource(option.labelRes),
+                                    onClick = { app.setDefaultClutchSort(option) },
+                                )
+                            }
+                            else -> SortBy.entries.filter {
                                 if (target == DefaultTarget.OVEN) it != SortBy.ADDED else it != SortBy.DEPARTURE
                             }.forEach { option ->
                                 SettingsRadio(
@@ -180,25 +190,30 @@ internal fun DefaultSettingsSection(
                         modifier = subSectionModifier,
                         spacing = 2.dp,
                     ) {
-                        val ascending = if (target == DefaultTarget.CONTI) contiDefaults.ascending else defaults.ascending
+                        val ascending = when (target) {
+                            DefaultTarget.CONTI -> contiDefaults.ascending
+                            DefaultTarget.CLUTCHES -> clutchesDefaults.ascending
+                            else -> defaults.ascending
+                        }
+                        val setOrder: (Boolean) -> Unit = { value ->
+                            when (target) {
+                                DefaultTarget.CONTI -> app.setDefaultMovementOrder(value)
+                                DefaultTarget.CLUTCHES -> app.setDefaultClutchOrder(value)
+                                else -> app.setDefaultOrder(target, value)
+                            }
+                        }
                         SettingsRadio(
                             selected = ascending,
                             title = stringResource(R.string.settings_order_ascending),
-                            onClick = {
-                                if (target == DefaultTarget.CONTI) app.setDefaultMovementOrder(true)
-                                else app.setDefaultOrder(target, true)
-                            },
+                            onClick = { setOrder(true) },
                         )
                         SettingsRadio(
                             selected = !ascending,
                             title = stringResource(R.string.settings_order_descending),
-                            onClick = {
-                                if (target == DefaultTarget.CONTI) app.setDefaultMovementOrder(false)
-                                else app.setDefaultOrder(target, false)
-                            },
+                            onClick = { setOrder(false) },
                         )
                     }
-                    if (target != DefaultTarget.CONTI) {
+                    if (target != DefaultTarget.CONTI && target != DefaultTarget.CLUTCHES) {
                         FormSection(
                             stringResource(R.string.settings_section_layout),
                             modifier = subSectionModifier,

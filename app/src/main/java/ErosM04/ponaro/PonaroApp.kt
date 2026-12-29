@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.core.content.edit
 import ErosM04.ponaro.data.AppDefaults
+import ErosM04.ponaro.data.ClutchDefaults
+import ErosM04.ponaro.data.ClutchSortBy
 import ErosM04.ponaro.data.DefaultTarget
 import ErosM04.ponaro.data.MovementDefaults
 import ErosM04.ponaro.data.MovementSortBy
@@ -45,11 +47,15 @@ class PonaroApp : Application() {
     lateinit var contiDefaults: StateFlow<MovementDefaults>
         private set
 
+    lateinit var clutchesDefaults: StateFlow<ClutchDefaults>
+        private set
+
     lateinit var photoSaveFolder: StateFlow<PhotoSaveFolder>
         private set
     private val _homeDefaults = MutableStateFlow(AppDefaults())
     private val _ovenDefaults = MutableStateFlow(OvenAppDefaults)
     private val _contiDefaults = MutableStateFlow(MovementDefaults())
+    private val _clutchesDefaults = MutableStateFlow(ClutchDefaults())
     private val _photoSaveFolder = MutableStateFlow(PhotoSaveFolder())
 
     private val prefs by lazy { getSharedPreferences("ponaro_settings", Context.MODE_PRIVATE) }
@@ -78,9 +84,16 @@ class PonaroApp : Application() {
             }.getOrDefault(MovementSortBy.DATE),
             ascending = prefs.getBoolean("ascendingConti", false),
         )
+        _clutchesDefaults.value = ClutchDefaults(
+            sortBy = runCatching {
+                ClutchSortBy.valueOf(prefs.getString("sortByClutches", null) ?: ClutchSortBy.LAST_START.name)
+            }.getOrDefault(ClutchSortBy.LAST_START),
+            ascending = prefs.getBoolean("ascendingClutches", false),
+        )
         homeDefaults = _homeDefaults.asStateFlow()
         ovenDefaults = _ovenDefaults.asStateFlow()
         contiDefaults = _contiDefaults.asStateFlow()
+        clutchesDefaults = _clutchesDefaults.asStateFlow()
         val folderUri = prefs.getString("photoSaveFolderUri", null)
         _photoSaveFolder.value = PhotoSaveFolder(
             treeUri = folderUri,
@@ -141,6 +154,18 @@ class PonaroApp : Application() {
         prefs.edit { putBoolean("ascendingConti", ascending) }
     }
 
+    /** Saves the default Covate sort criterion. */
+    fun setDefaultClutchSort(value: ClutchSortBy) {
+        _clutchesDefaults.value = _clutchesDefaults.value.copy(sortBy = value)
+        prefs.edit { putString("sortByClutches", value.name) }
+    }
+
+    /** Saves the default Covate order. */
+    fun setDefaultClutchOrder(ascending: Boolean) {
+        _clutchesDefaults.value = _clutchesDefaults.value.copy(ascending = ascending)
+        prefs.edit { putBoolean("ascendingClutches", ascending) }
+    }
+
     /** Saves the chosen photo download folder; a null [uri] restores the public Downloads folder. */
     fun setPhotoSaveFolder(uri: String?, displayName: String?) {
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
@@ -181,6 +206,9 @@ class PonaroApp : Application() {
             .put("conti", JSONObject()
                 .put("sortBy", contiDefaults.value.sortBy.name)
                 .put("ascending", contiDefaults.value.ascending))
+            .put("clutches", JSONObject()
+                .put("sortBy", clutchesDefaults.value.sortBy.name)
+                .put("ascending", clutchesDefaults.value.ascending))
     }
 
     /** Restores settings from a backup manifest; missing values keep the current ones. */
@@ -190,10 +218,12 @@ class PonaroApp : Application() {
         val home = readDefaults(settings.optJSONObject("home"), homeDefaults.value)
         val oven = readDefaults(settings.optJSONObject("oven"), ovenDefaults.value)
         val conti = readMovementDefaults(settings.optJSONObject("conti"), contiDefaults.value)
+        val clutches = readClutchDefaults(settings.optJSONObject("clutches"), clutchesDefaults.value)
         theme.value = mode
         _homeDefaults.value = home
         _ovenDefaults.value = oven
         _contiDefaults.value = conti
+        _clutchesDefaults.value = clutches
         // The app restarts right after an import, so write synchronously.
         prefs.edit(commit = true) {
             putString("theme", mode.name)
@@ -205,7 +235,18 @@ class PonaroApp : Application() {
             putBoolean("gridOven", oven.grid)
             putString("sortByConti", conti.sortBy.name)
             putBoolean("ascendingConti", conti.ascending)
+            putString("sortByClutches", clutches.sortBy.name)
+            putBoolean("ascendingClutches", clutches.ascending)
         }
+    }
+
+    /** Reads the default Covate preferences from a JSON object. */
+    private fun readClutchDefaults(json: JSONObject?, fallback: ClutchDefaults): ClutchDefaults {
+        if (json == null) return fallback
+        return ClutchDefaults(
+            sortBy = runCatching { ClutchSortBy.valueOf(json.optString("sortBy")) }.getOrDefault(fallback.sortBy),
+            ascending = json.optBoolean("ascending", fallback.ascending),
+        )
     }
 
     /** Reads the default Conti preferences from a JSON object. */
