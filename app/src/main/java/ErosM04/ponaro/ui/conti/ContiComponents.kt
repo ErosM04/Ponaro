@@ -19,28 +19,20 @@ import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.Category
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Egg
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,7 +53,6 @@ import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
-import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PhotoStore
 import ErosM04.ponaro.data.YearReport
 import ErosM04.ponaro.data.formatEuro
@@ -106,29 +97,6 @@ internal fun MovementCategoryIcon(
             tint = tint,
             modifier = modifier,
         )
-    }
-}
-
-/** Movement sort menu in the Conti app bar. */
-@Composable
-internal fun MovementSortMenu(selected: MovementSortBy, onSort: (MovementSortBy) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.conti_sort))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            MovementSortBy.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
-                    leadingIcon = { if (option == selected) Icon(Icons.Rounded.Check, contentDescription = null) },
-                    onClick = {
-                        onSort(option)
-                        open = false
-                    },
-                )
-            }
-        }
     }
 }
 

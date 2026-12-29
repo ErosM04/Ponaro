@@ -37,7 +37,6 @@ import coil3.compose.AsyncImage
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.PhotoStore
-import ErosM04.ponaro.data.SortBy
 import ErosM04.ponaro.data.ZoneGroup
 import ErosM04.ponaro.ui.theme.PonaroShape
 
@@ -49,18 +48,24 @@ fun filterZoneGroups(groups: List<ZoneGroup>, visibleIds: Set<Long>, query: Stri
             ?.let { group.copy(chickens = it) }
     }
 
-/** Sort selector shared by Home and Forno app bars. */
+/** Sort selector shared by Home, Forno, Conti and Covate app bars. */
 @Composable
-fun SortMenu(selected: SortBy, options: List<SortBy>, onSort: (SortBy) -> Unit) {
+fun <T> SortMenu(
+    selected: T,
+    options: List<T>,
+    labelRes: (T) -> Int,
+    onSort: (T) -> Unit,
+    description: String,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(40.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = stringResource(R.string.comp_sort))
+            Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = description)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
+                    text = { Text(stringResource(labelRes(option)), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp)) },
                     leadingIcon = {
                         if (option == selected) Icon(Icons.Rounded.Check, contentDescription = null)
                     },

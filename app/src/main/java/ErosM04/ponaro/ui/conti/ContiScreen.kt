@@ -53,6 +53,7 @@ import ErosM04.ponaro.data.Chicken
 import ErosM04.ponaro.data.Movement
 import ErosM04.ponaro.data.MovementCategory
 import ErosM04.ponaro.data.MovementFilters
+import ErosM04.ponaro.data.MovementSortBy
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.data.filterMovements
 import ErosM04.ponaro.data.formatEuro
@@ -71,6 +72,7 @@ import ErosM04.ponaro.ui.components.ConfirmDialog
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
+import ErosM04.ponaro.ui.components.SortMenu
 import ErosM04.ponaro.ui.theme.PonaroShape
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.formatDate
@@ -164,7 +166,13 @@ fun ContiScreen(
                                 },
                             )
                         }
-                        MovementSortMenu(state.sortBy, viewModel::setSort)
+                        SortMenu(
+                        selected = state.sortBy,
+                        options = MovementSortBy.entries,
+                        labelRes = { it.labelRes },
+                        onSort = viewModel::setSort,
+                        description = stringResource(R.string.conti_sort),
+                    )
                         SettingsIconButton(onOpenSettings)
                     },
                 )

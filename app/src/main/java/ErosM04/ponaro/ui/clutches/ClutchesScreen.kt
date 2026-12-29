@@ -5,22 +5,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -45,8 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,28 +48,25 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import ErosM04.ponaro.PonaroApp
 import ErosM04.ponaro.R
 import ErosM04.ponaro.data.Clutch
+import ErosM04.ponaro.data.ClutchSortBy
 import ErosM04.ponaro.data.PonaroRepository
 import ErosM04.ponaro.ui.LocalBottomBarInset
-import ErosM04.ponaro.ui.components.ChickenPhoto
 import ErosM04.ponaro.ui.components.ClutchDialog
 import ErosM04.ponaro.ui.components.ConfirmDialog
-import ErosM04.ponaro.ui.components.IncubatorIcon
 import ErosM04.ponaro.ui.components.NoSearchResults
 import ErosM04.ponaro.ui.components.PonaroIcons
 import ErosM04.ponaro.ui.components.PonaroSnackbarHost
 import ErosM04.ponaro.ui.components.SearchField
 import ErosM04.ponaro.ui.components.SearchIconButton
 import ErosM04.ponaro.ui.components.SettingsIconButton
+import ErosM04.ponaro.ui.components.SortMenu
 import ErosM04.ponaro.ui.components.matchesSearch
 import ErosM04.ponaro.ui.components.rememberPonaroSnackbar
 import ErosM04.ponaro.ui.theme.PonaroShape
-import ErosM04.ponaro.ui.theme.ovenTileColor
-import ErosM04.ponaro.ui.theme.ponaroDarkTheme
 import ErosM04.ponaro.ui.theme.ponaroFabColors
 import ErosM04.ponaro.util.addClutchToCalendar
 import ErosM04.ponaro.util.clutchEnd
 import ErosM04.ponaro.util.clutchName
-import ErosM04.ponaro.util.shortAgeLabel
 
 /** Screen of clutches grouped by hen. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -152,7 +141,13 @@ fun ClutchesScreen(
                                 },
                             )
                         }
-                        ClutchesSortMenu(state.sortBy, viewModel::setSort)
+                        SortMenu(
+                            selected = state.sortBy,
+                            options = ClutchSortBy.entries,
+                            labelRes = { it.labelRes },
+                            onSort = viewModel::setSort,
+                            description = stringResource(R.string.clutch_sort),
+                        )
                     }
                     if (!searchActive && hasOven) {
                         IconButton(
@@ -253,94 +248,18 @@ fun ClutchesScreen(
                     val groupId = hen?.id ?: -1L
                     val ownerName = hen?.name ?: incubatorLabel
                     item(key = "hen_$groupId") {
-                        val inOven = hen?.inOven == true
-                        val headerColor = if (inOven) ovenTileColor() else Color(0xFFFFDCC7)
-                        val headerContent = if (inOven) MaterialTheme.colorScheme.onSurface else Color(0xFF3A1200)
-                        val iconBackground = if (inOven) {
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-                        } else if (ponaroDarkTheme()) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                        } else {
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = headerColor,
-                            onClick = {
+                        ClutchGroupHeader(
+                            group = group,
+                            incubatorLabel = incubatorLabel,
+                            collapsed = groupId in hiddenHens,
+                            onToggle = {
                                 hiddenHens = if (groupId in hiddenHens) {
                                     hiddenHens - groupId
                                 } else {
                                     hiddenHens + groupId
                                 }
                             },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 6.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                if (hen == null) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .background(iconBackground, RoundedCornerShape(12.dp)),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        IncubatorIcon(
-                                            modifier = Modifier.size(28.dp),
-                                            tint = headerContent,
-                                            contentDescription = incubatorLabel,
-                                        )
-                                    }
-                                } else {
-                                    ChickenPhoto(
-                                        hen,
-                                        Modifier.size(40.dp),
-                                        shape = RoundedCornerShape(12.dp),
-                                        oven = inOven,
-                                        emojiSize = 20.sp,
-                                        background = iconBackground,
-                                    )
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        ownerName,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = headerContent,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        if (hen != null) shortAgeLabel(hen.birthDate)
-                                        else stringResource(R.string.clutch_incubator_count, group.clutches.size),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = headerContent,
-                                    )
-                                }
-                                if (inOven) {
-                                    Icon(
-                                        PonaroIcons.OvenGen,
-                                        contentDescription = stringResource(R.string.clutch_in_oven),
-                                        tint = headerContent,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                                Icon(
-                                    if (groupId in hiddenHens) Icons.Rounded.KeyboardArrowDown
-                                    else Icons.Rounded.KeyboardArrowUp,
-                                    contentDescription = if (groupId in hiddenHens) {
-                                        stringResource(R.string.clutch_show_clutches_of, ownerName)
-                                    } else {
-                                        stringResource(R.string.clutch_hide_clutches_of, ownerName)
-                                    },
-                                    tint = headerContent,
-                                )
-                            }
-                        }
+                        )
                     }
                     if (groupId !in hiddenHens) {
                         items(group.clutches, key = { "clutch_${it.id}" }) { clutch ->

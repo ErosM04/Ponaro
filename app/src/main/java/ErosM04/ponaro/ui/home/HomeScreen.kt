@@ -169,9 +169,11 @@ fun HomeScreen(
                             )
                         }
                         SortMenu(
-                            state.sortBy,
-                            listOf(SortBy.NAME, SortBy.BIRTH, SortBy.ADDED, SortBy.ZONE),
+                            selected = state.sortBy,
+                            options = listOf(SortBy.NAME, SortBy.BIRTH, SortBy.ADDED, SortBy.ZONE),
+                            labelRes = { it.labelRes },
                             onSort = viewModel::setSort,
+                            description = stringResource(R.string.comp_sort),
                         )
                         IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
                             Icon(

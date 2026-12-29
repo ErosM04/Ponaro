@@ -180,7 +180,9 @@ fun OvenScreen(
                         SortMenu(
                             selected = state.sortBy,
                             options = SortBy.entries.filter { it != SortBy.ADDED },
+                            labelRes = { it.labelRes },
                             onSort = viewModel::setSort,
+                            description = stringResource(R.string.comp_sort),
                         )
                         IconButton(onClick = viewModel::toggleGrid, modifier = Modifier.size(40.dp)) {
                             Icon(
