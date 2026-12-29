@@ -396,8 +396,8 @@
     <string name="settings_eaten_meat_value_label">Valore</string>
     <string name="settings_eaten_meat_unit">€/kg</string>
     <string name="settings_eaten_meat_error">Inserisci un valore valido</string>
-    <string name="eaten_meat_info_full">Questo è il valore dato alla carne dei polli che vengono mangiati, invece che venduti. In questo modo è possibile contare la carne mangiata come un\'entrata per dare una stima più realistica dei benefici del Ponaro. Si consiglia di impostare questo valore al valore del pollo intero che normalmente acquisteremo al supermercato.\n\nPer modificare questo valore andare nelle Impostazioni alla sezione Valore carne mangiata. Cambiamenti a questo valore vengono applicati anche a tutti i movimenti di carne mangiata passati.</string>
-    <string name="eaten_meat_info_short">Questo è il valore dato alla carne dei polli che vengono mangiati, invece che venduti. In questo modo è possibile contare la carne mangiata come un\'entrata per dare una stima più realistica dei benefici del Ponaro. Si consiglia di impostare questo valore al valore del pollo intero che normalmente acquisteremo al supermercato.</string>
+    <string name="eaten_meat_info_short">Questo è il valore dato alla carne dei polli che vengono mangiati, invece che venduti. In questo modo è possibile contare la carne mangiata come un\'entrata per dare una stima più realistica dei benefici del Ponaro.\n Si consiglia di impostare questo valore al valore del pollo intero che normalmente acquisteremo al supermercato.</string>
+    <string name="eaten_meat_info_edit">Per modificare questo valore andare nelle Impostazioni alla sezione Valore carne mangiata. Cambiamenti a questo valore vengono applicati anche a tutti i movimenti di carne mangiata passati.</string>
     <string name="settings_section_performance">Prestazioni</string>
     <string name="settings_fast_mode_title">Velocizza app</string>
     <string name="settings_fast_mode_subtitle">Consigliato per telefoni molto lenti</string>

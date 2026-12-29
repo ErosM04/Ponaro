@@ -373,7 +373,10 @@ fun MovementEditorScreen(
     if (showEatenInfo) {
         InfoDialog(
             title = stringResource(R.string.settings_section_eaten_meat),
-            text = stringResource(R.string.eaten_meat_info_full),
+            text = listOf(
+                stringResource(R.string.eaten_meat_info_short),
+                stringResource(R.string.eaten_meat_info_edit),
+            ).joinToString("\n\n"),
             boldText = stringResource(R.string.settings_section_eaten_meat),
             onDismiss = { showEatenInfo = false },
         )
