@@ -4,27 +4,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import ErosM04.ponaro.R
+import coil3.compose.AsyncImage
 
-/** Incubator icon loaded from the app drawable and tinted for the current theme. */
+/** Incubator icon loaded from the bundled asset and tinted for the current theme. */
 @Composable
 fun IncubatorIcon(
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
     contentDescription: String? = null,
 ) {
-    Icon(
-        painter = painterResource(R.drawable.ic_incubator),
+    AsyncImage(
+        model = "file:///android_asset/icons/egg-incubator.png",
         contentDescription = contentDescription,
-        tint = tint,
+        colorFilter = ColorFilter.tint(tint),
+        contentScale = ContentScale.Fit,
         modifier = modifier,
     )
 }

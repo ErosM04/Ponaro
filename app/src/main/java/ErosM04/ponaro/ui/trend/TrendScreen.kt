@@ -75,12 +75,14 @@ fun TrendScreen(repository: PonaroRepository, onBack: () -> Unit) {
                 values = clutchCounts,
                 timeOnXAxis = timeOnXAxis,
                 color = MaterialTheme.colorScheme.primary,
+                iconPath = "icons/broody_hen.png",
             )
             TrendChart(
                 title = stringResource(R.string.trend_chicks_title),
                 values = chickCounts,
                 timeOnXAxis = timeOnXAxis,
                 color = MaterialTheme.colorScheme.tertiary,
+                iconPath = "icons/chick.png",
             )
         }
     }

@@ -2,29 +2,36 @@ package ErosM04.ponaro.ui.trend
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import ErosM04.ponaro.data.halfMonthDayRange
 import ErosM04.ponaro.ui.theme.PonaroShape
 import java.time.Month
@@ -38,6 +45,7 @@ fun TrendChart(
     values: List<Int>,
     timeOnXAxis: Boolean,
     color: Color,
+    iconPath: String,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer()
@@ -60,11 +68,23 @@ fun TrendChart(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AsyncImage(
+                    model = "file:///android_asset/$iconPath",
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(color),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(26.dp),
+                )
+                Text(title, style = MaterialTheme.typography.titleMedium)
+            }
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(if (timeOnXAxis) 360.dp else 440.dp)
+                    .height(if (timeOnXAxis) 420.dp else 560.dp)
                     .padding(top = 8.dp),
             ) {
                 drawTrendChart(
