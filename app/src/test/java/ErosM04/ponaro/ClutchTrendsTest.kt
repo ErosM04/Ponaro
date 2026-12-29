@@ -6,9 +6,12 @@ import ErosM04.ponaro.data.clutchChicksTrend
 import ErosM04.ponaro.data.clutchCountTrend
 import ErosM04.ponaro.data.halfMonthBucket
 import ErosM04.ponaro.data.halfMonthDayRange
+import ErosM04.ponaro.ui.trend.nearestTrendPoint
 import ErosM04.ponaro.ui.trend.trendAxisTicks
+import androidx.compose.ui.geometry.Offset
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** JVM tests for the half-month clutch trend aggregation. */
@@ -79,5 +82,15 @@ class ClutchTrendsTest {
         assertEquals(listOf(0, 2, 4, 6), trendAxisTicks(6))
         assertEquals(listOf(0, 1), trendAxisTicks(1))
         assertEquals(listOf(0, 1), trendAxisTicks(0))
+    }
+
+    /** Verifies that tapping near a chart dot selects the nearest point and taps far away select nothing. */
+    @Test
+    fun chartTapSelectsNearestDotWithinRadius() {
+        val points = listOf(Offset(0f, 0f), Offset(100f, 0f), Offset(200f, 50f))
+        assertEquals(0, nearestTrendPoint(points, Offset(10f, 8f), 24f))
+        assertEquals(1, nearestTrendPoint(points, Offset(113f, 2f), 24f))
+        assertEquals(2, nearestTrendPoint(points, Offset(196f, 60f), 24f))
+        assertNull(nearestTrendPoint(points, Offset(50f, 80f), 24f))
     }
 }

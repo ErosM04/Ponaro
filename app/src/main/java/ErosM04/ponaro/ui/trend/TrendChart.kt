@@ -2,6 +2,7 @@ package ErosM04.ponaro.ui.trend
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,22 +14,34 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -61,6 +74,10 @@ fun TrendChart(
     }
     val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val tooltipColor = MaterialTheme.colorScheme.inverseSurface
+    val tooltipTextColor = MaterialTheme.colorScheme.inverseOnSurface
+    var selectedIndex by remember { mutableStateOf<Int?>(null) }
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     Surface(
         shape = PonaroShape,
         color = MaterialTheme.colorScheme.surface,
@@ -85,7 +102,26 @@ fun TrendChart(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(if (timeOnXAxis) 420.dp else 560.dp)
-                    .padding(top = 8.dp),
+                    .padding(top = 8.dp)
+                    .onSizeChanged { canvasSize = it }
+                    .pointerInput(values, timeOnXAxis, canvasSize) {
+                        val hitRadius = 24.dp.toPx()
+                        detectTapGestures { tap ->
+                            val plot = trendPlotRect(
+                                canvasSize.width.toFloat(),
+                                canvasSize.height.toFloat(),
+                                timeOnXAxis,
+                                this@pointerInput,
+                            )
+                            val points = trendPoints(
+                                values = values,
+                                axisMax = trendAxisTicks(values.maxOrNull() ?: 0).last(),
+                                plot = plot,
+                                timeOnXAxis = timeOnXAxis,
+                            )
+                            selectedIndex = nearestTrendPoint(points, tap, hitRadius)
+                        }
+                    },
             ) {
                 drawTrendChart(
                     values = values,
@@ -94,71 +130,58 @@ fun TrendChart(
                     fillColor = color.copy(alpha = 0.22f),
                     gridColor = gridColor,
                     labelColor = labelColor,
+                    tooltipColor = tooltipColor,
+                    tooltipTextColor = tooltipTextColor,
                     halfMonthLabels = halfMonthLabels,
                     textMeasurer = textMeasurer,
+                    selectedIndex = selectedIndex,
                 )
             }
         }
     }
 }
 
-/** Draws axes, grid, smooth curve and translucent area inside the current canvas. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
+/** Draws axes, grid, smooth curve, translucent area and the selected point value. */
+private fun DrawScope.drawTrendChart(
     values: List<Int>,
     timeOnXAxis: Boolean,
     color: Color,
     fillColor: Color,
     gridColor: Color,
     labelColor: Color,
+    tooltipColor: Color,
+    tooltipTextColor: Color,
     halfMonthLabels: List<String>,
     textMeasurer: TextMeasurer,
+    selectedIndex: Int?,
 ) {
     val labelStyle = TextStyle(color = labelColor, fontSize = 11.sp)
     val valueStyle = TextStyle(color = labelColor, fontSize = 10.sp)
-    val left = (if (timeOnXAxis) 42.dp else 76.dp).toPx()
-    val right = 14.dp.toPx()
-    val top = 14.dp.toPx()
-    val bottom = (if (timeOnXAxis) 56.dp else 30.dp).toPx()
-    val plotWidth = (size.width - left - right).coerceAtLeast(1f)
-    val plotHeight = (size.height - top - bottom).coerceAtLeast(1f)
-    val plotLeft = left
-    val plotTop = top
-    val plotRight = left + plotWidth
-    val plotBottom = top + plotHeight
+    val plot = trendPlotRect(size.width, size.height, timeOnXAxis, this)
     val ticks = trendAxisTicks(values.maxOrNull() ?: 0)
     val axisMax = ticks.last()
-    val lastIndex = (values.size - 1).coerceAtLeast(1)
-
-    val points = values.mapIndexed { index, value ->
-        val fraction = index.toFloat() / lastIndex
-        val amount = value.toFloat() / axisMax
-        if (timeOnXAxis) {
-            Offset(plotLeft + fraction * plotWidth, plotBottom - amount * plotHeight)
-        } else {
-            Offset(plotLeft + amount * plotWidth, plotTop + fraction * plotHeight)
-        }
-    }
+    val points = trendPoints(values, axisMax, plot, timeOnXAxis)
 
     ticks.forEach { tick ->
         val fraction = tick.toFloat() / axisMax
         if (timeOnXAxis) {
-            val y = plotBottom - fraction * plotHeight
-            drawLine(gridColor, Offset(plotLeft, y), Offset(plotRight, y), strokeWidth = 1.dp.toPx())
+            val y = plot.bottom - fraction * plot.height
+            drawLine(gridColor, Offset(plot.left, y), Offset(plot.right, y), strokeWidth = 1.dp.toPx())
             drawCenteredText(
                 textMeasurer = textMeasurer,
                 text = tick.toString(),
-                center = Offset(plotLeft - 8.dp.toPx(), y),
+                center = Offset(plot.left - 8.dp.toPx(), y),
                 style = valueStyle,
                 alignEnd = true,
                 keepInside = size.height,
             )
         } else {
-            val x = plotLeft + fraction * plotWidth
-            drawLine(gridColor, Offset(x, plotTop), Offset(x, plotBottom), strokeWidth = 1.dp.toPx())
+            val x = plot.left + fraction * plot.width
+            drawLine(gridColor, Offset(x, plot.top), Offset(x, plot.bottom), strokeWidth = 1.dp.toPx())
             drawCenteredText(
                 textMeasurer = textMeasurer,
                 text = tick.toString(),
-                center = Offset(x, plotBottom + 14.dp.toPx()),
+                center = Offset(x, plot.bottom + 14.dp.toPx()),
                 style = valueStyle,
                 alignEnd = false,
                 keepInside = size.width,
@@ -170,7 +193,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
         val point = points.getOrNull(index) ?: return@forEachIndexed
         if (timeOnXAxis) {
             val layout = textMeasurer.measure(label, labelStyle)
-            val anchor = Offset(point.x, plotBottom + 6.dp.toPx())
+            val anchor = Offset(point.x, plot.bottom + 6.dp.toPx())
             rotate(degrees = -45f, pivot = anchor) {
                 drawText(
                     textLayoutResult = layout,
@@ -184,28 +207,120 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawTrendChart(
         }
     }
 
-    if (points.size < 2) return
-    val curve = smoothPath(points, plotLeft, plotRight, plotTop, plotBottom)
-    val area = Path().apply {
-        addPath(curve)
-        if (timeOnXAxis) {
-            lineTo(points.last().x, plotBottom)
-            lineTo(points.first().x, plotBottom)
-        } else {
-            lineTo(plotLeft, points.last().y)
-            lineTo(plotLeft, points.first().y)
+    if (points.size >= 2) {
+        val curve = smoothPath(points, plot.left, plot.right, plot.top, plot.bottom)
+        val area = Path().apply {
+            addPath(curve)
+            if (timeOnXAxis) {
+                lineTo(points.last().x, plot.bottom)
+                lineTo(points.first().x, plot.bottom)
+            } else {
+                lineTo(plot.left, points.last().y)
+                lineTo(plot.left, points.first().y)
+            }
+            close()
         }
-        close()
+        drawPath(area, fillColor)
+        drawPath(
+            path = curve,
+            color = color,
+            style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+        points.forEach { point ->
+            drawCircle(color, radius = 2.2.dp.toPx(), center = point)
+        }
     }
-    drawPath(area, fillColor)
-    drawPath(
-        path = curve,
-        color = color,
-        style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    val selected = selectedIndex?.let { index ->
+        points.getOrNull(index)?.let { point -> point to values.getOrNull(index) }
+    }
+    if (selected != null) {
+        drawTrendValueTooltip(
+            point = selected.first,
+            value = selected.second ?: 0,
+            color = color,
+            tooltipColor = tooltipColor,
+            tooltipTextColor = tooltipTextColor,
+            textMeasurer = textMeasurer,
+        )
+    }
+}
+
+/** Returns the plot rectangle after reserving room for the value and time axes. */
+internal fun trendPlotRect(width: Float, height: Float, timeOnXAxis: Boolean, density: Density): Rect {
+    val left = with(density) { (if (timeOnXAxis) 42.dp else 76.dp).toPx() }
+    val right = with(density) { 14.dp.toPx() }
+    val top = with(density) { 14.dp.toPx() }
+    val bottom = with(density) { (if (timeOnXAxis) 56.dp else 30.dp).toPx() }
+    return Rect(
+        left = left,
+        top = top,
+        right = (width - right).coerceAtLeast(left + 1f),
+        bottom = (height - bottom).coerceAtLeast(top + 1f),
     )
-    points.forEach { point ->
-        drawCircle(color, radius = 2.2.dp.toPx(), center = point)
+}
+
+/** Maps each value to its point inside [plot]. */
+internal fun trendPoints(values: List<Int>, axisMax: Int, plot: Rect, timeOnXAxis: Boolean): List<Offset> {
+    val lastIndex = (values.size - 1).coerceAtLeast(1)
+    val max = axisMax.coerceAtLeast(1)
+    return values.mapIndexed { index, value ->
+        val fraction = index.toFloat() / lastIndex
+        val amount = value.toFloat() / max
+        if (timeOnXAxis) {
+            Offset(plot.left + fraction * plot.width, plot.bottom - amount * plot.height)
+        } else {
+            Offset(plot.left + amount * plot.width, plot.top + fraction * plot.height)
+        }
     }
+}
+
+/** Returns the index of the point nearest to [tap] within [maxDistance], or null when none is close enough. */
+internal fun nearestTrendPoint(points: List<Offset>, tap: Offset, maxDistance: Float): Int? {
+    val nearest = points.indices.minByOrNull { index -> (points[index] - tap).getDistance() } ?: return null
+    return nearest.takeIf { (points[nearest] - tap).getDistance() <= maxDistance }
+}
+
+/** Highlights the selected point and draws a bubble with its numeric value next to it. */
+private fun DrawScope.drawTrendValueTooltip(
+    point: Offset,
+    value: Int,
+    color: Color,
+    tooltipColor: Color,
+    tooltipTextColor: Color,
+    textMeasurer: TextMeasurer,
+) {
+    drawCircle(color, radius = 5.dp.toPx(), center = point)
+    val layout = textMeasurer.measure(
+        value.toString(),
+        TextStyle(color = tooltipTextColor, fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+    )
+    val padH = 8.dp.toPx()
+    val padV = 4.dp.toPx()
+    val gap = 10.dp.toPx()
+    val edge = 4.dp.toPx()
+    val bubbleWidth = layout.size.width + padH * 2
+    val bubbleHeight = layout.size.height + padV * 2
+    val left = if (point.x + gap + bubbleWidth <= size.width - edge) {
+        point.x + gap
+    } else {
+        (point.x - gap - bubbleWidth).coerceAtLeast(edge)
+    }
+    val top = if (point.y - gap - bubbleHeight >= edge) {
+        point.y - gap - bubbleHeight
+    } else {
+        (point.y + gap).coerceAtMost((size.height - bubbleHeight - edge).coerceAtLeast(edge))
+    }
+    drawRoundRect(
+        color = tooltipColor,
+        topLeft = Offset(left, top),
+        size = Size(bubbleWidth, bubbleHeight),
+        cornerRadius = CornerRadius(8.dp.toPx()),
+    )
+    drawText(
+        textLayoutResult = layout,
+        color = tooltipTextColor,
+        topLeft = Offset(left + padH, top + padV),
+    )
 }
 
 /** Builds evenly spaced integer value-axis ticks (about 5 intervals) with a rounded top. */
